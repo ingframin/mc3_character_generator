@@ -1,5 +1,8 @@
 chargen
 dist
+build
 __pycache__
 *.pyc
 *.pdf
+.venv
+*.egg-info

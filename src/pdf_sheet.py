@@ -2,12 +2,21 @@
 
 The layout is our own (templates/sheet_pdf.html), so no third-party PDF
 template is needed: xhtml2pdf converts the rendered HTML to PDF directly.
+Rendering uses jinja2 directly, so it works from both the webapp and the
+native GUI.
 """
 import io
+import os
 
+import jinja2
 from xhtml2pdf.pisa import pisaDocument
 
 import tables
+
+TEMPLATE_DIR = os.path.join(tables.app_dir(), "templates")
+
+_env = jinja2.Environment(loader=jinja2.FileSystemLoader(TEMPLATE_DIR),
+                          autoescape=True)
 
 
 def sheet_context(c) -> dict:
@@ -57,3 +66,9 @@ def html_to_pdf(html: str) -> bytes:
     if status.err:
         raise RuntimeError(f"PDF generation failed: {status.err}")
     return out.getvalue()
+
+
+def render_pdf(character) -> bytes:
+    """Render the character sheet PDF (works without Flask)."""
+    html = _env.get_template("sheet_pdf.html").render(**sheet_context(character))
+    return html_to_pdf(html)

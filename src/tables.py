@@ -1,9 +1,22 @@
 """Unified loader for all lifepath tables in ./tables/*.json."""
 import json
 import os
+import sys
 from functools import lru_cache
 
-TABLE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tables")
+
+def app_dir() -> str:
+    """Directory holding the data folders (tables/, templates/).
+
+    In a frozen application (cx_Freeze) the data folders are installed next
+    to the executable; otherwise they live next to this source file.
+    """
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+TABLE_DIR = os.path.join(app_dir(), "tables")
 
 
 @lru_cache(maxsize=None)

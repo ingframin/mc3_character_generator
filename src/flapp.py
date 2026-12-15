@@ -211,9 +211,8 @@ def sheet_pdf():
     if session is None:
         return redirect(url_for("home"))
     import pdf_sheet
-    html = render_template("sheet_pdf.html", **pdf_sheet.sheet_context(session.character))
     try:
-        data = pdf_sheet.html_to_pdf(html)
+        data = pdf_sheet.render_pdf(session.character)
     except Exception as e:
         return Response(
             f"<h1>Could not generate the PDF</h1>"
