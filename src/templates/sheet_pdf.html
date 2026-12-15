@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Character Sheet</title>
+<style>
+    @page {
+        size: a4 landscape;
+        margin: 0.7cm;
+    }
+    body {
+        font-family: Helvetica;
+        font-size: 8pt;
+        color: #1a1a1a;
+    }
+    h1 {
+        font-size: 15pt;
+        margin: 0;
+        color: #8c2f1a;
+    }
+    .subtitle {
+        font-size: 8pt;
+        color: #666;
+        margin-top: 2pt;
+    }
+    .sheet-title {
+        font-size: 10pt;
+        font-weight: bold;
+        color: #8c2f1a;
+        padding: 3pt 6pt;
+        background-color: #f2e3d5;
+        border: 0.8pt solid #8c2f1a;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    td, th {
+        border: 0.5pt solid #999;
+        padding: 0.8pt 4pt;
+        vertical-align: top;
+    }
+    th {
+        background-color: #efe6da;
+        font-size: 8pt;
+        text-align: left;
+    }
+    .field-label {
+        font-size: 7pt;
+        color: #666;
+        display: block;
+    }
+    .field-value {
+        font-size: 10pt;
+        font-weight: bold;
+    }
+    td.attr-name {
+        width: 32%;
+        font-weight: bold;
+    }
+    td.attr-value {
+        width: 10%;
+        font-size: 13pt;
+        font-weight: bold;
+        text-align: center;
+        background-color: #f7f1ea;
+    }
+    td.skill-attr-header {
+        background-color: #efe6da;
+        font-weight: bold;
+        font-size: 8pt;
+    }
+    .attr-score {
+        font-weight: bold;
+    }
+    td.center {
+        text-align: center;
+    }
+    td.sig-cell {
+        text-align: center;
+        font-weight: bold;
+        color: #8c2f1a;
+    }
+    .big-stat {
+        font-size: 13pt;
+        font-weight: bold;
+    }
+    ul {
+        margin: 2pt 0 4pt 0;
+        padding-left: 14pt;
+    }
+    li {
+        margin-bottom: 1pt;
+    }
+    .section {
+        border: 0.8pt solid #8c2f1a;
+        padding: 4pt;
+        margin-top: 6pt;
+    }
+    .section-title {
+        font-size: 9pt;
+        font-weight: bold;
+        color: #8c2f1a;
+    }
+    .talent-skill {
+        color: #666;
+        font-style: italic;
+    }
+    .empty {
+        color: #999;
+        font-style: italic;
+    }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: attributes & skills ==================== -->
+<table>
+    <tr>
+        <td width="45%"><span class="field-label">Name</span><span class="field-value">{{ c.name or "Unnamed" }}</span></td>
+        <td width="20%"><span class="field-label">Faction</span><span class="field-value">{{ c.faction or "—" }}</span></td>
+        <td width="10%"><span class="field-label">Age</span><span class="field-value">{{ c.age }}</span></td>
+        <td width="10%"><span class="field-label">Chronicle Pts</span><span class="field-value">{{ c.chronicle_points }}</span></td>
+        <td width="15%"><span class="field-label">Earnings</span><span class="field-value">{{ c.earnings_rating }}</span></td>
+    </tr>
+</table>
+
+<table style="margin-top: 6pt">
+    <tr>
+        <!-- left column: attributes -->
+        <td width="33%" style="padding: 0; border: none">
+            <table>
+                <tr><th colspan="2">Attributes</th></tr>
+                {% for a in attributes %}
+                <tr>
+                    <td class="attr-name">{{ a.name }}</td>
+                    <td class="attr-value">{{ a.value }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <table style="margin-top: 6pt">
+                <tr><th colspan="2">Derived Statistics</th></tr>
+                <tr>
+                    <td>Ranged Damage Bonus</td>
+                    <td class="center big-stat" width="20%">{{ derived.ranged_bonus }}</td>
+                </tr>
+                <tr>
+                    <td>Close Combat Damage Bonus</td>
+                    <td class="center big-stat">{{ derived.close_combat_bonus }}</td>
+                </tr>
+                <tr>
+                    <td>Influence Bonus</td>
+                    <td class="center big-stat">+{{ derived.influence }}</td>
+                </tr>
+                <tr>
+                    <td>Mental Wounds (maximum)</td>
+                    <td class="center big-stat">{{ derived.mental_wounds }}</td>
+                </tr>
+                <tr>
+                    <td>Wounds &mdash; Head / Torso</td>
+                    <td class="center big-stat">{{ derived.wounds.head }} / {{ derived.wounds.torso }}</td>
+                </tr>
+                <tr>
+                    <td>Wounds &mdash; Arms / Legs</td>
+                    <td class="center big-stat">{{ derived.wounds.arms }} / {{ derived.wounds.legs }}</td>
+                </tr>
+                <tr>
+                    <td>Serious / Critical Wounds</td>
+                    <td class="center big-stat">{{ derived.wounds.serious }} / {{ derived.wounds.critical }}</td>
+                </tr>
+            </table>
+        </td>
+
+        <!-- right column: skills grouped by attribute -->
+        <td width="67%" style="padding-left: 6pt; border: none">
+            <table>
+                <tr>
+                    <th width="8%">Sig</th>
+                    <th width="50%">Skill</th>
+                    <th width="10%">Expertise</th>
+                    <th width="10%">Focus</th>
+                    <th width="22%">Attribute</th>
+                </tr>
+                {% for a in attributes %}
+                <tr>
+                    <td class="skill-attr-header" colspan="5">{{ a.name }} <span class="attr-score">({{ a.value }})</span></td>
+                </tr>
+                {% for s in a.skills %}
+                <tr>
+                    <td class="sig-cell">{{ "X" if s.signature else "" }}</td>
+                    <td>{% if s.signature %}<b>{{ s.name }}</b>{% else %}{{ s.name }}{% endif %}</td>
+                    <td class="center">{{ s.expertise if s.trained else "" }}</td>
+                    <td class="center">{{ s.focus if s.trained else "" }}</td>
+                    <td>{{ a.name }}</td>
+                </tr>
+                {% endfor %}
+                {% endfor %}
+            </table>
+        </td>
+    </tr>
+</table>
+
+<pdf:nextpage />
+
+<!-- ==================== PAGE 2: background, talents, belongings ==================== -->
+<table>
+    <tr>
+        <td width="20%"><span class="field-label">Heritage</span>{{ c.heritage or "—" }}</td>
+        <td width="20%"><span class="field-label">Social Status</span>{{ c.social_status or "—" }}</td>
+        <td width="20%"><span class="field-label">Environment</span>{{ c.environment or "—" }}</td>
+        <td width="20%"><span class="field-label">Education</span>{{ c.education or "—" }}</td>
+        <td width="10%"><span class="field-label">Assets</span>{{ derived.assets }}</td>
+        <td width="10%"><span class="field-label">XP</span>0</td>
+    </tr>
+    <tr>
+        <td colspan="2"><span class="field-label">Careers</span>{{ c.careers | join(", ") if c.careers else "—" }}</td>
+        <td colspan="2"><span class="field-label">Iconic Career</span>{{ c.iconic_career or "—" }}</td>
+        <td colspan="2"><span class="field-label">Languages</span>{{ c.languages | join(", ") if c.languages else "—" }}</td>
+    </tr>
+</table>
+
+<div class="section">
+    <span class="section-title">Talents</span>
+    {% if talents %}
+    <table>
+        {% for row in talent_rows %}
+        <tr>
+            {% for t in row %}
+            {% if t %}
+            <td width="35%">{{ t.name }} <span class="talent-skill">({{ t.skill }})</span></td>
+            {% else %}
+            <td width="35%"></td>
+            {% endif %}
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No talents.</p>
+    {% endif %}
+</div>
+
+<table style="margin-top: 6pt">
+    <tr>
+        <td width="50%" style="padding: 0; border: none">
+            <div class="section">
+                <span class="section-title">Traits</span>
+                {% if c.traits %}
+                <ul>
+                    {% for t in c.traits %}<li>{{ t }}</li>{% endfor %}
+                </ul>
+                {% else %}<p class="empty">No traits.</p>{% endif %}
+            </div>
+            <div class="section">
+                <span class="section-title">Relationship</span>
+                <p>{{ c.relationship or "—" }}</p>
+            </div>
+            <div class="section">
+                <span class="section-title">Belongings</span>
+                {% if c.equipment %}
+                <ul>
+                    {% for e in c.equipment %}<li>{{ e }}</li>{% endfor %}
+                </ul>
+                {% else %}<p class="empty">No belongings recorded.</p>{% endif %}
+            </div>
+        </td>
+        <td width="50%" style="padding-left: 6pt; border: none">
+            <div class="section">
+                <span class="section-title">Life Path Events</span>
+                {% if c.background %}
+                <ul>
+                    {% for e in c.background %}<li>{{ e }}</li>{% endfor %}
+                </ul>
+                {% else %}<p class="empty">No events recorded.</p>{% endif %}
+            </div>
+            {% if c.notes %}
+            <div class="section">
+                <span class="section-title">Notes</span>
+                <ul>
+                    {% for n in c.notes %}<li>{{ n }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

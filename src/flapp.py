@@ -148,7 +148,8 @@ def decision_page(key):
         next_ok = "true" if lp.history and lp.current.key != "d1" else "false"
         return render_template("start_attributes.html", attributes=attributes,
                                error=error or "", total_points=total,
-                               total_LP=lp.character.life_points,
+                               lp_available=lp.lp_available(),
+                               pending_lp=d.pending_lp, char=lp.character,
                                next_ok=next_ok)
 
     test_info = None
@@ -161,6 +162,7 @@ def decision_page(key):
         "decision.html",
         title=d.title, prompt=d.prompt,
         lp_available=lp.lp_available(), pending_lp=d.pending_lp,
+        char=lp.character,
         result_lines=d.result_lines(), result=d.result,
         options=d.options(lp.character) if d.result is None else [],
         can_roll=d.can_roll(),
@@ -201,6 +203,27 @@ def export():
     return Response(session.to_json(), mimetype="application/json",
                     headers={"Content-Disposition":
                              "attachment; filename=character.json"})
+
+
+@app.route("/sheet.pdf")
+def sheet_pdf():
+    global session
+    if session is None:
+        return redirect(url_for("home"))
+    import pdf_sheet
+    html = render_template("sheet_pdf.html", **pdf_sheet.sheet_context(session.character))
+    try:
+        data = pdf_sheet.html_to_pdf(html)
+    except Exception as e:
+        return Response(
+            f"<h1>Could not generate the PDF</h1>"
+            f"<p>{e}</p>"
+            f'<p><a href="{url_for("character_sheet")}">Back to the character sheet</a></p>',
+            mimetype="text/html", status=500)
+    name = (session.character.name or "character").replace(" ", "_")
+    return Response(data, mimetype="application/pdf",
+                    headers={"Content-Disposition":
+                             f'attachment; filename="{name}.pdf"'})
 
 
 if __name__ == "__main__":

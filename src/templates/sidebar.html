@@ -1,0 +1,32 @@
+<aside class="sidebar">
+    <div class="lp-box">
+        <span class="lp-label">Life points</span>
+        <span class="lp-value">{{ lp_available }}</span>
+        {% if pending_lp %}<small>{{ pending_lp }} committed in this step</small>{% endif %}
+    </div>
+    <h2>Character</h2>
+    <p>
+        {{ char.faction or '-' }}{% if char.heritage and char.heritage != char.faction %} ({{ char.heritage }}){% endif %}<br>
+        Status: {{ char.social_status or '-' }}<br>
+        Age: {{ char.age }}
+    </p>
+    <h2>Attributes</h2>
+    <table class="side">
+        {% for name, value in char.attributes.items() %}
+        <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+        {% endfor %}
+    </table>
+    <h2>Skills (E/F)</h2>
+    <table class="side">
+        {% for name, s in char.skills.items() if s.expertise or s.focus %}
+        <tr><th>{{ name }}{% if s.signature %} &#9733;{% endif %}</th><td>{{ s.expertise }} / {{ s.focus }}</td></tr>
+        {% endfor %}
+    </table>
+    <small>&#9733; = Signature Skill</small>
+    {% if char.talents %}
+    <h2>Talents</h2>
+    <ul>
+        {% for t in char.talents %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</aside>

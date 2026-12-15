@@ -1098,6 +1098,9 @@ class D8FinalCustomisation(Decision):
                                    "(one distinct skill each)",
                           "kind": "multi", "count": None,
                           "options": sorted(character.skills)})
+        specs.append({"name": "character_name",
+                      "label": "Character name (printed on the sheet)",
+                      "kind": "text", "count": 1, "options": []})
         specs.append({"name": "traits",
                       "label": "Character traits (comma separated, optional)",
                       "kind": "text", "count": 1, "options": []})
@@ -1159,6 +1162,7 @@ class D8FinalCustomisation(Decision):
         character.chronicle_points += 2
 
         # traits
+        character.name = (choices.get("character_name") or "").strip()
         raw = (choices.get("traits") or "").strip()
         if raw:
             for trait in raw.split(","):

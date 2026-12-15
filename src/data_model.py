@@ -35,6 +35,7 @@ class Character:
     MAX_SIGNATURE_SKILLS = 3
 
     def __init__(self, life_points: int = 5, point_buy: bool = False):
+        self.name = ""
         self.life_points = life_points
         self.point_buy = point_buy
         self.chronicle_points = 0
@@ -225,6 +226,7 @@ class Character:
 
     def to_dict(self) -> dict:
         return {
+            "name": self.name,
             "life_points": self.life_points,
             "chronicle_points": self.chronicle_points,
             "attributes": dict(self.attributes),

@@ -2,39 +2,48 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <title> Mutant Chronicles 3rd edition - Starting Attributes</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Mutant Chronicles 3rd edition - Starting Attributes</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     </head>
     <body>
-        <h1>{{ title }}</h1>
-        <p>All attributes start at 5. Lower attributes (to 4) to raise others, and/or
-           spend Life points to raise attributes (no attribute above 6).</p>
-        <div id="error" style="color:red">{{error}}</div>
-        <form action="{{ url_for('decision_page', key='d1') }}" method="POST" id="attribs">
-            <input type="hidden" name="action" value="apply">
-            <div class="grid-container">
-                {% for attribute in attributes %}
-                <div class="grid-item">
-                    <label>{{ attribute.name }}</label>
+        <main class="layout">
+            {% include "sidebar.html" %}
+            <div class="content">
+            <h1>{{ title }}</h1>
+            <p>{{ prompt }}</p>
+            <p class="statusbar" style="text-align:center">
+                Life points: <b>{{ lp_available }}</b> | Total attribute points: {{ total_points }}
+                (one Life point is spent for each point above 40)
+            </p>
+            <div class="error" {% if not error %}hidden{% endif %}>{{ error or "" }}</div>
+            <form action="{{ url_for('decision_page', key='d1') }}" method="POST" id="attribs">
+                <input type="hidden" name="action" value="apply">
+                <div class="grid-container">
+                    {% for attribute in attributes %}
+                    <div class="grid-item">
+                        <label for="attr-{{ loop.index }}">{{ attribute.name }}</label>
+                    </div>
+                    <div class="grid-item">
+                        <input type="number" id="attr-{{ loop.index }}" name="{{ attribute.name }}" value="{{ attribute.value }}" max="6" min="4" onchange="disable_next()">
+                    </div>
+                    {% endfor %}
                 </div>
-                <div class="grid-item">
-                    <input type="number" name="{{ attribute.name }}" value="{{ attribute.value }}" max="6" min="4" onchange="disable_next()"></br>
-                </div>
-                {% endfor %}
-            </div>
 
-            <input type="submit" value="Validate Attributes">
-        </form>
-        <p>Total points: {{ total_points }}</p>
-        <p>Total life points: {{ total_LP }}</p>
-        <button type="button" id="next_btn" onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'" >Next: Faction and Heritage</button>
+                <div class="actions" style="text-align:center">
+                    <input type="submit" value="Validate Attributes">
+                </div>
+            </form>
+            <div style="text-align:center">
+                <button type="button" id="next_btn" onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'">Next: Faction and Heritage</button>
+            </div>
+            </div>
+        </main>
     </body>
     <script>
         function disable_next(){
             btn = document.getElementById("next_btn")
             btn.setAttribute("disabled", "disabled");
-            btn.setAttribute('style',"border:1px solid teal;background-color: grey;")
-
         }
 
         if ('{{next_ok}}' == 'false'){
