@@ -19,3 +19,4 @@ waitress==3.0.2
 xhtml2pdf==0.2.29
 # build-time only:
 cx-freeze==8.8.0
+# note: htmx is not a pip package; it is vendored at src/assets/htmx.min.js

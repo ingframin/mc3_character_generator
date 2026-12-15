@@ -49,8 +49,10 @@ Native GUI (tkinter, kept as a browserless fallback):
 .venv\Scripts\python src\gui_app.py
 ```
 All offer the full lifepath: rolls, Life point picks, undo, JSON export and
-PDF export. Both main frontends also have a self-test mode that plays a whole
-character creation without opening a window:
+PDF export. The web UI uses [htmx](https://htmx.org) (vendored at
+`src/assets/htmx.min.js`, no CDN or internet access needed) so rolls, picks
+and undo happen without full page reloads. Both main frontends also have a
+self-test mode that plays a whole character creation without opening a window:
 ```
 .venv\Scripts\python src\desktop_app.py --selftest
 .venv\Scripts\python src\gui_app.py --selftest

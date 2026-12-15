@@ -210,8 +210,14 @@ mc3_character_generator\
     ├── pdf_sheet.py        HTML -> PDF character sheet
     ├── tables\             game data (attributes, careers, events, talents...)
     ├── templates\          HTML pages (shared by webapp and desktop app)
-    └── assets\             CSS and images
+    └── assets\             CSS, images and htmx.min.js
 ```
+
+Note on `assets\htmx.min.js`: the web UI uses
+[htmx](https://htmx.org) (BSD-licensed, version 2.0.4) so that rolls, Life
+point picks and undo swap the page in place instead of reloading it. The file
+is vendored in the repository on purpose — the application never fetches
+anything from a CDN and works fully offline.
 
 ## Troubleshooting
 
@@ -227,3 +233,5 @@ mc3_character_generator\
 | A build .exe fails the self-test or crashes at startup | Delete the `build\` folder and rebuild: `rmdir /s /q build` then `.venv\Scripts\python build_exe.py build`. |
 | Antivirus complains about the .exe | Unsigned Pythons binaries often trigger heuristics. This is a hobby project without code signing; the zip must come from a source you trust. |
 | The PDF export link returns an error page | The webapp/desktop app show the exception text; run `--selftest` to reproduce with a traceback, and check that `xhtml2pdf` is installed in the active environment. |
+| Page reloads on every roll instead of updating in place, or buttons do nothing | `src\assets\htmx.min.js` is missing or was not served (check the browser console for a 404 on `/assets/htmx.min.js`). It is vendored in the repository; a fresh checkout always has it. |
+| Downloading the PDF/JSON opens binary garbage in the page instead of a file | The download links must keep `hx-boost="false"` in `src\templates\character.html` — they deliberately opt out of htmx. |

@@ -3,10 +3,12 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
         <title>Character Sheet - Mutant Chronicles</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
     </head>
-    <body>
+    <body hx-boost="true">
         <main class="page">
             <h1>Character Sheet{% if c.name %} &mdash; {{ c.name }}{% endif %}</h1>
             <p class="statusbar">
@@ -14,8 +16,8 @@
                 {% if not done %}<a href="{{ url_for('undo') }}">Undo last step</a> |{% endif %}
                 <a href="{{ url_for('home') }}">Start over</a>
                 {% if done %} | <b>Character complete.</b>{% else %} | <b>Character still in progress.</b>{% endif %}
-                | <a href="{{ url_for('sheet_pdf') }}">Download PDF</a>
-                | <a href="{{ url_for('export') }}">Export as JSON</a>
+                | <a href="{{ url_for('sheet_pdf') }}" hx-boost="false">Download PDF</a>
+                | <a href="{{ url_for('export') }}" hx-boost="false">Export as JSON</a>
             </p>
 
             <h2>Overview</h2>

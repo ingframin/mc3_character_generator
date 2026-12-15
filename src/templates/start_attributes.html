@@ -3,10 +3,12 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
         <title>Mutant Chronicles 3rd edition - Starting Attributes</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
     </head>
-    <body>
+    <body hx-boost="true">
         <main class="layout">
             {% include "sidebar.html" %}
             <div class="content">
