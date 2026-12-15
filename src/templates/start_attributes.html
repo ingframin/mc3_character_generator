@@ -2,14 +2,16 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <title> Mutant Chronicles 3rd edition - Standard Generation</title>
+        <title> Mutant Chronicles 3rd edition - Starting Attributes</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     </head>
     <body>
-        <h1>Standard Generation</h1>
-        <p>Adjust attribute values:</p>
-        <div id="error" color="red">{{error}}</div>
-        <form action="" method="POST" id="attribs">
+        <h1>{{ title }}</h1>
+        <p>All attributes start at 5. Lower attributes (to 4) to raise others, and/or
+           spend Life points to raise attributes (no attribute above 6).</p>
+        <div id="error" style="color:red">{{error}}</div>
+        <form action="{{ url_for('decision_page', key='d1') }}" method="POST" id="attribs">
+            <input type="hidden" name="action" value="apply">
             <div class="grid-container">
                 {% for attribute in attributes %}
                 <div class="grid-item">
@@ -20,12 +22,12 @@
                 </div>
                 {% endfor %}
             </div>
-                        
+
             <input type="submit" value="Validate Attributes">
         </form>
         <p>Total points: {{ total_points }}</p>
         <p>Total life points: {{ total_LP }}</p>
-        <button type="button" id="next_btn" onclick="window.location.href='faction_heritage'" >Next: Faction and Heritage</button> 
+        <button type="button" id="next_btn" onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'" >Next: Faction and Heritage</button>
     </body>
     <script>
         function disable_next(){
@@ -38,6 +40,6 @@
         if ('{{next_ok}}' == 'false'){
             disable_next()
         }
-        
+
     </script>
 </html>

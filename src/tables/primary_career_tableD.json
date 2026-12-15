@@ -53,7 +53,7 @@
             "Personality": 0
         },
         "mandatory skills": ["Survival","Mechanics","Vacuum"],
-        "elective skills": ["Space","Science","Pilot"],
+        "elective skills": ["Space","Sciences","Pilot"],
         "signature skill":["Survival","Mechanics","Vacuum","Space"],
         "talents": ["Select one talent from Mandatory Skills"],
         "earnings":3,
@@ -73,7 +73,7 @@
             "Personality": 0
         },
         "mandatory skills": ["Survival","Mechanics","Vacuum"],
-        "elective skills": ["Space","Science","Pilot"],
+        "elective skills": ["Space","Sciences","Pilot"],
         "signature skill":["Survival","Mechanics","Vacuum","Space"],
         "talents": ["Select one talent from Mandatory Skills"],
         "earnings":3,

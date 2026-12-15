@@ -1,0 +1,9 @@
+[
+    {"roll": [2], "attribute": "Intelligence"},
+    {"roll": [3], "attribute": "Awareness"},
+    {"roll": [4, 5], "attribute": "Agility"},
+    {"roll": [6, 7], "attribute": "Physique"},
+    {"roll": [8, 9], "attribute": "Strength"},
+    {"roll": [10, 11], "attribute": "Coordination"},
+    {"roll": [12], "attribute": "Mental Strength"}
+]

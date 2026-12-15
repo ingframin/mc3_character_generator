@@ -240,7 +240,7 @@
         ]
     },
     {
-        "skill": "Science",
+        "skill": "Sciences",
         "talents": [
             {"name": "Operator", "prerequisite": ["Science Expertise 1"]},
             {"name": "Technician", "prerequisite": ["Operator"]},

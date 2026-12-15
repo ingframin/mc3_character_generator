@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>{{ title }} - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <h1>{{ title }}</h1>
+        <p>{{ prompt }}</p>
+        <p>
+            Life points available: <b>{{ lp_available }}</b>
+            {% if pending_lp %} ({{ pending_lp }} committed){% endif %}
+            | Age: {{ age }}
+            {% if faction %} | Faction: {{ faction }}{% endif %}
+            | <a href="{{ url_for('character_sheet') }}">Character sheet</a>
+            | <a href="{{ url_for('undo') }}">Undo last step</a>
+        </p>
+        {% if error %}<div id="error" style="color:red">{{ error }}</div>{% endif %}
+
+        {% if result %}
+        <h2>Result</h2>
+        <table class="result">
+            {% for label, value in result_lines %}
+            <tr><th style="text-align:left">{{ label }}</th><td>{{ value }}</td></tr>
+            {% endfor %}
+        </table>
+        {% if test_info %}
+        <p>Entry test: {{ test_info.skill }} ({{ test_info.attribute }}) — TN {{ test_info.tn }}
+           against D{{ test_info.difficulty }}; rolled {{ test_info.dice[0] }} and {{ test_info.dice[1] }}
+           for {{ test_info.successes }} successes —
+           {% if test_info.passed %}<b>PASSED</b>{% else %}<b>FAILED</b>{% endif %}</p>
+        {% if not test_info.passed %}
+        <p>You failed the entry test. You enter a Primary Career instead -
+           any Life points spent on difficulty reduction are lost.</p>
+        {% endif %}
+        {% endif %}
+        {% endif %}
+
+        {% if not result and options %}
+            {% if can_roll %}
+            <form method="POST">
+                <input type="hidden" name="action" value="roll">
+                <button type="submit">Roll</button>
+            </form>
+            {% endif %}
+            <h2>Or spend Life points</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="option">
+                {% for opt in options %}
+                <button type="submit" name="option_id" value="{{ opt.id }}">
+                    {{ opt.label }}{% if opt.lp %} ({{ opt.lp }} LP){% endif %}
+                    {% if opt.note %} [{{ opt.note }}]{% endif %}
+                </button>
+                {% endfor %}
+            </form>
+        {% endif %}
+
+        {% if result %}
+            {% if rerolls %}
+            <form method="POST">
+                <input type="hidden" name="action" value="reroll">
+                {% for rl in rerolls %}
+                <button type="submit" name="reroll_id" value="{{ rl.id }}">{{ rl.label }} ({{ rl.lp }} LP)</button>
+                {% endfor %}
+            </form>
+            {% endif %}
+            {% if extras %}
+            <form method="POST">
+                <input type="hidden" name="action" value="extra">
+                {% for ex in extras %}
+                <button type="submit" name="extra_id" value="{{ ex.id }}">{{ ex.label }}</button>
+                {% endfor %}
+            </form>
+            {% endif %}
+        {% endif %}
+
+        {% if choices or (result and form_action == 'apply') %}
+        <h2>{% if form_action == 'test' %}Entry test{% else %}Choices{% endif %}</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="{{ form_action }}">
+            {% for spec in choices %}
+            <div class="choice">
+                <label><b>{{ spec.label }}</b></label><br>
+                {% if spec.kind == 'select' %}
+                <select name="{{ spec.name }}">
+                    <option value=""></option>
+                    {% for o in spec.options %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+                </select>
+                {% elif spec.kind == 'multi' %}
+                {% for o in spec.options %}
+                <label class="inline"><input type="checkbox" name="{{ spec.name }}" value="{{ o }}"> {{ o }}</label>
+                {% endfor %}
+                {% if spec.count %}<br><small>Choose {{ spec.count }}{% if spec.count == 2 %} exactly{% endif %}</small>{% endif %}
+                {% elif spec.kind == 'number' %}
+                <input type="number" name="{{ spec.name }}" min="0" max="{{ spec.max }}" value="0">
+                {% elif spec.kind == 'text' %}
+                <input type="text" name="{{ spec.name }}" size="60">
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit">
+                {% if form_action == 'test' %}Take the entry test{% else %}Confirm{% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </body>
+</html>

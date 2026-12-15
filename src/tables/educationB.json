@@ -34,7 +34,7 @@
         "mandatory skills":["Education","Mechanics","Pilot","Lifestyle","Observation"],
         "elective skills":["Space","Treatment", "Survival"],
         "talents":["Any from mandatory skills"],
-        "Free career":["Mecial","Ship Crew","Technical"],
+        "Free career":["Medical","Ship Crew","Technical"],
         "equipment":["Basic first aid kit", "basic tool kit"]
     },
     {

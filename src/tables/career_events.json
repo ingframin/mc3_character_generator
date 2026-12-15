@@ -193,5 +193,10 @@
         "roll": 40,
         "event": "Major career success.",
         "effects": "You have been incredibly successful in this career path. Increase\nyour Earnings Rating by one, with an equivalent increase in\nSocial Status. If already of Elite status, instead gain a favour\nfrom your faction\u2019s top leadership."
+    },
+    {
+        "roll": null,
+        "event": "Fired",
+        "effects": "You may retain all the benefits of this career but may not repeat or extend this Primary or Iconic Career unless you spend two Life points (in addition to any other costs) and lose one Earnings Rating. If this is not your fourth Primary Career, you may enter another career next."
     }
 ]

@@ -13,9 +13,9 @@
             "Personality": 1
         },
         "mandatory skills": ["Treatment","Athletics","Medicine"],
-        "elective skills": ["Psycotherapy","Animal Handling","Survival"],
-        "signature skill":["Treatment","Medicine","Psycotherapy","Survival"],
-        "talents": ["Select one talent from Mandatory Skills","Psycotherapy"],
+        "elective skills": ["Psychotherapy","Animal Handling","Survival"],
+        "signature skill":["Treatment","Medicine","Psychotherapy","Survival"],
+        "talents": ["Select one talent from Mandatory Skills","Psychotherapy"],
         "earnings":3,
         "equipment": ["Hospital class medkit and ballistic nylon medical uniform"]
     },
@@ -33,9 +33,9 @@
             "Personality": 1
         },
         "mandatory skills": ["Treatment","Athletics","Medicine"],
-        "elective skills": ["Psycotherapy","Animal Handling","Survival"],
-        "signature skill":["Treatment","Medicine","Psycotherapy","Survival"],
-        "talents": ["Select one talent from Mandatory Skills","Psycotherapy"],
+        "elective skills": ["Psychotherapy","Animal Handling","Survival"],
+        "signature skill":["Treatment","Medicine","Psychotherapy","Survival"],
+        "talents": ["Select one talent from Mandatory Skills","Psychotherapy"],
         "earnings":3,
         "equipment": ["Hospital class medkit and ballistic nylon medical uniform"]
     },
@@ -52,9 +52,9 @@
             "Mental Strength": 2,
             "Personality": 1
         },
-        "mandatory skills": ["Education","Persuade","Science"],
+        "mandatory skills": ["Education","Persuade","Sciences"],
         "elective skills": ["Linguistics","Education","Treatment"],
-        "signature skill":["Education","Persuade","Science","Linguistics"],
+        "signature skill":["Education","Persuade","Sciences","Linguistics"],
         "talents": ["Select one talent from Mandatory Skills"],
         "earnings":2,
         "equipment": ["B&E kit (player’s choice) or disguise kit"]
@@ -72,9 +72,9 @@
             "Mental Strength": 2,
             "Personality": 1
         },
-        "mandatory skills": ["Education","Persuade","Science"],
+        "mandatory skills": ["Education","Persuade","Sciences"],
         "elective skills": ["Linguistics","Education","Treatment"],
-        "signature skill":["Education","Persuade","Science","Linguistics"],
+        "signature skill":["Education","Persuade","Sciences","Linguistics"],
         "talents": ["Select one talent from Mandatory Skills"],
         "earnings":2,
         "equipment": ["B&E kit (player’s choice) or disguise kit"]

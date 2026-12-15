@@ -13,7 +13,7 @@
             "Personality": 1
         },
         "mandatory skills":["Education","Pilot","Lifestyle","Mechanics","Treatment"],
-        "elective skills":["Space","Science", "Medicine"],
+        "elective skills":["Space","Sciences", "Medicine"],
         "talents":["Any from mandatory skills", "Sciences", "Medicine"],
         "Free career":["Medical","Academic","Technical"],
         "equipment":["Mechanics tool kit or laboratory, personal"]
@@ -32,7 +32,7 @@
             "Personality": 1
         },
         "mandatory skills":["Education","Pilot","Lifestyle","Mechanics","Treatment"],
-        "elective skills":["Space","Science", "Medicine"],
+        "elective skills":["Space","Sciences", "Medicine"],
         "talents":["Any from mandatory skills", "Sciences", "Medicine"],
         "Free career":["Medical","Academic","Technical"],
         "equipment":["Mechanics tool kit or laboratory, personal"]

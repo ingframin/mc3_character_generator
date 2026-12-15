@@ -1,0 +1,169 @@
+"""Unified loader for all lifepath tables in ./tables/*.json."""
+import json
+import os
+from functools import lru_cache
+
+TABLE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tables")
+
+
+@lru_cache(maxsize=None)
+def _load(name: str):
+    with open(os.path.join(TABLE_DIR, name), encoding="utf-8") as fp:
+        return json.load(fp)
+
+
+def attributes() -> list[dict]:
+    return _load("attributes.json")
+
+
+def skills() -> list[dict]:
+    return _load("skills.json")
+
+
+def skill_names() -> set[str]:
+    return {s["skill"] for s in skills()}
+
+
+def factions() -> list[dict]:
+    return _load("factions_heritage.json")
+
+
+def faction_by_name(name: str) -> dict:
+    for f in factions():
+        if f["name"] == name:
+            return f
+    raise KeyError(f"Unknown faction: {name}")
+
+
+def heritage_factions() -> list[dict]:
+    """The Heritage Table: the six major corporations (id > 3)."""
+    return [f for f in factions() if f["id"] > 3]
+
+
+def faction_events() -> list[dict]:
+    return _load("faction_events.json")
+
+
+def social_status() -> list[dict]:
+    return _load("social_status.json")
+
+
+def social_status_equipment() -> list[dict]:
+    return _load("social_status_equipment.json")
+
+
+def environment() -> list[dict]:
+    return _load("environment_table.json")
+
+
+def region() -> list[dict]:
+    return _load("region_table.json")
+
+
+def regional_equipment() -> list[dict]:
+    return _load("regional_equipment.json")
+
+
+def education_names() -> list[dict]:
+    """The 1d6 table mapping rolls to education names per column."""
+    return _load("education.json")
+
+
+def education(column: str) -> list[dict]:
+    return _load(f"education{column}.json")
+
+
+def adolescent_events() -> list[dict]:
+    return _load("adolescent_events.json")
+
+
+def career_events() -> list[dict]:
+    return _load("career_events.json")
+
+
+def primary_careers(column: str) -> list[dict]:
+    return _load(f"primary_career_table{column}.json")
+
+
+def iconic_careers() -> list[dict]:
+    return _load("iconic_careers.json")
+
+
+def talents() -> list[dict]:
+    return _load("talents.json")
+
+
+def damage_bonus() -> list[dict]:
+    return _load("damage_bonus.json")
+
+
+def starting_wounds() -> list[dict]:
+    return _load("starting_wounds.json")
+
+
+def aging() -> list[dict]:
+    return _load("aging.json")
+
+
+def relationships() -> list[dict]:
+    return _load("relationships.json")
+
+
+def _lookup(rows: list[dict], roll: int, roll_key: str = "roll"):
+    for r in rows:
+        v = r.get(roll_key)
+        if v is not None and (v == roll or (isinstance(v, list) and roll in v)):
+            return r
+    raise KeyError(f"No table row for roll {roll}")
+
+
+def social_status_for(roll: int) -> dict:
+    return _lookup(social_status(), roll)
+
+
+def environment_for(roll: int) -> dict:
+    return _lookup(environment(), roll)
+
+
+def education_for(column: str, roll: int) -> dict:
+    return _lookup(education(column), roll)
+
+
+def adolescent_event_for(roll: int) -> dict:
+    return _lookup(adolescent_events(), roll)
+
+
+def career_event_for(roll: int) -> dict:
+    for r in career_events():
+        if r["roll"] == roll:
+            return r
+    raise KeyError(f"No career event for roll {roll}")
+
+
+def career_for(column: str, roll: int) -> dict:
+    return _lookup(primary_careers(column), roll)
+
+
+def faction_event_for(faction_name: str, roll: int) -> str:
+    for r in faction_events():
+        if r["roll"] == roll:
+            return r[faction_name]
+    raise KeyError(f"No faction event for roll {roll}")
+
+
+def damage_bonus_for(value: int) -> int:
+    for r in damage_bonus():
+        lo = r.get("min")
+        hi = r.get("max")
+        if (lo is None or value >= lo) and (hi is None or value <= hi):
+            return r["bonus"]
+    raise KeyError(f"No damage bonus for {value}")
+
+
+def wounds_for(physique_plus_strength: int) -> dict:
+    for r in starting_wounds():
+        lo = r.get("min")
+        hi = r.get("max")
+        if (lo is None or physique_plus_strength >= lo) and (hi is None or physique_plus_strength <= hi):
+            return r
+    raise KeyError(f"No wounds row for {physique_plus_strength}")

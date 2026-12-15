@@ -14,7 +14,7 @@
         },
         "mandatory skills": ["Survival","Any other"],
         "elective skills": ["Any skill"],
-        "signature skill": "Survival",
+        "signature skill": ["Survival"],
         "talents": ["Select one talent from any skill you possess"],
         "equipment": [],
         "earnings":0
