@@ -20,6 +20,10 @@
             <button onclick="location.href='{{ url_for('points_system') }}'" type="button"> 12 Life Points</button>
             
             <button onclick="location.href='{{ url_for('free_character') }}'" type="button"> Free method </button>
+
+            {% if config["DESKTOP_MODE"] %}
+            <button onclick="location.href='/close'" type="button"> Close application </button>
+            {% endif %}
         </div>
 
         <div class="copyrightnote">

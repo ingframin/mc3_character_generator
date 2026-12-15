@@ -7,9 +7,14 @@ This software is provided as-is with GPLv3 license (see license file).
 This software is a fan made program: I have no relation with Modiphius nor the copyright holders of the Mutant Chronicles franchise.
 
 ## Dependencies
-All dependencies are listed in `requirements.txt` (Flask and PyWebView for the
-webapp, xhtml2pdf and jinja2 for the PDF export, cx-freeze to build the
-Windows .exe).
+All dependencies are listed in `requirements.txt` and installed into the
+virtual environment: Flask (webapp), flaskwebgui + waitress + psutil (desktop
+application window), xhtml2pdf + jinja2 (PDF export), pywebview (optional
+webview window), and cx-freeze to build the Windows .exe.
+
+**A step-by-step guide with examples and a troubleshooting table lives in
+[docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md).** The sections below are the
+short version.
 
 ## Virtual environment
 The dependencies are installed in a Python virtual environment so they do not
@@ -25,37 +30,53 @@ Afterwards, run every command below with `.venv\Scripts\python` instead of
 `python`.
 
 ## Running
-There are two user interfaces driving the same character creation engine.
+There are several ways to run the same character creation engine.
 
-Webapp (Flask, then open http://127.0.0.1:5000 in a browser):
+Desktop application (the web UI in an Edge/Chrome window, via flaskwebgui —
+closing the window or pressing "Close application" quits the program):
+```
+.venv\Scripts\python src\desktop_app.py
+```
+
+Webapp in your browser (Flask, then open http://127.0.0.1:5000):
 ```
 cd src
 .venv\Scripts\python flapp.py
 ```
 
-Native GUI (tkinter, no browser needed):
+Native GUI (tkinter, kept as a browserless fallback):
 ```
 .venv\Scripts\python src\gui_app.py
 ```
-Both offer the full lifepath: rolls, Life point picks, undo, JSON export and
-PDF export.
+All offer the full lifepath: rolls, Life point picks, undo, JSON export and
+PDF export. Both main frontends also have a self-test mode that plays a whole
+character creation without opening a window:
+```
+.venv\Scripts\python src\desktop_app.py --selftest
+.venv\Scripts\python src\gui_app.py --selftest
+```
 
 ## Building the Windows .exe
-The native GUI can be frozen into a standalone Windows executable with
-cx_Freeze:
+The desktop application can be frozen into a standalone Windows executable
+with cx_Freeze:
 ```
 .venv\Scripts\python build_exe.py build
 ```
 The result is the folder `build\mc3-character-generator\` containing
 `MC3CharacterGenerator.exe` plus its runtime files (about 70 MB). Distribute
 the whole folder (e.g. as a zip); the .exe needs its sibling files and will
-not run on its own. A quick check of a built copy:
+not run on its own. The executable opens the web UI in an Edge/Chrome
+application window, so a Chromium-based browser must be installed on the
+target machine (Edge ships with Windows 10/11). A quick check of a built
+copy:
 ```
 build\mc3-character-generator\MC3CharacterGenerator.exe --selftest
 ```
-runs the complete character creation once without a window and reports the
-result (in a file `selftest_result.txt` next to the .exe, since the windowed
-executable has no console).
+runs the complete character creation once through the webapp without
+opening a window and reports the result (in a file `selftest_result.txt`
+next to the .exe, since the windowed executable has no console).
+See [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md) for the full build and
+distribution walkthrough.
 
 ## PDF export
 The character sheet PDF is generated from our own HTML template

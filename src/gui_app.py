@@ -23,17 +23,144 @@ import pdf_sheet
 import tables
 
 
+# ---------------------------------------------------------------------------
+# Theme: the same palette as the web UI (assets/style.css)
+# ---------------------------------------------------------------------------
+
+THEME = {
+    "bg": "#14171d",
+    "surface": "#1e232c",
+    "surface2": "#262c37",
+    "border": "#3a4150",
+    "text": "#e8e6e1",
+    "muted": "#b0b6c2",
+    "accent": "#d9a441",
+    "accent_hover": "#f0bd5e",
+    "accent_press": "#b98a35",
+    "accent_text": "#1b1b1b",
+    "disabled_bg": "#3a3f4a",
+    "disabled_fg": "#8a8f9a",
+    "danger": "#ffa396",
+    "danger_bg": "#3b2126",
+    "danger_border": "#7a3b41",
+}
+
+
+def apply_theme(root: tk.Tk):
+    """Dark steel + amber theme, matching the web application."""
+    t = THEME
+    style = ttk.Style(root)
+    style.theme_use("clam")  # the only built-in theme that honors colors
+
+    root.configure(background=t["bg"])
+    root.option_add("*Font", ("Segoe UI", 10))
+
+    style.configure(".", background=t["bg"], foreground=t["text"],
+                    bordercolor=t["border"], lightcolor=t["bg"],
+                    darkcolor=t["bg"], troughcolor=t["surface"])
+    style.configure("TFrame", background=t["bg"])
+    style.configure("TLabel", background=t["bg"], foreground=t["text"])
+    style.configure("Title.TLabel", font=("Segoe UI", 14, "bold"),
+                    foreground=t["accent"])
+    style.configure("H2.TLabel", font=("Segoe UI", 11, "bold"),
+                    foreground=t["accent"])
+    style.configure("LP.TLabel", font=("Segoe UI", 11, "bold"),
+                    foreground=t["accent"])
+    style.configure("Muted.TLabel", foreground=t["muted"])
+
+    style.configure("TButton", background=t["accent"],
+                    foreground=t["accent_text"],
+                    bordercolor=t["accent_press"],
+                    lightcolor=t["accent"], darkcolor=t["accent"],
+                    focusthickness=1, focuscolor=t["border"],
+                    padding=(10, 5))
+    style.map("TButton",
+              background=[("disabled", t["disabled_bg"]),
+                          ("pressed", t["accent_press"]),
+                          ("active", t["accent_hover"])],
+              foreground=[("disabled", t["disabled_fg"])],
+              lightcolor=[("disabled", t["border"])],
+              darkcolor=[("disabled", t["border"])])
+
+    # inset panels: result boxes, choice boxes, the sidebar
+    style.configure("Panel.TFrame", background=t["surface"],
+                    relief="groove", borderwidth=1)
+    style.configure("Panel.TLabel", background=t["surface"],
+                    foreground=t["text"])
+    style.configure("Panel.H2.TLabel", background=t["surface"],
+                    foreground=t["accent"], font=("Segoe UI", 11, "bold"))
+    style.configure("Panel.Muted.TLabel", background=t["surface"],
+                    foreground=t["muted"])
+    style.configure("Panel.Accent.TLabel", background=t["surface"],
+                    foreground=t["accent"])
+    style.configure("Error.TLabel", background=t["danger_bg"],
+                    foreground=t["danger"], borderwidth=1,
+                    relief="solid", padding=(10, 6))
+
+    style.configure("TSpinbox", fieldbackground=t["surface2"],
+                    background=t["surface2"], foreground=t["text"],
+                    arrowcolor=t["text"], bordercolor=t["border"],
+                    lightcolor=t["surface2"], darkcolor=t["surface2"],
+                    insertcolor=t["text"])
+    style.map("TSpinbox", fieldbackground=[("readonly", t["surface2"])])
+    style.configure("TCombobox", fieldbackground=t["surface2"],
+                    background=t["surface2"], foreground=t["text"],
+                    arrowcolor=t["text"], bordercolor=t["border"],
+                    lightcolor=t["surface2"], darkcolor=t["surface2"],
+                    insertcolor=t["text"])
+    style.map("TCombobox",
+              fieldbackground=[("readonly", t["surface2"])],
+              selectbackground=[("readonly", t["surface2"])],
+              selectforeground=[("readonly", t["text"])])
+    # the combobox dropdown is a plain tk Listbox, not a ttk widget
+    root.option_add("*TCombobox*Listbox.background", t["surface2"])
+    root.option_add("*TCombobox*Listbox.foreground", t["text"])
+    root.option_add("*TCombobox*Listbox.selectBackground", t["accent"])
+    root.option_add("*TCombobox*Listbox.selectForeground", t["accent_text"])
+
+    style.configure("TEntry", fieldbackground=t["surface2"],
+                    foreground=t["text"], bordercolor=t["border"],
+                    insertcolor=t["text"])
+    style.configure("TScrollbar", background=t["surface"],
+                    troughcolor=t["bg"], bordercolor=t["bg"],
+                    arrowcolor=t["text"])
+
+
+def theme_text_widget(w: tk.Text):
+    """Colors for the plain tk.Text widgets (sidebar, life path log)."""
+    t = THEME
+    w.configure(background=t["surface"], foreground=t["text"],
+                insertbackground=t["text"],
+                selectbackground=t["border"], selectforeground=t["text"],
+                highlightbackground=t["border"],
+                highlightcolor=t["accent"])
+
+
+def theme_listbox(w: tk.Listbox):
+    """Colors for the plain tk.Listbox multi-select widgets."""
+    t = THEME
+    w.configure(background=t["surface2"], foreground=t["text"],
+                selectbackground=t["accent"],
+                selectforeground=t["accent_text"], relief="flat",
+                highlightthickness=1, highlightbackground=t["border"],
+                highlightcolor=t["accent"])
+
+
 class LifepathGUI:
     def __init__(self, root: tk.Tk):
         self.root = root
         root.title("Mutant Chronicles 3E - Character Generator")
         root.geometry("1100x720")
         root.minsize(900, 600)
+        apply_theme(root)
 
         self.lp: Lifepath | None = None
         self.error: str | None = None
         self.choice_widgets: dict[str, tuple[str, object, dict]] = {}
         self.attr_spins: dict[str, ttk.Spinbox] = {}
+        self.error_label: ttk.Label | None = None
+        self.apply_btn: ttk.Button | None = None
+        self.multi_limits: dict[str, dict] = {}
 
         self._build_frame()
         self.refresh()
@@ -41,14 +168,6 @@ class LifepathGUI:
     # ---------- static layout ------------------------------------------
 
     def _build_frame(self):
-        style = ttk.Style(self.root)
-        default_font = ("Segoe UI", 10)
-        self.root.option_add("*Font", default_font)
-        style.configure("Title.TLabel", font=("Segoe UI", 14, "bold"))
-        style.configure("H2.TLabel", font=("Segoe UI", 11, "bold"))
-        style.configure("LP.TLabel", font=("Segoe UI", 11, "bold"),
-                         foreground="#8c2f1a")
-
         header = ttk.Frame(self.root, padding=(10, 8))
         header.pack(fill="x")
         ttk.Label(header, text="Mutant Chronicles 3E - Character Creation",
@@ -65,15 +184,16 @@ class LifepathGUI:
         main.pack(fill="both", expand=True)
 
         # left sidebar: current character state
-        side = ttk.Frame(main, padding=6, relief="groove")
+        side = ttk.Frame(main, padding=6, style="Panel.TFrame")
         side.pack(side="left", fill="y", padx=(0, 10))
-        ttk.Label(side, text="Character", style="H2.TLabel").pack(anchor="w")
+        ttk.Label(side, text="Character", style="Panel.H2.TLabel").pack(anchor="w")
         self.sidebar = tk.Text(side, width=34, wrap="word", borderwidth=0,
-                               highlightthickness=0, state="disabled",
-                               background=self.root.cget("background"))
+                               highlightthickness=0, state="disabled")
+        theme_text_widget(self.sidebar)
         self.sidebar.pack(fill="both", expand=True)
-        self.sidebar.tag_configure("h", font=("Segoe UI", 10, "bold"))
-        self.sidebar.tag_configure("sig", foreground="#8c2f1a")
+        self.sidebar.tag_configure("h", font=("Segoe UI", 10, "bold"),
+                                   foreground=THEME["accent"])
+        self.sidebar.tag_configure("sig", foreground=THEME["accent"])
 
         self.content = ttk.Frame(main)
         self.content.pack(side="left", fill="both", expand=True)
@@ -83,9 +203,22 @@ class LifepathGUI:
     def set_error(self, message: str | None):
         self.error = message
 
-    def show_error(self, message: str):
-        """Inline error: a red banner at the top of the content area."""
-        self.set_error(message)
+    def _make_error_label(self, parent):
+        """Persistent error banner: updated in place so a failed action never
+        rebuilds (and resets) the rest of the form."""
+        style = "Error.TLabel" if self.error else "TLabel"
+        self.error_label = ttk.Label(parent, text=self.error or "",
+                                     style=style, wraplength=600)
+        self.error_label.pack(anchor="w",
+                              pady=(0, 6) if self.error else 0)
+
+    def _show_error(self, message: str):
+        """Show an error without rebuilding the form."""
+        self.error = message
+        label = self.error_label
+        if label is not None and label.winfo_exists():
+            label.config(text=message, style="Error.TLabel")
+        self._update_header()
 
     # ---------- rendering ------------------------------------------------
 
@@ -96,6 +229,9 @@ class LifepathGUI:
             w.destroy()
         self.choice_widgets = {}
         self.attr_spins = {}
+        self.multi_limits = {}
+        self.apply_btn = None
+        self.error_label = None
         if self.lp is None:
             self._render_start()
         elif self.lp.done and self.lp.current is None:
@@ -139,14 +275,10 @@ class LifepathGUI:
                 self.sidebar.insert("end", f"  {t}\n")
         self.sidebar.config(state="disabled")
 
-    def _error_banner(self, parent):
-        if self.error:
-            ttk.Label(parent, text=self.error, foreground="#b00020",
-                      wraplength=600).pack(anchor="w", pady=(0, 6))
-
     # ---------- start screen ---------------------------------------------
 
     def _render_start(self):
+        self._make_error_label(self.content)
         ttk.Label(self.content, text="Choose a generation method",
                   style="H2.TLabel").pack(anchor="w", pady=(0, 8))
         ttk.Label(self.content, wraplength=560, justify="left", text=(
@@ -164,7 +296,6 @@ class LifepathGUI:
         b = ttk.Button(self.content, text="Free Character (not implemented yet)",
                        state="disabled")
         b.pack(anchor="w", pady=2)
-        self._error_banner(self.content)
 
     def do_start(self, life_points: int, point_buy: bool):
         self.lp = Lifepath(life_points=life_points, point_buy=point_buy)
@@ -179,6 +310,7 @@ class LifepathGUI:
     # ---------- Decision 1: attributes -------------------------------------
 
     def _render_attributes(self):
+        self._make_error_label(self.content)
         d = self.lp.current
         c = self.lp.character
         ttk.Label(self.content, text=d.title,
@@ -202,9 +334,9 @@ class LifepathGUI:
         self.attr_total = ttk.Label(self.content, text="")
         self.attr_total.pack(anchor="w", pady=(8, 4))
         self._attr_total_refresh()
-        ttk.Button(self.content, text="Confirm attributes",
-                   command=self.do_apply).pack(anchor="w", pady=(8, 0))
-        self._error_banner(self.content)
+        self.apply_btn = ttk.Button(self.content, text="Confirm attributes",
+                                    command=self.do_apply)
+        self.apply_btn.pack(anchor="w", pady=(8, 0))
 
     def _attr_values(self) -> dict[str, int]:
         out = {}
@@ -233,17 +365,19 @@ class LifepathGUI:
         lp = self.lp
         d = lp.current
         c = lp.character
-        self._error_banner(self.content)
+        self._make_error_label(self.content)
+        avail = c.life_points - d.pending_lp
         ttk.Label(self.content, text=d.title,
                   style="H2.TLabel").pack(anchor="w")
         ttk.Label(self.content, text=d.prompt, wraplength=620,
                   justify="left").pack(anchor="w", pady=(0, 8))
 
         if d.result:
-            box = ttk.Frame(self.content, relief="groove", padding=8)
+            box = ttk.Frame(self.content, padding=8, style="Panel.TFrame")
             box.pack(anchor="w", fill="x", pady=(0, 8))
             for k, v in d.result_lines():
                 ttk.Label(box, text=f"{k.replace('_', ' ').capitalize()}: {v}",
+                          style="Panel.TLabel",
                           wraplength=600, justify="left").pack(anchor="w")
             test = d.result.get("test")
             if test:
@@ -252,7 +386,7 @@ class LifepathGUI:
                                      f"TN {test['tn']} vs difficulty "
                                      f"{test['difficulty']}, rolled {test['dice']}"
                                      f" -> {test['successes']} successes"),
-                          foreground="#8c2f1a",
+                          style="Panel.Accent.TLabel",
                           wraplength=600).pack(anchor="w")
 
         if d.result is None and d.can_roll():
@@ -263,19 +397,29 @@ class LifepathGUI:
             options = d.options(c)
             if options:
                 ttk.Label(self.content, text="Or pay Life points to choose:",
+                          style="Muted.TLabel",
                           wraplength=600).pack(anchor="w")
                 for opt in options:
                     cost = f"  [{opt['lp']} LP]" if opt.get("lp") else ""
                     note = f" - {opt['note']}" if opt.get("note") else ""
-                    ttk.Button(self.content,
-                               text=f"{opt['label']}{cost}{note}",
+                    too_expensive = opt.get("lp", 0) > avail
+                    state = "disabled" if too_expensive else "normal"
+                    text = f"{opt['label']}{cost}{note}"
+                    if too_expensive:
+                        text += "  (not enough Life points)"
+                    ttk.Button(self.content, text=text, state=state,
                                command=lambda o=opt: self.do_option(o)
                                ).pack(anchor="w", pady=1)
 
         if d.result:
             for rl in d.rerolls(c):
                 cost = f"  [{rl['lp']} LP]" if rl.get("lp") else ""
-                ttk.Button(self.content, text=f"{rl['label']}{cost}",
+                too_expensive = rl.get("lp", 0) > avail
+                state = "disabled" if too_expensive else "normal"
+                text = f"{rl['label']}{cost}"
+                if too_expensive:
+                    text += "  (not enough Life points)"
+                ttk.Button(self.content, text=text, state=state,
                            command=lambda r=rl: self.do_reroll(r)
                            ).pack(anchor="w", pady=1)
             for ex in d.extra_actions(c):
@@ -286,24 +430,30 @@ class LifepathGUI:
         specs = d.choices(c) if (d.result or d.key == "d8") else []
         if specs:
             self._render_choices(specs)
+            if d.key == "d8":
+                self._wire_d8()
 
         if d.key == "iconic" and d.result and d.result.get("stage") == "test":
-            ttk.Button(self.content, text="Take the entry test",
-                       command=self.do_test).pack(anchor="w", pady=(10, 0))
+            self.apply_btn = ttk.Button(self.content, text="Take the entry test",
+                                        command=self.do_test)
+            self.apply_btn.pack(anchor="w", pady=(10, 0))
         else:
             label = "Confirm" if d.key == "hub" else "Apply and continue"
-            ttk.Button(self.content, text=label, command=self.do_apply
-                       ).pack(anchor="w", pady=(10, 0))
+            self.apply_btn = ttk.Button(self.content, text=label,
+                                        command=self.do_apply)
+            self.apply_btn.pack(anchor="w", pady=(10, 0))
+        self._gate_apply()
 
     def _render_choices(self, specs: list[dict]):
-        box = ttk.Frame(self.content, relief="groove", padding=8)
+        box = ttk.Frame(self.content, padding=8, style="Panel.TFrame")
         box.pack(anchor="w", fill="x", pady=(6, 0))
         self.choice_widgets = {}
         for spec in specs:
             kind, name = spec["kind"], spec["name"]
-            row = ttk.Frame(box)
+            row = ttk.Frame(box, style="Panel.TFrame")
             row.pack(fill="x", pady=2)
-            ttk.Label(row, text=spec["label"], wraplength=560).pack(anchor="w")
+            ttk.Label(row, text=spec["label"], style="Panel.TLabel",
+                      wraplength=560).pack(anchor="w")
             if kind == "select":
                 w = ttk.Combobox(row, values=spec["options"],
                                  state="readonly", width=40)
@@ -322,18 +472,27 @@ class LifepathGUI:
                 count = spec.get("count")
                 hint = f" (choose {count})" if count else ""
                 ttk.Label(row, text=f"Select from the list{hint}",
-                          foreground="#555").pack(anchor="w")
-                holder = ttk.Frame(row)
+                          style="Panel.Muted.TLabel").pack(anchor="w")
+                holder = ttk.Frame(row, style="Panel.TFrame")
                 holder.pack(anchor="w", fill="x")
                 w = tk.Listbox(holder, selectmode=tk.MULTIPLE,
                                height=min(6, len(spec["options"]) or 1),
                                exportselection=False)
+                theme_listbox(w)
+                counter = ttk.Label(row, text="", style="Panel.Muted.TLabel")
+                counter.pack(anchor="w")
+                self.choice_widgets[name] = (kind, w, spec)
+                self.multi_limits[name] = {"count": count, "budget": None,
+                                           "counter": counter}
+                w.bind("<<ListboxSelect>>",
+                       lambda e, n=name: self._on_multi_select(n))
                 sb = ttk.Scrollbar(holder, orient="vertical", command=w.yview)
                 w.config(yscrollcommand=sb.set)
                 sb.pack(side="right", fill="y")
                 w.pack(side="left", fill="x", expand=True)
                 for o in spec["options"]:
                     w.insert("end", o)
+                self._update_counter(name)
             else:
                 continue
             self.choice_widgets[name] = (kind, w, spec)
@@ -355,6 +514,122 @@ class LifepathGUI:
                 choices[name] = [options[i] for i in w.curselection()]
         return choices
 
+    # ---------- input constraints -----------------------------------------
+
+    def _update_counter(self, name: str):
+        info = self.multi_limits.get(name)
+        if not info:
+            return
+        kind, w, spec = self.choice_widgets[name]
+        n = len(w.curselection())
+        if info["budget"] is not None:
+            text = f"{n} selected, {max(0, info['budget']())} Life points left"
+        elif info["count"] is not None:
+            text = f"{n} of {info['count']} selected"
+        else:
+            text = f"{n} selected"
+        info["counter"].config(text=text)
+
+    def _on_multi_select(self, name: str):
+        """Keep a multi selection within its limit (exact count or budget)."""
+        info = self.multi_limits.get(name)
+        if not info:
+            return
+        kind, w, spec = self.choice_widgets[name]
+        limit = info["budget"]() if info["budget"] is not None else info["count"]
+        selected = list(w.curselection())
+        if limit is not None and len(selected) > limit:
+            for i in selected[:len(selected) - limit]:
+                w.selection_clear(i)
+        self._update_counter(name)
+        self._gate_apply()
+
+    def _gate_apply(self):
+        """Disable the apply button until exact-count picks are complete."""
+        btn = self.apply_btn
+        if btn is None or not btn.winfo_exists():
+            return
+        ok = True
+        for name, info in self.multi_limits.items():
+            if info["count"] is None:
+                continue
+            w = self.choice_widgets[name][1]
+            if len(w.curselection()) != info["count"]:
+                ok = False
+        state = "normal" if ok else "disabled"
+        if str(btn.cget("state")) != state:
+            btn.config(state=state)
+
+    def _sync_pair(self, a_name: str, b_name: str):
+        """Remove a's choice from b's options (e.g. two different attributes)."""
+        wa = self.choice_widgets.get(a_name)
+        wb = self.choice_widgets.get(b_name)
+        if not wa or not wb:
+            return
+        a, b = wa[1], wb[1]
+        values = [v for v in wb[2]["options"] if v != a.get()]
+        current = b.get()
+        b.config(values=values)
+        if current not in values and values:
+            b.set(values[0])
+        self._gate_apply()
+
+    def _wire_d8(self):
+        """Dynamic D8 constraints: distinct attributes/skills, LP budget."""
+        d = self.lp.current
+        c = self.lp.character
+        lp_total = c.life_points - d.pending_lp
+
+        for a_name, b_name in (("attr_two_a", "attr_two_b"),
+                               ("skill_1", "skill_2")):
+            if a_name in self.choice_widgets and b_name in self.choice_widgets:
+                self._sync_pair(a_name, b_name)
+                self.choice_widgets[a_name][1].bind(
+                    "<<ComboboxSelected>>",
+                    lambda e, a=a_name, b=b_name: self._sync_pair(a, b))
+                self.choice_widgets[b_name][1].bind(
+                    "<<ComboboxSelected>>",
+                    lambda e, a=b_name, b=a_name: self._sync_pair(a, b))
+
+        if all(n in self.choice_widgets for n in ("lp_cp", "lp_assets",
+                                                  "lp_skills")):
+            cp = self.choice_widgets["lp_cp"][1]
+            assets = self.choice_widgets["lp_assets"][1]
+
+            def budget() -> int:
+                try:
+                    return lp_total - int(cp.get()) - int(assets.get())
+                except ValueError:
+                    return lp_total
+
+            def clamp(_event=None):
+                try:
+                    cp_v = int(cp.get())
+                except ValueError:
+                    return
+                cp_max = int(cp.cget("to"))
+                if cp_v > cp_max:
+                    cp.set(cp_max)
+                    cp_v = cp_max
+                as_max = min(int(assets.cget("to")), max(0, lp_total - cp_v))
+                as_min = int(assets.cget("from"))
+                if as_max < as_min:
+                    as_max = as_min
+                assets.config(to=as_max)
+                try:
+                    if int(assets.get()) > as_max:
+                        assets.set(as_max)
+                except ValueError:
+                    pass
+                self._on_multi_select("lp_skills")
+
+            self.multi_limits["lp_skills"]["budget"] = budget
+            cp.config(command=clamp)
+            cp.bind("<KeyRelease>", clamp)
+            assets.config(command=clamp)
+            assets.bind("<KeyRelease>", clamp)
+            clamp()
+
     # ---------- actions (shared by widgets and the selftest) ----------------
 
     def do_roll(self):
@@ -363,9 +638,10 @@ class LifepathGUI:
             if d.result is not None:
                 raise DecisionError("Already rolled; pick or apply instead.")
             d.roll(self.lp.character)
-            self.set_error(None)
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            self._show_error(str(e))
+            return
+        self.set_error(None)
         self.refresh()
 
     def do_option(self, opt: dict):
@@ -377,14 +653,20 @@ class LifepathGUI:
                                     "points after seeing the roll.")
             if opt["lp"] + d.pending_lp > c.life_points:
                 raise DecisionError("Not enough Life points.")
+            prev_pending = d.pending_lp
             d.pending_lp += opt["lp"]
-            if opt["action"] == "pick":
-                d.pick(c, opt["id"])
-            else:
-                d.roll_target(c, opt["id"])
-            self.set_error(None)
+            try:
+                if opt["action"] == "pick":
+                    d.pick(c, opt["id"])
+                else:
+                    d.roll_target(c, opt["id"])
+            except (DecisionError, ValueError):
+                d.pending_lp = prev_pending
+                raise
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            self._show_error(str(e))
+            return
+        self.set_error(None)
         self.refresh()
 
     def do_reroll(self, rl: dict):
@@ -393,31 +675,41 @@ class LifepathGUI:
         try:
             if rl["lp"] + d.pending_lp > c.life_points:
                 raise DecisionError("Not enough Life points.")
+            prev_pending = d.pending_lp
             d.pending_lp += rl["lp"]
-            d.reroll(c, rl["id"])
-            self.set_error(None)
+            try:
+                d.reroll(c, rl["id"])
+            except (DecisionError, ValueError):
+                d.pending_lp = prev_pending
+                raise
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            self._show_error(str(e))
+            return
+        self.set_error(None)
         self.refresh()
 
     def do_extra(self, ex: dict):
         try:
             self.lp.current.run_extra(self.lp.character, ex["id"])
-            self.set_error(None)
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            self._show_error(str(e))
+            return
+        self.set_error(None)
         self.refresh()
 
     def do_test(self):
         lp = self.lp
         d = lp.current
+        prev_pending = d.pending_lp
         try:
             test = d.run_test(lp.character, self.collect_choices())
-            self.set_error(None)
-            if not test["passed"]:
-                lp.commit_iconic_fail()
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            d.pending_lp = prev_pending
+            self._show_error(str(e))
+            return
+        if not test["passed"]:
+            lp.commit_iconic_fail()
+        self.set_error(None)
         self.refresh()
 
     def do_apply(self):
@@ -434,9 +726,10 @@ class LifepathGUI:
                 lp.commit({"result": d.result,
                            "choices": self.collect_choices(),
                            "lp_spent": d.pending_lp})
-            self.set_error(None)
         except (DecisionError, ValueError) as e:
-            self.set_error(str(e))
+            self._show_error(str(e))
+            return
+        self.set_error(None)
         self.refresh()
 
     def do_undo(self):
@@ -449,6 +742,7 @@ class LifepathGUI:
     # ---------- finished character screen -------------------------------------
 
     def _render_sheet(self):
+        self._make_error_label(self.content)
         c = self.lp.character
         ttk.Label(self.content, text=f"{c.name or 'Unnamed character'}",
                   style="Title.TLabel").pack(anchor="w")
@@ -473,11 +767,11 @@ class LifepathGUI:
         ttk.Label(self.content, text="Life path log",
                   style="H2.TLabel").pack(anchor="w", pady=(6, 2))
         log = tk.Text(self.content, wrap="word", height=18, width=78)
+        theme_text_widget(log)
         log.pack(anchor="w", fill="both", expand=True)
         for entry in c.background:
             log.insert("end", f"- {entry}\n")
         log.config(state="disabled")
-        self._error_banner(self.content)
 
     def export_json(self):
         filename = filedialog.asksaveasfilename(

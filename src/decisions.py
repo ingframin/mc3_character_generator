@@ -1058,6 +1058,12 @@ class D8FinalCustomisation(Decision):
         lp = character.life_points - self.pending_lp
         attribute_names = list(character.attributes)
         trained = sorted(character.skills)
+        # only completely untrained skills may take the 0 -> 1 increase
+        untrained = sorted(
+            s for s in tables.skill_names()
+            if s not in character.skills
+            or (character.skills[s].expertise == 0
+                and character.skills[s].focus == 0))
         specs = [
             {"name": "attr_mode", "label": "Attribute increases",
              "kind": "select", "count": 1,
@@ -1069,11 +1075,11 @@ class D8FinalCustomisation(Decision):
             {"name": "attr_two_b", "label": "Second attribute to increase by 1",
              "kind": "select", "count": 1, "options": attribute_names},
             {"name": "skill_1", "label": "First skill increase (from 0 to 1)",
-             "kind": "select", "count": 1, "options": sorted(tables.skill_names())},
+             "kind": "select", "count": 1, "options": untrained},
             {"name": "skill_1_target", "label": "First increase goes to",
              "kind": "select", "count": 1, "options": ["Expertise", "Focus"]},
             {"name": "skill_2", "label": "Second skill increase (from 0 to 1)",
-             "kind": "select", "count": 1, "options": sorted(tables.skill_names())},
+             "kind": "select", "count": 1, "options": untrained},
             {"name": "skill_2_target", "label": "Second increase goes to",
              "kind": "select", "count": 1, "options": ["Expertise", "Focus"]},
             {"name": "talent", "label": "One talent for any of your skills",

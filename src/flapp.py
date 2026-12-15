@@ -1,12 +1,14 @@
 from flask import Flask, render_template, request, redirect, url_for, Response
-import webview
 import os
 
 from decisions import DecisionError
 from lifepath import Lifepath
+import tables
 
-app = Flask(__name__, template_folder='templates', static_folder='assets')
-app.config["DATA_DIR"] = os.path.join(os.getcwd(), "tables")
+app = Flask(__name__,
+            template_folder=os.path.join(tables.app_dir(), "templates"),
+            static_folder=os.path.join(tables.app_dir(), "assets"))
+app.config["DATA_DIR"] = tables.TABLE_DIR
 
 # One Lifepath session at a time: this is a single-user desktop tool (pywebview).
 session: Lifepath | None = None
@@ -68,6 +70,7 @@ def decision_page(key):
         return redirect(url_for("decision_page", key=lp.current.key))
     d = lp.current
     error = None
+    saved: dict = {}
 
     if request.method == "POST":
         action = request.form.get("action")
@@ -87,11 +90,16 @@ def decision_page(key):
                     raise DecisionError("Unknown option.")
                 if opt["lp"] + d.pending_lp > lp.character.life_points:
                     raise DecisionError("Not enough Life points.")
+                prev_pending = d.pending_lp
                 d.pending_lp += opt["lp"]
-                if opt["action"] == "pick":
-                    d.pick(lp.character, opt["id"])
-                else:
-                    d.roll_target(lp.character, opt["id"])
+                try:
+                    if opt["action"] == "pick":
+                        d.pick(lp.character, opt["id"])
+                    else:
+                        d.roll_target(lp.character, opt["id"])
+                except (DecisionError, ValueError):
+                    d.pending_lp = prev_pending
+                    raise
 
             elif action == "reroll":
                 rerolls = d.rerolls(lp.character)
@@ -100,8 +108,13 @@ def decision_page(key):
                     raise DecisionError("Unknown re-roll.")
                 if rl["lp"] + d.pending_lp > lp.character.life_points:
                     raise DecisionError("Not enough Life points.")
+                prev_pending = d.pending_lp
                 d.pending_lp += rl["lp"]
-                d.reroll(lp.character, rl["id"])
+                try:
+                    d.reroll(lp.character, rl["id"])
+                except (DecisionError, ValueError):
+                    d.pending_lp = prev_pending
+                    raise
 
             elif action == "extra":
                 extras = d.extra_actions(lp.character)
@@ -111,7 +124,12 @@ def decision_page(key):
                 d.run_extra(lp.character, ex["id"])
 
             elif action == "test":
-                test = d.run_test(lp.character, request.form.to_dict())
+                prev_pending = d.pending_lp
+                try:
+                    test = d.run_test(lp.character, request.form.to_dict())
+                except (DecisionError, ValueError):
+                    d.pending_lp = prev_pending
+                    raise
                 if not test["passed"]:
                     lp.commit_iconic_fail()
                     return redirect(url_for("decision_page", key=lp.current.key))
@@ -140,6 +158,12 @@ def decision_page(key):
                 raise DecisionError("Unknown action.")
         except (DecisionError, ValueError) as e:
             error = str(e)
+            # keep what the player filled in so the form is not reset
+            if action == "apply":
+                if key == "d1":
+                    saved = {n: request.form.get(n, "") for n in lp.character.attributes}
+                else:
+                    saved = _extract_choices(d, lp.character)
 
     if key == "d1":
         attributes = [{"name": n, "value": v}
@@ -148,6 +172,8 @@ def decision_page(key):
         next_ok = "true" if lp.history and lp.current.key != "d1" else "false"
         return render_template("start_attributes.html", attributes=attributes,
                                error=error or "", total_points=total,
+                               initial_lp=lp.initial_lp,
+                               saved=saved,
                                lp_available=lp.lp_available(),
                                pending_lp=d.pending_lp, char=lp.character,
                                next_ok=next_ok)
@@ -158,6 +184,17 @@ def decision_page(key):
     choices = d.choices(lp.character) if d.result or key == "d8" else []
     form_action = "test" if (key == "iconic" and d.result
                              and d.result.get("stage") == "test") else "apply"
+    # dynamic client-side rules so wrong choices cannot be made
+    form_rules: dict = {}
+    if key == "d8":
+        spec_names = {s["name"] for s in choices}
+        pairs = [pair for pair in (("attr_two_a", "attr_two_b"),
+                                   ("skill_1", "skill_2"))
+                 if set(pair) <= spec_names]
+        if pairs:
+            form_rules["exclude_pairs"] = [list(p) for p in pairs]
+        if {"lp_cp", "lp_assets", "lp_skills"} <= spec_names:
+            form_rules["lp_total"] = lp.lp_available()
     return render_template(
         "decision.html",
         title=d.title, prompt=d.prompt,
@@ -171,6 +208,7 @@ def decision_page(key):
         choices=choices, test_info=test_info, error=error,
         form_action=form_action, done=lp.done,
         age=lp.character.age, faction=lp.character.faction,
+        saved=saved, form_rules=form_rules,
     )
 
 
@@ -227,5 +265,3 @@ def sheet_pdf():
 
 if __name__ == "__main__":
     app.run(debug=True)
-    # webview.create_window('Hello world', app, width=1000,height=1000)
-    # webview.start()

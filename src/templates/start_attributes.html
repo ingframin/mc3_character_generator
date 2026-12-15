@@ -13,8 +13,7 @@
             <h1>{{ title }}</h1>
             <p>{{ prompt }}</p>
             <p class="statusbar" style="text-align:center">
-                Life points: <b>{{ lp_available }}</b> | Total attribute points: {{ total_points }}
-                (one Life point is spent for each point above 40)
+                Life points: <b>{{ lp_available }}</b>
             </p>
             <div class="error" {% if not error %}hidden{% endif %}>{{ error or "" }}</div>
             <form action="{{ url_for('decision_page', key='d1') }}" method="POST" id="attribs">
@@ -25,30 +24,55 @@
                         <label for="attr-{{ loop.index }}">{{ attribute.name }}</label>
                     </div>
                     <div class="grid-item">
-                        <input type="number" id="attr-{{ loop.index }}" name="{{ attribute.name }}" value="{{ attribute.value }}" max="6" min="4" onchange="disable_next()">
+                        <input type="number" id="attr-{{ loop.index }}" name="{{ attribute.name }}"
+                               value="{{ saved.get(attribute.name, attribute.value) }}"
+                               max="6" min="4">
                     </div>
                     {% endfor %}
                 </div>
 
                 <div class="actions" style="text-align:center">
-                    <input type="submit" value="Validate Attributes">
+                    <input type="submit" id="submit_btn" value="Validate Attributes">
+                    <p><small id="total_msg"></small></p>
                 </div>
             </form>
             <div style="text-align:center">
-                <button type="button" id="next_btn" onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'">Next: Faction and Heritage</button>
+                <button type="button" id="next_btn"
+                        onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'">
+                    Next: Faction and Heritage</button>
             </div>
             </div>
         </main>
     </body>
     <script>
-        function disable_next(){
-            btn = document.getElementById("next_btn")
-            btn.setAttribute("disabled", "disabled");
-        }
+        var inputs = document.querySelectorAll('#attribs input[type=number]');
+        var initialLP = {{ initial_lp }};
+        var submitBtn = document.getElementById("submit_btn");
+        var nextBtn = document.getElementById("next_btn");
 
-        if ('{{next_ok}}' == 'false'){
-            disable_next()
+        function total() {
+            var t = 0;
+            inputs.forEach(function (i) { t += parseInt(i.value, 10) || 0; });
+            return t;
         }
+        function validate() {
+            var t = total();
+            var max = 40 + initialLP;
+            var ok = (t >= 40) && (t <= max);
+            document.getElementById("total_msg").textContent =
+                "Total attribute points: " + t
+                + " (one Life point is spent for each point above 40"
+                + "; the total must be between 40 and " + max + ")";
+            submitBtn.disabled = !ok;
+        }
+        inputs.forEach(function (i) { i.addEventListener("input", validate); });
+        validate();
 
+        function disable_next() {
+            nextBtn.setAttribute("disabled", "disabled");
+        }
+        if ('{{ next_ok }}' == 'false') {
+            disable_next();
+        }
     </script>
 </html>

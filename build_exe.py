@@ -1,4 +1,5 @@
-"""Build the native GUI (src/gui_app.py) into a Windows executable with cx_Freeze.
+"""Build the desktop application (src/desktop_app.py) into a Windows
+executable with cx_Freeze.
 
 Usage, from the repository root, with the virtual environment active:
 
@@ -6,8 +7,12 @@ Usage, from the repository root, with the virtual environment active:
 
 The result is a standalone folder in build\\mc3-character-generator\\
 containing MC3CharacterGenerator.exe, the Python runtime and the data
-folders (tables, templates). Zip the whole folder to distribute it; the
-.exe needs its sibling files, it is not a single-file binary.
+folders (tables, templates, assets). Zip the whole folder to distribute
+it; the .exe needs its sibling files, it is not a single-file binary.
+
+The executable opens the web UI in an Edge/Chrome application window
+(flaskwebgui); a supported browser must be installed on the target
+machine (Edge ships with Windows 10/11).
 """
 import sys
 
@@ -23,15 +28,15 @@ build_options = {
         "include_files": [
             ("src/tables", "tables"),
             ("src/templates", "templates"),
+            ("src/assets", "assets"),
         ],
         # reportlab imports some barcode submodules through dynamically
         # executed code, which the static dependency analysis cannot see;
         # xhtml2pdf's w3c submodules are also missed by the analysis
         "packages": ["reportlab.graphics.barcode", "xhtml2pdf"],
-        # not needed by the native GUI; keeps the build smaller
+        # not needed by the desktop application; keeps the build smaller
         "excludes": [
-            "flask", "webview", "werkzeug", "jinja2.ext",
-            "unittest", "pydoc_data",
+            "tkinter", "webview", "unittest", "pydoc_data",
         ],
         "include_msvcr": True,
     }
@@ -39,7 +44,7 @@ build_options = {
 
 executables = [
     Executable(
-        script="src/gui_app.py",
+        script="src/desktop_app.py",
         target_name="MC3CharacterGenerator",
         base="gui",  # windowed application, no console
     )
