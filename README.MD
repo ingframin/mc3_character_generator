@@ -58,6 +58,19 @@ self-test mode that plays a whole character creation without opening a window:
 .venv\Scripts\python src\gui_app.py --selftest
 ```
 
+## Faction variants
+Some factions replace parts of the lifepath with their own tables from their
+faction source book. The bifurcation happens automatically after Decision 2
+picks the faction. Currently implemented: **Mishima** — its own 2d6 Social
+Status table with a commoner/samurai caste choice on a 6-8, caste-based
+education tables (Faceless characters always get "Grew Up On The Streets"),
+the Mishiman Adolescent and Career Event tables (with Persecution checks, the
+Dishonoured rule and status changes), caste-dependent career variants
+(Salaryman/Junior Manager, Ashigaru/Bushi, Watchmen/Magistrate) and ten
+Mishima iconic careers (Demon Hunter, Void Wasp, Noble, Hatamoto, Guild Master,
+Ronin, Model Worker, Inspector-Magistrate, Martial Artist, Shadow Walker
+Cultist).
+
 ## Building the Windows .exe
 The desktop application can be frozen into a standalone Windows executable
 with cx_Freeze:

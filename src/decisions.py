@@ -17,7 +17,7 @@ import re
 
 import tables
 from dice import d6, d20
-from data_model import STATUS_RANK, Character
+from data_model import STATUS_RANK, MISHIMA_STATUS_RANK, Character
 
 COLUMNS = "ABCD"
 
@@ -75,6 +75,89 @@ def _roll_column_restricted(column: str, allowed: tuple) -> dict:
     roll = allowed[d6() % len(allowed)]
     row = tables.career_for(column, roll)
     return {"column": column, "roll": roll, "career": row["career"], "data": row}
+
+
+def _apply_persecution(character, result: dict, roll_key: str):
+    """Mishima persecution rule: on an event-table roll, d20 <= 5 means the
+    character gains a samurai enemy and must hide (one-shot immunity from
+    event 36). The d20 is rolled at roll time and stored in the result so
+    replay stays deterministic."""
+    roll = result.get(roll_key)
+    if roll is None:
+        return
+    if character.persecution_check(roll):
+        event_roll = result.get("adolescent_roll") or result.get("event_roll")
+        character.add_persecution(
+            f"Event roll {event_roll}: hunted by a samurai enemy "
+            "(d20 <= 5); hide your true nature")
+
+
+def _apply_event_mech(character, mech: dict, result: dict):
+    """Machine-readable effects ('mech' keys) of the Mishima event tables.
+    Random parts (assets_random, age dice) are pre-resolved at roll time and
+    arrive already resolved in `mech`/`result`."""
+    if not mech or character.faction != "Mishima":
+        return
+    if mech.get("lp"):
+        character.life_points += mech["lp"]
+        character.log(f"Event grants {mech['lp']} Life point(s)")
+    if "earnings" in mech:
+        character.adjust_earnings(mech["earnings"], mech.get("earnings_cap"))
+        character.log(f"Event changes Earnings Rating by {mech['earnings']:+d}")
+    elif mech.get("earnings_cap") is not None:
+        character.cap_earnings(mech["earnings_cap"])
+    if mech.get("status_change"):
+        sc = mech["status_change"]
+        if sc == "faceless_or_ronin":
+            character.set_status("Commoner: Faceless" if character.caste == "commoner"
+                                 else "Samurai: Ronin/Life")
+        elif sc == "demote":
+            character.shift_status(-1)
+        elif sc == "promote":
+            character.shift_status(1)
+        elif sc == "promote_career":
+            if character.caste == "commoner":
+                character.set_status("Samurai: Ronin/Life")
+            else:
+                character.shift_status(1)
+    if mech.get("persecuted"):
+        character.add_persecution("The event marks you as persecuted")
+    if mech.get("persecution_immune"):
+        character.persecution_immunity += mech["persecution_immune"]
+        character.log("Gained immunity to the next Persecution check")
+    if mech.get("free_career"):
+        character.free_careers.append(mech["free_career"])
+        character.log(f"Event grants a free career: {mech['free_career']}")
+    if mech.get("extra_mental_wound"):
+        character.bonus_mental_wounds += mech["extra_mental_wound"]
+    if mech.get("wounds_row_shift"):
+        character.wounds_row_shift += mech["wounds_row_shift"]
+    if mech.get("school_student") and not character.martial_arts_school:
+        character.martial_arts_school = "Martial arts school (unspecified)"
+    if mech.get("find_master_rerolls"):
+        character.find_master_rerolls += mech["find_master_rerolls"]
+    if mech.get("find_master_success"):
+        character.find_master_success = True
+        character.log("Found a master for your martial arts training")
+    if mech.get("ki_negative"):
+        character.ki_negative = True
+    if mech.get("dishonoured") and character.careers:
+        career = character.careers[-1]
+        if career not in character.dishonoured_careers:
+            character.dishonoured_careers.append(career)
+            character.log(f"Dishonoured from {career}: re-entering costs 2 LP "
+                          "and 1 Earnings Rating")
+    if mech.get("trait"):
+        character.add_trait(mech["trait"])
+    if mech.get("assets"):
+        for _ in range(mech["assets"]):
+            character.add_assets("Event assets")
+    equipment = mech.get("equipment")
+    if equipment:
+        if isinstance(equipment, str):
+            equipment = [equipment]
+        for item in equipment:
+            character.add_equipment(item)
 
 
 class Decision(ABC):
@@ -339,13 +422,26 @@ class D3SocialStatus(Decision):
     def can_roll(self):
         return True
 
+    def _rows(self) -> list[dict]:
+        return tables.social_status()
+
+    def _equip_rows(self) -> list[dict]:
+        return tables.social_status_equipment()
+
+    def _row_for_roll(self, roll: int) -> dict:
+        for r in self._rows():
+            v = r["roll"]
+            if roll in (v if isinstance(v, list) else [v]):
+                return r
+        raise DecisionError(f"No social status row for roll {roll}")
+
     def roll(self, character):
         roll = d6() + d6()
-        row = tables.social_status_for(roll)
+        row = self._row_for_roll(roll)
         self.result = {"roll": roll, "status": row["status"], "data": row}
 
     def pick(self, character, option_id: str):
-        for row in tables.social_status():
+        for row in self._rows():
             if row["status"] == option_id:
                 self.result = {"roll": None, "status": row["status"],
                                "data": row, "picked": True}
@@ -356,7 +452,7 @@ class D3SocialStatus(Decision):
         return [{"id": row["status"],
                  "label": f"{row['status']} (Earnings {row['earnings']})",
                  "lp": 2 if row["status"] == "Elite" else 1,
-                 "action": "pick"} for row in tables.social_status()]
+                 "action": "pick"} for row in self._rows()]
 
     def choices(self, character) -> list[dict]:
         if not self.result:
@@ -366,9 +462,8 @@ class D3SocialStatus(Decision):
                  "kind": "select", "count": 1,
                  "options": equip["Items of Interest"]}]
 
-    @staticmethod
-    def _equipment_row(status: str) -> dict:
-        return next(e for e in tables.social_status_equipment()
+    def _equipment_row(self, status: str) -> dict:
+        return next(e for e in self._equip_rows()
                     if e["status"] == status)
 
     def apply(self, character, input: dict):
@@ -389,6 +484,65 @@ class D3SocialStatus(Decision):
         character.add_equipment(equip["Apparel"])
         character.add_equipment(f"Lodgings: {equip['Rented Lodgins']}")
         character.log(f"Social status: {row['status']} (rolled {result['roll']})")
+
+
+class D3MishimaSocialStatus(D3SocialStatus):
+    """Mishima variant (faction source book): a caste-based 2d6 table. A roll
+    of 6-8 offers a choice between Guildsman (commoner) and Ronin/Life
+    (samurai). 1 LP picks any result up to High Shareholder; 2 LP picks
+    Samurai Lord. Persecuted statuses are flagged on the character."""
+
+    prompt = ("Roll 2d6 on the Mishiman Social Status Table. On a 6-8, choose "
+              "Guildsman (commoner) or Ronin/Life (samurai). One Life point "
+              "selects any result up to High Shareholder; two Life points "
+              "select Samurai Lord.")
+
+    def _rows(self) -> list[dict]:
+        return tables.social_status_mishima()
+
+    def _equip_rows(self) -> list[dict]:
+        return tables.social_status_equipment_mishima()
+
+    def roll(self, character):
+        roll = d6() + d6()
+        rows = [r for r in self._rows()
+                if roll in (r["roll"] if isinstance(r["roll"], list) else [r["roll"]])]
+        primary = rows[0]
+        self.result = {"roll": roll, "status": primary["status"], "data": primary}
+        if len(rows) > 1:
+            self.result["alternatives"] = [r["status"] for r in rows]
+
+    def options(self, character) -> list[dict]:
+        return [{"id": row["status"],
+                 "label": (f"{row['status']} (Earnings {row['earnings']}, "
+                           f"Assets {row['assets']})"),
+                 "lp": 2 if row["status"] == "Samurai Lord" else 1,
+                 "action": "pick"} for row in self._rows()]
+
+    def choices(self, character) -> list[dict]:
+        specs = super().choices(character)
+        if self.result and self.result.get("alternatives"):
+            specs.insert(0, {"name": "status_variant",
+                             "label": "Rolled 6-8: choose your status/caste",
+                             "kind": "select", "count": 1,
+                             "options": self.result["alternatives"]})
+        return specs
+
+    def apply(self, character, input: dict):
+        result = input["result"]
+        if result.get("alternatives"):
+            chosen = self._choice(input.get("choices", {}), "status_variant",
+                                  {"options": result["alternatives"]})
+            row = next(r for r in self._rows() if r["status"] == chosen)
+            self.result = {**result, "status": chosen, "data": row}
+            input = {**input, "result": self.result}
+        super().apply(character, input)
+        row = self.result["data"]
+        for _ in range(row.get("assets", 0)):
+            character.add_assets(f"Assets from social status ({row['status']})")
+        if row.get("persecuted"):
+            character.add_persecution(
+                f"Status '{row['status']}' is persecuted by the samurai class")
 
 
 # =====================================================================
@@ -488,31 +642,35 @@ class D5Education(Decision):
                          if r["description"] == name), data)
         return {"column": column, "roll": roll, "name": name, "data": data}
 
-    def _roll_adolescent(self) -> tuple[int, dict]:
+    def _roll_adolescent(self, character) -> tuple[int, dict]:
         roll = d20() + d20()
-        return roll, tables.adolescent_event_for(roll)
+        return roll, tables.adolescent_event_for(character.faction, roll)
 
-    def _with_events(self, resolved: dict) -> dict:
-        ado_roll, ado = self._roll_adolescent()
-        return {**resolved, "adolescent_roll": ado_roll,
-                "adolescent_event": ado["event"],
-                "adolescent_traits": ado.get("traits", ""),
-                "adolescent_effects": ado.get("effects", "")}
+    def _with_events(self, resolved: dict, character) -> dict:
+        ado_roll, ado = self._roll_adolescent(character)
+        out = {**resolved, "adolescent_roll": ado_roll,
+               "adolescent_event": ado["event"],
+               "adolescent_traits": ado.get("traits", ""),
+               "adolescent_effects": ado.get("effects", "")}
+        if character.faction == "Mishima":
+            out["adolescent_mech"] = dict(ado.get("mech") or {})
+            out["persecution_roll"] = d20()
+        return out
 
     def roll(self, character):
         self._character_faction = character.faction
-        self.result = self._with_events(self._resolve("A", d6()))
+        self.result = self._with_events(self._resolve("A", d6()), character)
 
     def roll_target(self, character, target: str):
         self._character_faction = character.faction
-        self.result = self._with_events(self._resolve(target, d6()))
+        self.result = self._with_events(self._resolve(target, d6()), character)
 
     def pick(self, character, option_id: str):
         self._character_faction = character.faction
         column, name = option_id.split("|", 1)
         roll = next(r["roll"] for r in tables.education(column)
                     if r["description"] == name)
-        self.result = self._with_events(self._resolve(column, roll))
+        self.result = self._with_events(self._resolve(column, roll), character)
 
     def options(self, character) -> list[dict]:
         self._character_faction = character.faction
@@ -537,11 +695,14 @@ class D5Education(Decision):
     def reroll(self, character, reroll_id: str):
         if reroll_id != "adolescent" or not self.result:
             raise DecisionError("Nothing to re-roll")
-        ado_roll, ado = self._roll_adolescent()
+        ado_roll, ado = self._roll_adolescent(character)
         self.result.update({"adolescent_roll": ado_roll,
                             "adolescent_event": ado["event"],
                             "adolescent_traits": ado.get("traits", ""),
                             "adolescent_effects": ado.get("effects", "")})
+        if character.faction == "Mishima":
+            self.result["adolescent_mech"] = dict(ado.get("mech") or {})
+            self.result["persecution_roll"] = d20()
 
     def _talent_text(self, data: dict) -> str:
         return _as_text(data["talents"])
@@ -598,6 +759,112 @@ class D5Education(Decision):
                       f"{result['adolescent_event']}. "
                       f"Traits: {result['adolescent_traits']}. "
                       f"Effects: {result['adolescent_effects']}")
+        self._apply_adolescent_side_effects(character, result, choices, specs)
+
+    def _apply_adolescent_side_effects(self, character, result, choices, specs):
+        """Hook for faction variants (Mishima) to apply event mech."""
+
+
+class D5MishimaEducation(D5Education):
+    """Mishima variant (faction source book): education rolls 2d6 on the
+    caste's own table (commoner/samurai); Faceless characters always get
+    'Grew Up On The Streets'; 1 LP picks from the own caste's table only.
+    The Mishiman Adolescent Event Table replaces the core one."""
+
+    prompt = ("Roll 2d6 on your caste's Mishiman Education Table (Faceless: "
+              "always 'Grew Up On The Streets'). One Life point picks a result "
+              "from your own caste's table. Afterwards roll 2d20 on the Mishiman "
+              "Adolescent Event Table (one Life point re-rolls).")
+
+    def _table(self, character) -> list[dict]:
+        return tables.education_mishima_table(character.caste or "commoner")
+
+    def _block_for(self, name: str) -> dict:
+        block = next((b for b in tables.education_mishima_blocks()
+                      if b["description"] == name), None)
+        if block is None:
+            block = tables.education_by_name(name)
+        if block is None:
+            raise DecisionError(f"Unknown education: {name}")
+        return block
+
+    def _faceless_override(self, character, resolved: dict) -> dict:
+        if character.social_status == "Commoner: Faceless":
+            return {**resolved, "name": "Grew Up On The Streets",
+                    "data": self._block_for("Grew Up On The Streets")}
+        return resolved
+
+    def _resolve_mishima(self, character, roll: int) -> dict:
+        rows = self._table(character)
+        row = next(r for r in rows
+                   if roll in (r["roll"] if isinstance(r["roll"], list) else [r["roll"]]))
+        name = row["education"]
+        if name.lower().startswith("pick result from"):
+            others = [r for r in rows
+                      if not r["education"].lower().startswith("pick result from")]
+            row = others[(d6() - 1) % len(others)]
+            name = row["education"]
+        resolved = {"column": character.caste, "roll": row["roll"],
+                    "name": name, "data": self._block_for(name)}
+        return self._faceless_override(character, resolved)
+
+    def roll(self, character):
+        self._character_faction = character.faction
+        self.result = self._with_events(
+            self._resolve_mishima(character, d6() + d6()), character)
+
+    def roll_target(self, character, target: str):
+        self.roll(character)
+
+    def pick(self, character, option_id: str):
+        self._character_faction = character.faction
+        name = option_id
+        row = next((r for r in self._table(character)
+                    if r["education"] == name), None)
+        resolved = {"column": character.caste,
+                    "roll": row["roll"] if row else None,
+                    "name": name, "data": self._block_for(name), "picked": True}
+        resolved = self._faceless_override(character, resolved)
+        self.result = self._with_events(resolved, character)
+
+    def options(self, character) -> list[dict]:
+        out = [{"id": "roll", "label": "Roll on your caste's education table",
+                "lp": 1, "action": "roll"}]
+        seen = set()
+        for row in self._table(character):
+            name = row["education"]
+            if name.lower().startswith("pick result from") or name in seen:
+                continue
+            seen.add(name)
+            out.append({"id": name, "label": f"{name} ({character.caste})",
+                        "lp": 1, "action": "pick"})
+        out.append({"id": "Brotherhood Apprenticeship",
+                    "label": "Brotherhood Apprenticeship (GM discretion; replaces "
+                             "Taught By A Sage / Temple Upbringing)",
+                    "lp": 1, "action": "pick"})
+        return out
+
+    def choices(self, character) -> list[dict]:
+        specs = super().choices(character)
+        mech = (self.result or {}).get("adolescent_mech") or {}
+        if mech.get("mutant_talent") and self.result:
+            tops = []
+            for tree in tables.talents():
+                name = tree["talents"][-1]["name"]
+                if name not in tops:
+                    tops.append(name)
+            specs.append({"name": "mutant_talent",
+                          "label": "Mutant talent (top of a talent tree)",
+                          "kind": "select", "count": 1, "options": tops})
+        return specs
+
+    def _apply_adolescent_side_effects(self, character, result, choices, specs):
+        _apply_persecution(character, result, "persecution_roll")
+        mech = result.get("adolescent_mech") or {}
+        _apply_event_mech(character, mech, result)
+        if mech.get("mutant_talent"):
+            spec = next(s for s in specs.values() if s["name"] == "mutant_talent")
+            character.gain_talent(self._choice(choices, "mutant_talent", spec))
 
 
 # =====================================================================
@@ -649,24 +916,51 @@ class D6Career(Decision):
         self.phase = phase
         self.title = f"Primary Career (phase {self.phase})"
 
-    def _with_events(self, resolved: dict) -> dict:
+    def _apply_career_variant(self, character, resolved: dict):
+        """Mishima: some careers have caste-dependent variants (Salaryman vs
+        Junior Manager, Ashigaru vs Bushi, Watchmen vs Magistrate)."""
+        if character.faction != "Mishima":
+            return
+        variants = tables.career_variants_mishima()
+        career = resolved.get("career")
+        if career:
+            key = next((k for k in variants
+                        if career.lower() == k.lower()
+                        or career.lower().startswith(k.lower())), None)
+            if key and character.caste in variants[key]:
+                v = variants[key][character.caste]
+                resolved["data"] = {**v, "career": career}
+                resolved["variant"] = v.get("variant")
+
+    def _with_events(self, resolved: dict, character) -> dict:
         resolved = dict(resolved)
+        self._apply_career_variant(character, resolved)
         resolved["age_years"] = d6() + 1
         ev_roll = d20() + d20()
-        ev = tables.career_event_for(ev_roll)
+        ev = tables.career_event_for(ev_roll, character.faction)
         resolved["event_roll"] = ev_roll
         resolved["event"] = ev["event"]
         resolved["event_effects"] = ev["effects"]
+        if character.faction == "Mishima":
+            mech = dict(ev.get("mech") or {})
+            if "assets_random" in mech:
+                options = mech.pop("assets_random")
+                mech["assets"] = options[(d20() - 1) % len(options)]
+            if mech.get("age_extra_dice"):
+                resolved["age_years"] += sum(
+                    d6() for _ in range(mech["age_extra_dice"]))
+            resolved["event_mech"] = mech
+            resolved["persecution_roll"] = d20()
         return resolved
 
     def can_roll(self):
         return True
 
     def roll(self, character):
-        self.result = self._with_events(_roll_column("A"))
+        self.result = self._with_events(_roll_column("A"), character)
 
     def roll_target(self, character, target: str):
-        self.result = self._with_events(_roll_column(target))
+        self.result = self._with_events(_roll_column(target), character)
 
     def pick(self, character, option_id: str):
         if option_id.startswith("free|"):
@@ -674,13 +968,13 @@ class D6Career(Decision):
             col, row = _career_row(name)
             self.result = self._with_events(
                 {"column": col, "roll": row["roll"], "career": row["career"],
-                 "data": row, "free": True})
+                 "data": row, "free": True}, character)
             return
         col, name = option_id.split("|", 1)
         row = next(r for r in tables.primary_careers(col) if r["career"] == name)
         self.result = self._with_events(
             {"column": col, "roll": row["roll"], "career": row["career"],
-             "data": row})
+             "data": row}, character)
 
     def options(self, character) -> list[dict]:
         out = [{"id": "C", "label": "Roll on Column C", "lp": 1, "action": "roll"},
@@ -693,8 +987,12 @@ class D6Career(Decision):
                     continue
                 if name not in seen:
                     seen.add(name)
-                    out.append({"id": f"{col}|{name}", "label": name,
-                                "lp": cost, "action": "pick"})
+                    dishonoured = name in character.dishonoured_careers
+                    out.append({"id": f"{col}|{name}",
+                                "label": name + (" (Dishonoured: +2 LP, "
+                                                 "-1 Earnings)" if dishonoured else ""),
+                                "lp": cost + (2 if dishonoured else 0),
+                                "action": "pick"})
         if self.phase <= 2:
             for entry in character.free_careers:
                 for name in _free_career_names(entry):
@@ -712,9 +1010,19 @@ class D6Career(Decision):
         if reroll_id != "event" or not self.result:
             raise DecisionError("Nothing to re-roll")
         ev_roll = d20() + d20()
-        ev = tables.career_event_for(ev_roll)
+        ev = tables.career_event_for(ev_roll, character.faction)
         self.result.update({"event_roll": ev_roll, "event": ev["event"],
                             "event_effects": ev["effects"]})
+        if character.faction == "Mishima":
+            mech = dict(ev.get("mech") or {})
+            if "assets_random" in mech:
+                options = mech.pop("assets_random")
+                mech["assets"] = options[(d20() - 1) % len(options)]
+            if mech.get("age_extra_dice"):
+                self.result["age_years"] += sum(
+                    d6() for _ in range(mech["age_extra_dice"]))
+            self.result["event_mech"] = mech
+            self.result["persecution_roll"] = d20()
 
     def _row_skills(self, row: dict, key: str) -> list[str]:
         """Career table skill lists, without free-text placeholders like
@@ -812,6 +1120,14 @@ class D6Career(Decision):
         character.careers.append(row["career"])
         character.log(f"Career: {row['career']} for {result['age_years']} years "
                       f"(Column {result['column']}, roll {result['roll']})")
+        if result.get("variant"):
+            character.log(f"Mishima caste variant: {result['variant']}")
+        if row["career"] in character.dishonoured_careers and not result.get("free"):
+            character.adjust_earnings(-1)
+            character.log(f"Dishonoured re-entry into {row['career']}: "
+                          "-1 Earnings Rating")
+        _apply_persecution(character, result, "persecution_roll")
+        _apply_event_mech(character, result.get("event_mech") or {}, result)
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
 
@@ -830,6 +1146,23 @@ def _prereq_met(character, prereq: str) -> bool:
         return character.faction == p
     if p == "Mystic talent":
         return "Mystic" in character.talents
+    # Mishima faction prerequisites (caste / Mishima status ladder)
+    if p in ("Any Samurai", "Samurai"):
+        return character.caste == "samurai"
+    if p in ("Any Commoner", "Commoner"):
+        return character.caste == "commoner"
+    m = re.match(r"Samurai \((Low|High) Shareholder\)", p)
+    if m:
+        status = f"Samurai ({m.group(1)} Shareholder)"
+        return character.caste == "samurai" and \
+            character.status_rank() >= MISHIMA_STATUS_RANK[status]
+    if p == "Student of a martial arts school":
+        return bool(character.martial_arts_school)
+    if p == "Not a student of a martial arts school":
+        return not character.martial_arts_school
+    if p == "Military or Police Primary Career":
+        return any(c.startswith("Military") or c.startswith("Police")
+                   for c in character.careers)
     if "Status" in p:
         needed = [r for s, r in STATUS_RANK.items() if s in p]
         return bool(needed) and character.status_rank() >= min(needed)
@@ -893,15 +1226,21 @@ class D7IconicCareer(Decision):
             return []
         if self.result.get("stage") == "test":
             data = self.result["data"]
-            return [{"name": "test_skill", "label": "Skill for the entry test",
-                     "kind": "select", "count": 1,
-                     "options": data["mandatory skills"]},
-                    {"name": "lp_reduce",
-                     "label": "Life points to reduce the difficulty "
-                              f"(you have {character.life_points - self.pending_lp})",
-                     "kind": "number", "count": 1, "min": 0,
-                     "max": min(3, character.life_points - self.pending_lp,
-                                data["difficulty"] - 1)}]
+            specs = [{"name": "test_skill", "label": "Skill for the entry test",
+                      "kind": "select", "count": 1,
+                      "options": data["mandatory skills"]}]
+            if data.get("difficulty_choice"):
+                specs.append({"name": "difficulty_choice",
+                              "label": "Difficulty (player's choice)",
+                              "kind": "select", "count": 1,
+                              "options": [str(x) for x in data["difficulty_choice"]]})
+            specs.append({"name": "lp_reduce",
+                          "label": "Life points to reduce the difficulty "
+                                   f"(you have {character.life_points - self.pending_lp})",
+                          "kind": "number", "count": 1, "min": 0,
+                          "max": min(3, character.life_points - self.pending_lp,
+                                     data["difficulty"] - 1)})
+            return specs
         return self.choices_after_test(character)
 
     def run_test(self, character, choices: dict) -> dict:
@@ -910,11 +1249,19 @@ class D7IconicCareer(Decision):
         data = self.result["data"]
         skill = self._choice(choices, "test_skill",
                              {"options": data["mandatory skills"]})
+        base_difficulty = data["difficulty"]
+        if data.get("difficulty_choice"):
+            raw = choices.get("difficulty_choice")
+            if raw in (None, ""):
+                raise DecisionError("Missing choice: difficulty_choice")
+            base_difficulty = int(raw)
+            if base_difficulty not in data["difficulty_choice"]:
+                raise DecisionError(f"Invalid difficulty: {raw}")
         try:
             lp_reduce = int(choices.get("lp_reduce", 0) or 0)
         except (TypeError, ValueError):
             lp_reduce = 0
-        lp_reduce = max(0, min(lp_reduce, 3, data["difficulty"] - 1,
+        lp_reduce = max(0, min(lp_reduce, 3, base_difficulty - 1,
                                character.life_points - self.pending_lp))
         self.pending_lp += lp_reduce
 
@@ -922,22 +1269,33 @@ class D7IconicCareer(Decision):
         attribute = next(s["attribute"] for s in tables.skills()
                          if s["skill"] == skill)
         tn = character.attr(attribute) + skill_obj.expertise
-        difficulty = max(0, data["difficulty"] - lp_reduce)
+        difficulty = max(0, base_difficulty - lp_reduce)
         dice = [d20(), d20()]
         successes = (sum(1 for d in dice if d <= tn)
                     + sum(1 for d in dice if skill_obj.focus and d <= skill_obj.focus))
         test = {"skill": skill, "attribute": attribute, "lp_reduce": lp_reduce,
-                "tn": tn, "difficulty": difficulty, "dice": dice,
+                "tn": tn, "difficulty": difficulty, "base_difficulty": base_difficulty,
+                "dice": dice,
                 "successes": successes, "passed": successes >= difficulty}
         self.result["stage"] = "tested"
         self.result["test"] = test
         if test["passed"]:
             ev_roll = d20() + d20()
-            ev = tables.career_event_for(ev_roll)
+            ev = tables.career_event_for(ev_roll, character.faction)
             self.result["age_years"] = d6() + 1
             self.result["event_roll"] = ev_roll
             self.result["event"] = ev["event"]
             self.result["event_effects"] = ev["effects"]
+            if character.faction == "Mishima":
+                mech = dict(ev.get("mech") or {})
+                if "assets_random" in mech:
+                    options = mech.pop("assets_random")
+                    mech["assets"] = options[(d20() - 1) % len(options)]
+                if mech.get("age_extra_dice"):
+                    self.result["age_years"] += sum(
+                        d6() for _ in range(mech["age_extra_dice"]))
+                self.result["event_mech"] = mech
+                self.result["persecution_roll"] = d20()
         return test
 
     def choices_after_test(self, character) -> list[dict]:
@@ -955,6 +1313,8 @@ class D7IconicCareer(Decision):
             award_skills = data["mandatory skills"] + data["elective skills"]
         eligible = self._talent_options(character, award_skills)
         n_awards = _talent_awards(data["talents"])
+        if data.get("talents_from_difficulty"):
+            n_awards = self.result.get("test", {}).get("base_difficulty", 1)
         if n_awards > 0 and eligible:
             specs.append({"name": "talents", "label": "Select talents",
                           "kind": "multi", "count": min(n_awards, len(eligible)),
@@ -1001,6 +1361,8 @@ class D7IconicCareer(Decision):
             character.add_equipment(item)
         if data.get("earnings") is not None:
             character.earnings_floor(data["earnings"])
+        if data.get("earnings_cap") is not None:
+            character.cap_earnings(data["earnings_cap"])
         character.iconic_career = data["career"]
         character.careers.append(data["career"])
         character.age += result["age_years"]
@@ -1012,6 +1374,13 @@ class D7IconicCareer(Decision):
                       f"rolled {test['dice']}, {test['successes']} successes)")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
+        _apply_persecution(character, result, "persecution_roll")
+        _apply_event_mech(character, result.get("event_mech") or {}, result)
+        if data.get("persecuted"):
+            character.add_persecution(
+                f"The iconic career '{data['career']}' is persecuted")
+        if data.get("school"):
+            character.martial_arts_school = data["school"]
 
 
 class D7IconicFail(Decision):
@@ -1186,3 +1555,15 @@ class D8FinalCustomisation(Decision):
                       f"influence +{derived['influence']}, "
                       f"mental wounds {derived['mental_wounds']}, "
                       f"assets {derived['assets']}")
+
+
+# =====================================================================
+# Faction-variant factories (the bifurcation point of the lifepath)
+# =====================================================================
+
+def d3_for_faction(faction: str | None):
+    return D3MishimaSocialStatus() if faction == "Mishima" else D3SocialStatus()
+
+
+def d5_for_faction(faction: str | None):
+    return D5MishimaEducation() if faction == "Mishima" else D5Education()

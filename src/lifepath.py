@@ -10,9 +10,9 @@ import json
 
 from data_model import Character
 from decisions import (
-    D1Attributes, D2FactionHeritage, D3SocialStatus, D4Environment,
-    D5Education, D6Career, D7IconicCareer, D7IconicFail, D8FinalCustomisation,
-    CareerHub, Decision, DecisionError,
+    D1Attributes, D2FactionHeritage, D4Environment,
+    D6Career, D7IconicCareer, D7IconicFail, D8FinalCustomisation,
+    CareerHub, Decision, DecisionError, d3_for_faction, d5_for_faction,
 )
 
 
@@ -58,11 +58,11 @@ class Lifepath:
         if key == "d1":
             return D2FactionHeritage()
         if key == "d2":
-            return D3SocialStatus()
+            return d3_for_faction(self.character.faction)
         if key == "d3":
             return D4Environment()
         if key == "d4":
-            return D5Education()
+            return d5_for_faction(self.character.faction)
         if key == "d5":
             return CareerHub()
         if key == "hub":
@@ -106,11 +106,11 @@ class Lifepath:
         if key == "d2":
             return D2FactionHeritage()
         if key == "d3":
-            return D3SocialStatus()
+            return d3_for_faction(self.character.faction)
         if key == "d4":
             return D4Environment()
         if key == "d5":
-            return D5Education()
+            return d5_for_faction(self.character.faction)
         if key == "hub":
             return CareerHub()
         if key == "career":

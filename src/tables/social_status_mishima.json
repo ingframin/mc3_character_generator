@@ -1,0 +1,16 @@
+[
+ {"roll": [2], "status": "Commoner: Faceless", "caste": "commoner", "persecuted": true,
+  "Attribute Bonus": ["Physique", "Agility"], "skills": ["Survival"], "earnings": 0, "assets": 0},
+ {"roll": [3, 4, 5], "status": "Commoner: Worker", "caste": "commoner",
+  "Attribute Bonus": ["Physique", "Strength"], "skills": ["Resistance"], "earnings": 1, "assets": 1},
+ {"roll": [6, 7, 8], "status": "Commoner: Guildsman", "caste": "commoner", "choose": true,
+  "Attribute Bonus": ["Physique", "Strength"], "skills": ["Mechanics"], "earnings": 2, "assets": 2},
+ {"roll": [6, 7, 8], "status": "Samurai: Ronin/Life", "caste": "samurai", "persecuted": true, "choose": true,
+  "Attribute Bonus": ["Physique", "Strength"], "skills": ["Close Combat"], "earnings": 2, "assets": 2},
+ {"roll": [9, 10], "status": "Samurai (Low Shareholder)", "caste": "samurai",
+  "Attribute Bonus": ["Agility", "Strength"], "skills": ["Observation"], "earnings": 3, "assets": 3},
+ {"roll": [11], "status": "Samurai (High Shareholder)", "caste": "samurai",
+  "Attribute Bonus": ["Mental Strength", "Personality"], "skills": ["Persuade"], "earnings": 4, "assets": 4},
+ {"roll": [12], "status": "Samurai Lord", "caste": "samurai",
+  "Attribute Bonus": ["Awareness", "Personality"], "skills": ["Lifestyle"], "earnings": 5, "assets": 5}
+]

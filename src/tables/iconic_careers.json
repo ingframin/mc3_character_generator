@@ -96,7 +96,7 @@
     {
         "career": "Corporate Samurai",
         "faction": "Mishima",
-        "prerequisites": ["Upper or Elite Status", "Mishima"],
+        "prerequisites": ["Samurai (Low Shareholder)+", "Mishima"],
         "difficulty": 2,
         "mandatory skills": ["Close Combat", "Persuade", "Lifestyle"],
         "elective skills": ["Ranged Weapons", "Command", "Education"],

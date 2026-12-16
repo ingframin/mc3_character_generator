@@ -61,8 +61,29 @@ def social_status() -> list[dict]:
     return _load("social_status.json")
 
 
+def social_status_mishima() -> list[dict]:
+    return _load("social_status_mishima.json")
+
+
+def status_table(faction: str | None) -> list[dict] | None:
+    """Faction-variant social status table, or None for the core table."""
+    if faction == "Mishima":
+        return social_status_mishima()
+    return None
+
+
 def social_status_equipment() -> list[dict]:
     return _load("social_status_equipment.json")
+
+
+def social_status_equipment_mishima() -> list[dict]:
+    return _load("social_status_equipment_mishima.json")
+
+
+def status_equipment_table(faction: str | None) -> list[dict] | None:
+    if faction == "Mishima":
+        return social_status_equipment_mishima()
+    return None
 
 
 def environment() -> list[dict]:
@@ -99,7 +120,7 @@ def primary_careers(column: str) -> list[dict]:
 
 
 def iconic_careers() -> list[dict]:
-    return _load("iconic_careers.json")
+    return _load("iconic_careers.json") + _load("iconic_careers_mishima.json")
 
 
 def talents() -> list[dict]:
@@ -180,3 +201,55 @@ def wounds_for(physique_plus_strength: int) -> dict:
         if (lo is None or physique_plus_strength >= lo) and (hi is None or physique_plus_strength <= hi):
             return r
     raise KeyError(f"No wounds row for {physique_plus_strength}")
+
+
+def education_mishima_blocks() -> list[dict]:
+    return _load("education_mishima.json")
+
+
+def education_mishima_table(caste: str) -> list[dict]:
+    return _load("education_mishima_tables.json").get(caste, [])
+
+
+def education_by_name(name: str) -> dict | None:
+    """Find a core education stat block by exact description text."""
+    # the Mishima book abbreviates some core education names
+    aliases = {
+        "Officer Trained": "Officer Training",
+        "Post Graduate Technical": "Post Graduate Technical/Scientific",
+        "Post Graduate Scientific": "Post Graduate Technical/Scientific",
+    }
+    name = aliases.get(name, name)
+    for column in ("A", "B", "C"):
+        for row in education(column):
+            if row.get("description") == name:
+                return row
+    return None
+
+
+def adolescent_events_mishima() -> list[dict]:
+    return _load("adolescent_events_mishima.json")
+
+
+def adolescent_event_for(faction, roll):
+    """Faction-aware lookup: Mishima has its own adolescent event table."""
+    if faction == "Mishima":
+        return _lookup(adolescent_events_mishima(), roll)
+    return _lookup(adolescent_events(), roll)
+
+
+def career_events_mishima() -> list[dict]:
+    return _load("career_events_mishima.json")
+
+
+def career_event_for(roll, faction=None):
+    """Faction-aware lookup: Mishima has its own career event table."""
+    rows = career_events_mishima() if faction == "Mishima" else career_events()
+    for r in rows:
+        if r["roll"] == roll:
+            return r
+    raise KeyError(f"No career event for roll {roll}")
+
+
+def career_variants_mishima() -> dict:
+    return _load("primary_career_variants_mishima.json")

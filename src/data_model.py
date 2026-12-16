@@ -21,6 +21,24 @@ STATUS_RANK = {
     "Elite": 5,
 }
 
+# Mishima replaces the core status table with a caste-based one (2d6, its own
+# statuses). Ranks are compared only within the samurai ladder for prereqs.
+MISHIMA_STATUS_RANK = {
+    "Commoner: Faceless": 0,
+    "Commoner: Worker": 1,
+    "Commoner: Guildsman": 2,
+    "Samurai: Ronin/Life": 0,
+    "Samurai (Low Shareholder)": 1,
+    "Samurai (High Shareholder)": 2,
+    "Samurai Lord": 3,
+}
+
+MISHIMA_LADDERS = {
+    "commoner": ["Commoner: Faceless", "Commoner: Worker", "Commoner: Guildsman"],
+    "samurai": ["Samurai: Ronin/Life", "Samurai (Low Shareholder)",
+                "Samurai (High Shareholder)", "Samurai Lord"],
+}
+
 
 class Character:
     """Single source of truth for everything the lifepath builds up.
@@ -60,6 +78,17 @@ class Character:
         self.unemployed_phases = 0
         self.iconic_career: str | None = None
         self.relationship: str | None = None
+
+        # Mishima faction variant state (see faction source book)
+        self.persecuted_reasons: list[str] = []
+        self.persecution_immunity = 0      # one-shot immunity from event roll 36
+        self.dishonoured_careers: list[str] = []
+        self.martial_arts_school: str | None = None
+        self.bonus_mental_wounds = 0
+        self.wounds_row_shift = 0
+        self.ki_negative = False
+        self.find_master_rerolls = 0
+        self.find_master_success = False
 
     # ---------- attributes ----------
 
@@ -201,7 +230,60 @@ class Character:
         self.background.append(entry)
 
     def status_rank(self) -> int:
+        if self.faction == "Mishima" and self.social_status in MISHIMA_STATUS_RANK:
+            return MISHIMA_STATUS_RANK[self.social_status]
         return STATUS_RANK.get(self.social_status, -1)
+
+    @property
+    def caste(self) -> str | None:
+        """Mishima caste, derived from the social status ("Samurai..."/"Commoner...")."""
+        s = self.social_status or ""
+        if s.startswith("Samurai"):
+            return "samurai"
+        if s.startswith("Commoner"):
+            return "commoner"
+        return None
+
+    def shift_status(self, steps: int, log: bool = True):
+        """Move up/down the Mishima status ladder of the current caste."""
+        ladder = MISHIMA_LADDERS.get(self.caste or "", [])
+        if not ladder or self.social_status not in ladder:
+            return
+        idx = max(0, min(len(ladder) - 1, ladder.index(self.social_status) + steps))
+        new = ladder[idx]
+        if new != self.social_status and log:
+            self.log(f"Social status changed: {self.social_status} -> {new}")
+        self.social_status = new
+
+    def set_status(self, status: str):
+        if status != self.social_status:
+            self.log(f"Social status changed: {self.social_status} -> {status}")
+        self.social_status = status
+
+    def adjust_earnings(self, delta: int, cap: int | None = None):
+        value = self.earnings_rating + delta
+        if cap is not None:
+            value = min(value, cap)
+        self.earnings_rating = max(0, value)
+
+    def cap_earnings(self, cap: int):
+        if self.earnings_rating > cap:
+            self.earnings_rating = cap
+
+    def add_persecution(self, reason: str):
+        self.persecuted_reasons.append(reason)
+        self.log(f"Persecution: {reason}")
+
+    def persecution_check(self, roll: int) -> bool:
+        """Mishima persecution: d20 <= 5 on an event roll means a samurai enemy.
+        Returns True if the check triggers (and was not immunised)."""
+        if self.faction != "Mishima":
+            return False
+        if self.persecution_immunity > 0:
+            self.persecution_immunity -= 1
+            self.log(f"Persecution check (d20 {roll}) averted by earlier favour")
+            return False
+        return roll <= 5
 
     def spend_lp(self, amount: int, reason: str = ""):
         if amount > self.life_points:
@@ -212,12 +294,12 @@ class Character:
 
     def derived(self) -> dict:
         phys_str = self.attr("Physique") + self.attr("Strength")
-        wounds = tables.wounds_for(phys_str)
+        wounds = tables.wounds_for(phys_str + self.wounds_row_shift)
         return {
             "ranged_bonus": tables.damage_bonus_for(self.attr("Awareness")),
             "close_combat_bonus": tables.damage_bonus_for(self.attr("Strength")),
             "influence": tables.damage_bonus_for(self.attr("Personality")),
-            "mental_wounds": self.attr("Mental Strength"),
+            "mental_wounds": self.attr("Mental Strength") + self.bonus_mental_wounds,
             "wounds": {k: wounds[k] for k in ("head", "torso", "arms", "legs", "serious", "critical")},
             "assets": self.attr("Personality") + len(self.asset_notes),
         }
@@ -251,4 +333,14 @@ class Character:
             "careers": list(self.careers),
             "iconic_career": self.iconic_career,
             "relationship": self.relationship,
+            "caste": self.caste,
+            "persecuted_reasons": list(self.persecuted_reasons),
+            "persecution_immunity": self.persecution_immunity,
+            "dishonoured_careers": list(self.dishonoured_careers),
+            "martial_arts_school": self.martial_arts_school,
+            "bonus_mental_wounds": self.bonus_mental_wounds,
+            "wounds_row_shift": self.wounds_row_shift,
+            "ki_negative": self.ki_negative,
+            "find_master_rerolls": self.find_master_rerolls,
+            "find_master_success": self.find_master_success,
         }
