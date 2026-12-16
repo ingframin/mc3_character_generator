@@ -35,6 +35,24 @@ def _career_rows(column: str, faction: str | None = None) -> list[dict]:
 
 
 
+def _roll_in_table(table: list[dict], roll) -> dict:
+    """Find a table row for the given roll; a row's 'roll' may be a single
+    value or a list of values."""
+    return next(r for r in table
+                if roll in (r["roll"] if isinstance(r["roll"], list)
+                            else [r["roll"]]))
+
+
+
+def _match_career_key(variants: dict, career: str) -> str | None:
+    """Case-insensitive match of a career name against variant keys,
+    allowing prefix matches."""
+    return next((k for k in variants
+                 if career.lower() == k.lower()
+                 or career.lower().startswith(k.lower())), None)
+
+
+
 def _career_row(career_name: str, faction: str | None = None) -> tuple[str, dict]:
     """Find a career's table row by (fuzzy) name across all columns."""
     for col in COLUMNS:
