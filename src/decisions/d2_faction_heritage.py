@@ -1,0 +1,137 @@
+"""D2FactionHeritage."""
+import re
+import tables
+from dice import d6
+from .base import Decision, DecisionError
+
+
+
+
+# =====================================================================
+# Decision 2: Birth faction
+# =====================================================================
+
+class D2FactionHeritage(Decision):
+    key = "d2"
+    title = "Decision 2: Birth Faction"
+    prompt = ("Roll 1d6 on the Faction Table: on 1-3 you are a Freelancer, Criminal "
+              "or Microcorp employee and roll on the Heritage Table for your parents' "
+              "corporation; on 4-6 you are born into one of the major corporations. "
+              "One Life point picks both results.")
+
+    def can_roll(self):
+        return True
+
+    def _roll_event(self, heritage: str) -> tuple[int, str]:
+        roll = d6()
+        return roll, tables.faction_event_for(heritage, roll)
+
+    def _make_result(self, faction: str, heritage: str, picked: bool = False) -> dict:
+        event_roll, event_text = self._roll_event(heritage)
+        return {"faction": faction, "heritage": heritage,
+                "event_roll": event_roll, "event_text": event_text,
+                "picked": picked}
+
+    def roll(self, character):
+        roll = d6()
+        heritage = tables.heritage_factions()[d6() - 1]["name"]
+        faction = tables.factions()[roll - 1]["name"] if roll <= 3 else heritage
+        self.result = self._make_result(faction, heritage)
+
+    def pick(self, character, option_id: str):
+        faction, heritage = option_id.split("|")
+        self.result = self._make_result(faction, heritage, picked=True)
+
+    def options(self, character) -> list[dict]:
+        out = []
+        for corp in tables.heritage_factions():
+            out.append({"id": f"{corp['name']}|{corp['name']}",
+                        "label": f"{corp['name']} (born into the corporation)",
+                        "lp": 1, "action": "pick"})
+        for f in tables.factions():
+            if f["id"] > 3:
+                continue
+            for corp in tables.heritage_factions():
+                out.append({"id": f"{f['name']}|{corp['name']}",
+                            "label": f"{f['name']} with {corp['name']} heritage",
+                            "lp": 1, "action": "pick"})
+        return out
+
+    def rerolls(self, character) -> list[dict]:
+        if self.result:
+            return [{"id": "event", "label": "Re-roll faction event", "lp": 1}]
+        return []
+
+    def reroll(self, character, reroll_id: str):
+        if reroll_id != "event" or not self.result:
+            raise DecisionError("Nothing to re-roll")
+        roll, text = self._roll_event(self.result["heritage"])
+        self.result["event_roll"] = roll
+        self.result["event_text"] = text
+
+    def _fixed_skills(self, faction: dict) -> list[str]:
+        return [s for s in faction["skills"] if s != "Heritage"]
+
+    def choices(self, character) -> list[dict]:
+        if not self.result:
+            return []
+        faction = tables.faction_by_name(self.result["faction"])
+        heritage = tables.faction_by_name(self.result["heritage"])
+        specs = []
+        if faction["id"] <= 3:
+            if faction["name"] == "Freelancer":
+                specs.append({"name": "freelancer_skill",
+                              "label": "Freelancer: select Thievery or Education",
+                              "kind": "select", "count": 1,
+                              "options": self._fixed_skills(faction)})
+            specs.append({"name": "heritage_skill",
+                          "label": f"Skill from {heritage['name']} heritage",
+                          "kind": "select", "count": 1,
+                          "options": heritage["skills"]})
+            signature_options = self._fixed_skills(faction) + heritage["skills"]
+        else:
+            signature_options = self._fixed_skills(faction)
+        specs.append({"name": "signature_skill",
+                      "label": "Nominate your first Signature Skill "
+                               "(gains an additional rank)",
+                      "kind": "select", "count": 1,
+                      "options": signature_options})
+        return specs
+
+    def apply(self, character, input: dict):
+        character.spend_lp(input.get("lp_spent", 0), self.title)
+        result = input["result"]
+        choices = input.get("choices", {})
+        faction = tables.faction_by_name(result["faction"])
+        heritage = tables.faction_by_name(result["heritage"])
+        specs = {s["name"]: s for s in self.choices(character)}
+
+        gained = []
+        if faction["id"] <= 3:
+            if faction["name"] == "Freelancer":
+                gained.append(self._choice(choices, "freelancer_skill",
+                                           specs["freelancer_skill"]))
+            else:
+                gained.extend(self._fixed_skills(faction))
+            gained.append(self._choice(choices, "heritage_skill",
+                                       specs["heritage_skill"]))
+        else:
+            gained.extend(self._fixed_skills(faction))
+
+        for skill in gained:
+            character.train_skill(skill, 1)
+        character.nominate_signature(
+            self._choice(choices, "signature_skill", specs["signature_skill"]))
+
+        for lang in faction["languages"] + ["Luna Patois"]:
+            if lang == "Heritage":
+                for hl in heritage["languages"]:
+                    character.add_language(hl)
+            else:
+                character.add_language(lang)
+
+        character.gain_talent(faction["talent"])
+        character.faction = faction["name"]
+        character.heritage = heritage["name"]
+        character.log(f"Faction event ({result['event_roll']}, {heritage['name']}): "
+                      f"{result['event_text']}")

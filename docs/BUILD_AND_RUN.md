@@ -204,7 +204,11 @@ mc3_character_generator\
     ├── desktop_app.py      same webapp in an Edge/Chrome window (flaskwebgui)
     ├── gui_app.py          tkinter GUI
     ├── lifepath.py         the decision engine: order, undo, serialization
-    ├── decisions.py        the eight lifepath decisions (game rules)
+    ├── decisions\          the eight lifepath decisions, one file per class
+    │   ├── base.py         Decision ABC and DecisionError
+    │   ├── common.py       shared helpers (dice, career tables, event mechanics)
+    │   ├── d1_attributes.py ... d8_final_customisation.py, one per decision
+    │   └── factories.py    faction-variant D3/D5 factories
     ├── data_model.py       Character state and cross-cutting rules
     ├── tables.py           loaders for the JSON tables
     ├── pdf_sheet.py        HTML -> PDF character sheet

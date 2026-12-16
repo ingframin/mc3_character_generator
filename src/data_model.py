@@ -39,6 +39,26 @@ MISHIMA_LADDERS = {
                 "Samurai (High Shareholder)", "Samurai Lord"],
 }
 
+# Capitol replaces the core status table with its own 2d6 statuses.
+CAPITOL_STATUS_RANK = {
+    "Underclass": 0,
+    "Working Poor": 1,
+    "Working Class": 2,
+    "Lower Middle Class": 3,
+    "Upper Middle Class": 4,
+    "Capitalist Class": 5,
+}
+
+# Bauhaus replaces the core status table with its own 2d6 statuses.
+BAUHAUS_STATUS_RANK = {
+    "Thrall": 0,
+    "Commoner": 1,
+    "Retainer": 2,
+    "Nobility": 3,
+    "Noble: Great House": 4,
+    "Noble: Electoral House": 5,
+}
+
 
 class Character:
     """Single source of truth for everything the lifepath builds up.
@@ -89,6 +109,19 @@ class Character:
         self.ki_negative = False
         self.find_master_rerolls = 0
         self.find_master_success = False
+
+        # Capitol faction variant state (faction source book)
+        self.fame = 0
+        self.criminal_record = False
+        self.corruption_soak_delta = 0
+        self.wounds_delta: dict[str, int] = {}
+        self.military_years = 0
+
+        # Bauhaus faction variant state (faction source book)
+        self.noble_house: str | None = None
+        self.reserves: str | None = None       # skill granted by Reserve service
+        self.promotions = 0
+        self.fired_careers: list[str] = []
 
     # ---------- attributes ----------
 
@@ -232,7 +265,35 @@ class Character:
     def status_rank(self) -> int:
         if self.faction == "Mishima" and self.social_status in MISHIMA_STATUS_RANK:
             return MISHIMA_STATUS_RANK[self.social_status]
+        if self.faction == "Capitol" and self.social_status in CAPITOL_STATUS_RANK:
+            return CAPITOL_STATUS_RANK[self.social_status]
+        if self.faction == "Bauhaus" and self.social_status in BAUHAUS_STATUS_RANK:
+            return BAUHAUS_STATUS_RANK[self.social_status]
         return STATUS_RANK.get(self.social_status, -1)
+
+    def is_noble(self) -> bool:
+        """Bauhaus nobility: Nobility or a Noble House status."""
+        return self.social_status in ("Nobility", "Noble: Great House",
+                                    "Noble: Electoral House")
+
+    def add_fame(self, delta: int):
+        self.fame = max(0, self.fame + delta)
+        if delta:
+            self.log(f"Fame {'+' if delta > 0 else ''}{delta} (now {self.fame})")
+
+    def gain_criminal_record(self):
+        if not self.criminal_record:
+            self.criminal_record = True
+            self.fame = 0  # a Criminal Record reduces Fame to 0
+            self.log("Gained a Criminal Record (Fame reduced to 0)")
+
+    def expunge_criminal_record(self):
+        if self.criminal_record:
+            self.criminal_record = False
+            self.log("Criminal Record expunged")
+
+    def add_military_years(self, years: int):
+        self.military_years += years
 
     @property
     def caste(self) -> str | None:
@@ -259,6 +320,13 @@ class Character:
         if status != self.social_status:
             self.log(f"Social status changed: {self.social_status} -> {status}")
         self.social_status = status
+
+    def demote_status(self):
+        """One category down the Bauhaus status ladder (minimum Thrall)."""
+        order = list(BAUHAUS_STATUS_RANK)
+        if self.social_status in order:
+            idx = max(0, order.index(self.social_status) - 1)
+            self.set_status(order[idx])
 
     def adjust_earnings(self, delta: int, cap: int | None = None):
         value = self.earnings_rating + delta
@@ -300,8 +368,12 @@ class Character:
             "close_combat_bonus": tables.damage_bonus_for(self.attr("Strength")),
             "influence": tables.damage_bonus_for(self.attr("Personality")),
             "mental_wounds": self.attr("Mental Strength") + self.bonus_mental_wounds,
-            "wounds": {k: wounds[k] for k in ("head", "torso", "arms", "legs", "serious", "critical")},
+            "wounds": {k: max(0, wounds[k] + self.wounds_delta.get(k, 0))
+                       for k in ("head", "torso", "arms", "legs", "serious", "critical")},
             "assets": self.attr("Personality") + len(self.asset_notes),
+            "fame": self.fame,
+            "criminal_record": self.criminal_record,
+            "corruption_soak_delta": self.corruption_soak_delta,
         }
 
     # ---------- serialization ----------
@@ -343,4 +415,13 @@ class Character:
             "ki_negative": self.ki_negative,
             "find_master_rerolls": self.find_master_rerolls,
             "find_master_success": self.find_master_success,
+            "fame": self.fame,
+            "criminal_record": self.criminal_record,
+            "corruption_soak_delta": self.corruption_soak_delta,
+            "wounds_delta": dict(self.wounds_delta),
+            "military_years": self.military_years,
+            "noble_house": self.noble_house,
+            "reserves": self.reserves,
+            "promotions": self.promotions,
+            "fired_careers": list(self.fired_careers),
         }

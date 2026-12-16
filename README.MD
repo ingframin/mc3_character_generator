@@ -61,15 +61,43 @@ self-test mode that plays a whole character creation without opening a window:
 ## Faction variants
 Some factions replace parts of the lifepath with their own tables from their
 faction source book. The bifurcation happens automatically after Decision 2
-picks the faction. Currently implemented: **Mishima** — its own 2d6 Social
-Status table with a commoner/samurai caste choice on a 6-8, caste-based
-education tables (Faceless characters always get "Grew Up On The Streets"),
-the Mishiman Adolescent and Career Event tables (with Persecution checks, the
-Dishonoured rule and status changes), caste-dependent career variants
-(Salaryman/Junior Manager, Ashigaru/Bushi, Watchmen/Magistrate) and ten
-Mishima iconic careers (Demon Hunter, Void Wasp, Noble, Hatamoto, Guild Master,
-Ronin, Model Worker, Inspector-Magistrate, Martial Artist, Shadow Walker
-Cultist).
+picks the faction. Currently implemented:
+
+- **Mishima** — its own 2d6 Social Status table with a commoner/samurai caste
+  choice on a 6-8, caste-based education tables (Faceless characters always get
+  "Grew Up On The Streets"), the Mishiman Adolescent and Career Event tables
+  (with Persecution checks, the Dishonoured rule and status changes),
+  caste-dependent career variants (Salaryman/Junior Manager, Ashigaru/Bushi,
+  Watchmen/Magistrate) and ten Mishima iconic careers (Demon Hunter, Void Wasp,
+  Noble, Hatamoto, Guild Master, Ronin, Model Worker, Inspector-Magistrate,
+  Martial Artist, Shadow Walker Cultist).
+- **Capitol** — its own 2d6 Social Status table with a **Fame** score and
+  assets, the Capitol Education Table (new Streetwise sub-table and Athletic
+  Scholarship), the Capitol Adolescent and Career Event tables (Fame changes,
+  Criminal Record, trial outcome), expanded sub-careers for Corporate worker,
+  Athlete (+1 Fame), Military, Police and Media (+1 Fame), the Criminal Record
+  career restrictions, and 13 Capitol iconic careers (Body Double, Chauffeur, Free
+  Marine, Heavy Infantry, K-9 Handler, Martian Banshee, Producer, Reformed
+  Convict, Sea Lion, Special Agent, Star Athlete, Sunset Striker, Top Gun), plus
+  the Fame rules for the Celebrity and Politician iconic careers.
+- **Bauhaus** — its own 2d6 Social Status table (Thrall … Noble: Electoral
+  House) with a d20 **Noble House** roll per noble tier (house attribute
+  bonuses, skill, items, talents, earnings/corruption effects), the Bauhaus
+  Adolescent and Career Event tables (Criminal Record sidebox with
+  Disgrace/Transportation, Fired, Promotions, Reserve duty), the core education
+  table with "Grew Up On The Streets" banned for non-Thralls and a Reserves
+  skill, **lifelong employment** (later career phases may only continue the
+  current Primary Career, with a **Promotions** resource), the **Unemployment
+  Table** replacing Unemployed (Student careers + Pilgrim, with entry
+  restrictions, +2 years only, one LP regained on the first two phases, never
+  more than one phase unemployed), sub-career variants for Technical, Rural
+  and Military (with officer elective skills), Signature Skill replacement on
+  the 3rd/4th phase (2 Promotions), Promotions spent on extra career-event and
+  iconic-entry dice, on Earnings Rating increases (cost = current rating) and
+  on Expertise 1/Focus 1 in any skill at final customisation, and 14 Bauhaus
+  iconic careers (incl. Heretic and the Mounted Hussar variants) with Bauhaus
+  prerequisites, the Study the Art option (Mystic talent) and extra
+  equipment.
 
 ## Building the Windows .exe
 The desktop application can be frozen into a standalone Windows executable

@@ -61,15 +61,27 @@ def social_status() -> list[dict]:
     return _load("social_status.json")
 
 
+def _load_variant(base: str, faction: str | None):
+    """Faction-variant table file (<base>_<faction>.json), if it exists."""
+    if not faction:
+        return None
+    fname = f"{base}_{faction.lower()}.json"
+    if os.path.exists(os.path.join(TABLE_DIR, fname)):
+        return _load(fname)
+    return None
+
+
 def social_status_mishima() -> list[dict]:
     return _load("social_status_mishima.json")
 
 
+def social_status_capitol() -> list[dict]:
+    return _load("social_status_capitol.json")
+
+
 def status_table(faction: str | None) -> list[dict] | None:
     """Faction-variant social status table, or None for the core table."""
-    if faction == "Mishima":
-        return social_status_mishima()
-    return None
+    return _load_variant("social_status", faction)
 
 
 def social_status_equipment() -> list[dict]:
@@ -81,9 +93,7 @@ def social_status_equipment_mishima() -> list[dict]:
 
 
 def status_equipment_table(faction: str | None) -> list[dict] | None:
-    if faction == "Mishima":
-        return social_status_equipment_mishima()
-    return None
+    return _load_variant("social_status_equipment", faction)
 
 
 def environment() -> list[dict]:
@@ -120,7 +130,11 @@ def primary_careers(column: str) -> list[dict]:
 
 
 def iconic_careers() -> list[dict]:
-    return _load("iconic_careers.json") + _load("iconic_careers_mishima.json")
+    out = []
+    for name in sorted(os.listdir(TABLE_DIR)):
+        if name.startswith("iconic_careers") and name.endswith(".json"):
+            out.extend(_load(name))
+    return out
 
 
 def talents() -> list[dict]:
@@ -213,11 +227,12 @@ def education_mishima_table(caste: str) -> list[dict]:
 
 def education_by_name(name: str) -> dict | None:
     """Find a core education stat block by exact description text."""
-    # the Mishima book abbreviates some core education names
+    # the faction books abbreviate some core education names
     aliases = {
         "Officer Trained": "Officer Training",
         "Post Graduate Technical": "Post Graduate Technical/Scientific",
         "Post Graduate Scientific": "Post Graduate Technical/Scientific",
+        "Managerial Experience": "Management Experience",
     }
     name = aliases.get(name, name)
     for column in ("A", "B", "C"):
@@ -232,10 +247,9 @@ def adolescent_events_mishima() -> list[dict]:
 
 
 def adolescent_event_for(faction, roll):
-    """Faction-aware lookup: Mishima has its own adolescent event table."""
-    if faction == "Mishima":
-        return _lookup(adolescent_events_mishima(), roll)
-    return _lookup(adolescent_events(), roll)
+    """Faction-aware lookup: factions with their own event table use it."""
+    rows = _load_variant("adolescent_events", faction) or adolescent_events()
+    return _lookup(rows, roll)
 
 
 def career_events_mishima() -> list[dict]:
@@ -243,8 +257,8 @@ def career_events_mishima() -> list[dict]:
 
 
 def career_event_for(roll, faction=None):
-    """Faction-aware lookup: Mishima has its own career event table."""
-    rows = career_events_mishima() if faction == "Mishima" else career_events()
+    """Faction-aware lookup: factions with their own career event table use it."""
+    rows = _load_variant("career_events", faction) or career_events()
     for r in rows:
         if r["roll"] == roll:
             return r
@@ -253,3 +267,39 @@ def career_event_for(roll, faction=None):
 
 def career_variants_mishima() -> dict:
     return _load("primary_career_variants_mishima.json")
+
+
+def education_names_capitol() -> list[dict]:
+    """Capitol Education Table: 1d6 roll -> names per column A/B/C."""
+    return _load("education_capitol_names.json")
+
+
+def education_capitol_blocks() -> list[dict]:
+    """New Capitol-only education stat blocks (Streetwise sub-options,
+    Athletic Scholarship)."""
+    return _load("education_capitol.json")
+
+
+def career_variants_capitol() -> dict:
+    """Capitol sub-career tables: career -> {table, variants, fame}."""
+    return _load("primary_career_variants_capitol.json")
+
+
+def career_table_capitol() -> list[dict]:
+    """Capitol Column A override (adds the Athlete career on roll 5)."""
+    return _load("primary_career_tableA_capitol.json")
+
+
+def noble_houses_bauhaus() -> dict:
+    """Noble/Great/Electoral house tables with per-house bonuses."""
+    return _load("noble_houses_bauhaus.json")
+
+
+def unemployment_bauhaus() -> dict:
+    """Bauhaus Unemployment Table (Student careers + Pilgrim)."""
+    return _load("unemployment_bauhaus.json")
+
+
+def career_variants_bauhaus() -> dict:
+    """Bauhaus sub-careers: Technical, Rural, Military."""
+    return _load("primary_career_variants_bauhaus.json")

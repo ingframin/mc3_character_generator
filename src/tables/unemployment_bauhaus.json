@@ -1,0 +1,72 @@
+{
+  "table": [
+    {"roll": 1, "career": "Student (Military)"},
+    {"roll": 2, "career": "Student (Media)"},
+    {"roll": 3, "career": "Student (Business)"},
+    {"roll": 4, "career": "Student (Technical)"},
+    {"roll": [5, 6], "career": "Pilgrim"}
+  ],
+  "variants": {
+    "Student (Military)": {
+      "restriction": "May not enter with Teenage Draft, Military Academy or Officer Training education, or any Military career.",
+      "barred_education": ["Teenage Draft", "Military Academy", "Officer Training"],
+      "barred_careers": ["Military"],
+      "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+      "mandatory skills": ["Athletics", "Ranged Weapons"],
+      "elective skills": ["Close Combat", "Survival", "Willpower"],
+      "signature skill": ["Ranged Weapons"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Military fatigues"],
+      "earnings": 1
+    },
+    "Student (Media)": {
+      "restriction": "May not enter with Creative Pre-Career Training or Creative Education, or any Media career.",
+      "barred_education": ["Creative Pre-Career Training", "Creative Education"],
+      "barred_careers": ["Media"],
+      "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 1, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 2},
+      "mandatory skills": ["Education", "Observation"],
+      "elective skills": ["Insight", "Mechanics", "Persuade"],
+      "signature skill": ["Education"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Media kit"],
+      "earnings": 1
+    },
+    "Student (Business)": {
+      "restriction": "May not enter with Clerical Education, Management Experience or Managerial Education, or the Corporate worker or Corporate Executive careers.",
+      "barred_education": ["Clerical Education", "Management Experience", "Managerial Education"],
+      "barred_careers": ["Corporate worker", "Corporate Executive"],
+      "note": "no attribute block printed in the book; attribute bonuses are zero",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+      "mandatory skills": ["Education", "Lifestyle"],
+      "elective skills": ["Observation", "Persuade", "Willpower"],
+      "signature skill": ["Lifestyle"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["One corporate quality suit"],
+      "earnings": 1
+    },
+    "Student (Technical)": {
+      "restriction": "May not enter with Technical OTJ/Pre-Career Training or Post Graduate Technical/Scientific education, any Technical career, or Ship Crew.",
+      "barred_education": ["Technical OTJ Training", "Technical Pre-Career Training", "Post Graduate Technical/Scientific"],
+      "barred_careers": ["Technical (repairman)", "Ship Crew"],
+      "attribs": {"Strength": 1, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 0, "Personality": 1},
+      "mandatory skills": ["Mechanics", "Pilot"],
+      "elective skills": ["Observation", "Resistance", "Sciences"],
+      "signature skill": ["Mechanics"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Basic tool kit"],
+      "earnings": 1
+    },
+    "Pilgrim": {
+      "restriction": "",
+      "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Survival", "Willpower"],
+      "elective skills": ["Observation", "Persuade", "Resistance"],
+      "signature skill": ["Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Symbol of the Brotherhood", "abridged copy of the Book of Law"],
+      "earnings": 0,
+      "special": "Gain one Promotion (employers are always eager to accept Pilgrims back).",
+      "promotion": 1
+    }
+  }
+}

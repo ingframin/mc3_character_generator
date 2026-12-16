@@ -1,0 +1,42 @@
+[
+  {
+    "description": "School of Hard Knocks",
+    "capitol": true,
+    "attribs": {"Strength": 1, "Physique": 2, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 1, "Mental Strength": 0, "Personality": 0},
+    "mandatory skills": ["Acrobatics", "Athletics", "Close Combat", "Survival", "Resistance"],
+    "elective skills": ["Ranged Weapons", "Treatment", "Mechanics"],
+    "talents": ["Select one talent from any of your Mandatory Skills"],
+    "Free career": ["Criminal", "Military (basic)"],
+    "equipment": ["Cudgel", "Piranha pistol", "basic tool kit"]
+  },
+  {
+    "description": "The 'Family' Business",
+    "capitol": true,
+    "attribs": {"Strength": 1, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 0, "Personality": 2},
+    "mandatory skills": ["Close Combat", "Lifestyle", "Mechanics", "Observation", "Thievery"],
+    "elective skills": ["Insight", "Persuade", "Ranged Weapons"],
+    "talents": ["Select one talent from any of your Mandatory Skills"],
+    "Free career": ["Criminal", "Military (basic)"],
+    "equipment": ["Cudgel", "M8 Slingshot handgun", "B&E Kit (choose one)"]
+  },
+  {
+    "description": "Sports Fanatic",
+    "capitol": true,
+    "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 1, "Coordination": 1, "Intelligence": 0, "Mental Strength": 0, "Personality": 1},
+    "mandatory skills": ["Acrobatics", "Athletics", "Close Combat", "Ranged Weapons", "Resistance"],
+    "elective skills": ["Observation", "Pilot", "Unarmed Combat"],
+    "talents": ["Select one talent from any of your Mandatory Skills"],
+    "Free career": ["Athlete", "Military (basic)"],
+    "equipment": ["Sports padding (counts as light civilian shoulder pads and helmet)", "brass knuckles", "M8 Slingshot handgun"]
+  },
+  {
+    "description": "Athletic Scholarship",
+    "capitol": true,
+    "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+    "mandatory skills": ["Acrobatics", "Athletics", "Close Combat", "Education", "Resistance"],
+    "elective skills": ["Mechanics", "Willpower", "Unarmed Combat"],
+    "talents": ["Select one talent from any of your Mandatory Skills"],
+    "Free career": ["Athlete", "Military (basic)"],
+    "equipment": ["Sports padding (counts as light civilian shoulder pads and helmet)", "brass knuckles", "cudgel"]
+  }
+]

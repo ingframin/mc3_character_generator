@@ -1,0 +1,72 @@
+[
+  {
+    "status": "Underclass",
+    "Items of Interest": [
+      "A set of rough dice",
+      "a collection of bottle caps",
+      "a Slicer",
+      "a book of matches from a worker's club",
+      "a beggar's sign",
+      "a tin cup with a few coins"
+    ],
+    "Apparel": "Worn-out old boots, ill-fitting clothes with holes and odd stains, fingerless gloves for cold weather",
+    "Rented Lodgins": "A bed in a flop-house, or a dry spot under a bridge or in a quiet alley"
+  },
+  {
+    "status": "Working Poor",
+    "Items of Interest": [
+      "Battered tourist guide to Mars",
+      "military recruitment brochure",
+      "baseball cap with the Capitol emblem on it",
+      "poster of a celebrity or pin-up",
+      "Mars train rail ticket",
+      "snowglobe of the San Dorado skyline"
+    ],
+    "Apparel": "Rugged but worn work clothes, such as greasy overalls, plus a basic wardrobe of casual clothing",
+    "Rented Lodgins": "A shared room in a worker's tenement or a cramped room in an overcrowded boarding house"
+  },
+  {
+    "status": "Working Class",
+    "Items of Interest": [
+      "Discount card for a local comedy club",
+      "stained coasters from a favourite bar",
+      "collection of old beer bottles",
+      "chipped 'piggy bank' or jar of change"
+    ],
+    "Apparel": "Decent smart clothing with a hat, a faded coat, and a modest wardrobe of casual clothing",
+    "Rented Lodgins": "A small apartment of dubious quality in a quiet part of town"
+  },
+  {
+    "status": "Lower Middle Class",
+    "Items of Interest": [
+      "Comic book collection",
+      "VIP membership for a local movie theatre",
+      "employee of the month mug",
+      "memorabilia from the last election"
+    ],
+    "Apparel": "A few nice suits, a sturdy jacket, and a few particularly patriotic items",
+    "Rented Lodgins": "A modest apartment in a decent part of town, with decent access to local services"
+  },
+  {
+    "status": "Upper Middle Class",
+    "Items of Interest": [
+      "A couple of pieces of heirloom jewellery in a safety deposit box",
+      "a collection of pocket watches",
+      "a wall-map of Mars with pins marking places visited",
+      "a signed piece of sports memorabilia",
+      "a few hunting trophies"
+    ],
+    "Apparel": "A large wardrobe of stylish, fashionable clothing, including fur coats, leather and silk jackets, fine eveningwear, and flashy clothing for night clubs",
+    "Rented Lodgins": "A large, comfortable apartment in a restricted tenement in the city centre"
+  },
+  {
+    "status": "Capitalist Class",
+    "Items of Interest": [
+      "A framed copy of your first stock certificate",
+      "a photo of you or a family member with the President",
+      "several signed celebrity photos (one of which has a phone number)"
+    ],
+    "Apparel": "An extensive wardrobe of bespoke tailored clothing, fitted for the very best in fashion and security",
+    "Rented Lodgins": "A lavish apartment suite in an exclusive complex in the most expensive part of the city, with a wide range of luxury services included"
+  }
+]

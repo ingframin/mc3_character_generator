@@ -239,15 +239,16 @@
     {
         "career": "Celebrity",
         "faction": "Capitol",
-        "prerequisites": ["Capitol"],
+        "prerequisites": ["Capitol", "Fame 1+"],
         "difficulty": 1,
         "mandatory skills": ["Persuade", "Lifestyle", "Education"],
         "elective skills": ["Lifestyle", "Athletics", "Persuade"],
         "signature skill": ["Lifestyle", "Athletics", "Education"],
         "talents": "Any one talent from Lifestyle, Education, or Athletics",
         "earnings": 5,
+        "fame": 2,
         "equipment": ["Fashionable clothing", "Two assets", "Lavish apartment (paid for a month)"],
-        "special": null
+        "special": "Capitol book: entering the Celebrity Iconic Career immediately increases Fame by two (requires Fame 1+)."
     },
     {
         "career": "Politician",
@@ -259,8 +260,9 @@
         "signature skill": ["Persuade", "Education", "Command"],
         "talents": "Two talents from Persuade, Education, or Command",
         "earnings": 4,
+        "fame": 1,
         "equipment": ["Faction clothing", "Personal assistant", "Small office (paid for a month)"],
-        "special": null
+        "special": "Capitol book: entering the Politician Iconic Career immediately increases Fame by one."
     },
     {
         "career": "Freedom Brigade",
@@ -279,6 +281,7 @@
         "career": "Venusian Marshal",
         "faction": "Bauhaus",
         "prerequisites": ["Bauhaus", "Ranged Weapons Expertise 1", "Survival Expertise 1"],
+        "bauhaus_extra_equipment": ["Riding horse or Venusian raptor"],
         "difficulty": 2,
         "mandatory skills": ["Ranged Weapons", "Stealth", "Survival"],
         "elective skills": ["Athletics", "Animal Handling", "Observation"],
@@ -292,6 +295,7 @@
         "career": "Merchant Captain",
         "faction": "Bauhaus",
         "prerequisites": ["Bauhaus", "Space Expertise 1", "Social Status: Working Middle or above"],
+        "bauhaus_prerequisites": ["Social Status: Retainer or any Nobility"],
         "difficulty": 3,
         "mandatory skills": ["Persuade", "Command", "Space"],
         "elective skills": ["Mechanics", "Close Combat", "Lifestyle"],
@@ -305,6 +309,7 @@
         "career": "Rake",
         "faction": "Bauhaus",
         "prerequisites": ["Bauhaus", "Lifestyle Expertise 2", "Social Status: Upper or above"],
+        "bauhaus_prerequisites": ["Social Status: any Nobility"],
         "difficulty": 2,
         "mandatory skills": ["Close Combat", "Lifestyle", "Education"],
         "elective skills": ["Athletics", "Lifestyle", "Ranged Weapons"],

@@ -1,0 +1,56 @@
+[
+  {
+    "roll": [2],
+    "status": "Underclass",
+    "Attribute Bonus": ["Strength", "Agility"],
+    "skills": ["Close Combat"],
+    "earnings": 0,
+    "assets": 0,
+    "fame": 0
+  },
+  {
+    "roll": [3, 4, 5],
+    "status": "Working Poor",
+    "Attribute Bonus": ["Physique", "Strength"],
+    "skills": ["Survival"],
+    "earnings": 1,
+    "assets": 1,
+    "fame": 0
+  },
+  {
+    "roll": [6, 7, 8],
+    "status": "Working Class",
+    "Attribute Bonus": ["Physique", "Strength"],
+    "skills": ["Resistance"],
+    "earnings": 2,
+    "assets": 2,
+    "fame": 0
+  },
+  {
+    "roll": [9, 10],
+    "status": "Lower Middle Class",
+    "Attribute Bonus": ["Physique", "Personality"],
+    "skills": ["Observation"],
+    "earnings": 3,
+    "assets": 3,
+    "fame": 1
+  },
+  {
+    "roll": [11],
+    "status": "Upper Middle Class",
+    "Attribute Bonus": ["Mental Strength", "Personality"],
+    "skills": ["Lifestyle"],
+    "earnings": 4,
+    "assets": 4,
+    "fame": 2
+  },
+  {
+    "roll": [12],
+    "status": "Capitalist Class",
+    "Attribute Bonus": ["Mental Strength", "Personality"],
+    "skills": ["Persuade"],
+    "earnings": 5,
+    "assets": 5,
+    "fame": 3
+  }
+]
