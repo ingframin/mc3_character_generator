@@ -9,6 +9,41 @@ class DecisionError(Exception):
 
 
 
+def _choice_value(choices: dict, name: str, spec: dict | None = None):
+    if name not in choices or choices[name] in (None, ""):
+        raise DecisionError(f"Missing choice: {name}")
+    value = choices[name]
+    if spec and spec.get("options") and value not in spec["options"]:
+        raise DecisionError(f"Invalid choice for {name}: {value}")
+    return value
+
+
+def _multi_values(choices: dict, spec: dict, exact: bool = True) -> list:
+    name = spec["name"]
+    count = spec.get("count")
+    values = choices.get(name, [])
+    if isinstance(values, str):
+        values = [values]
+    if exact and count is not None and len(values) != count:
+        raise DecisionError(f"Choose exactly {count} for {spec['label']}")
+    if len(set(values)) != len(values):
+        raise DecisionError(f"Duplicate choice for {name}")
+    for v in values:
+        if v not in spec["options"]:
+            raise DecisionError(f"Invalid choice for {name}: {v}")
+    return values
+
+
+def _talents_for(character, skills: list[str]) -> list[str]:
+    eligible = []
+    for skill in skills:
+        for t in character.eligible_talents(skill):
+            if t not in eligible:
+                eligible.append(t)
+    return eligible
+
+
+
 class Decision(ABC):
     key = ""
     title = ""
@@ -67,32 +102,10 @@ class Decision(ABC):
                 if not isinstance(v, (dict, list))]
 
     def _choice(self, choices: dict, name: str, spec: dict | None = None):
-        if name not in choices or choices[name] in (None, ""):
-            raise DecisionError(f"Missing choice: {name}")
-        value = choices[name]
-        if spec and spec.get("options") and value not in spec["options"]:
-            raise DecisionError(f"Invalid choice for {name}: {value}")
-        return value
+        return _choice_value(choices, name, spec)
 
     def _multi(self, choices: dict, spec: dict, exact: bool = True) -> list:
-        name = spec["name"]
-        count = spec.get("count")
-        values = choices.get(name, [])
-        if isinstance(values, str):
-            values = [values]
-        if exact and count is not None and len(values) != count:
-            raise DecisionError(f"Choose exactly {count} for {spec['label']}")
-        if len(set(values)) != len(values):
-            raise DecisionError(f"Duplicate choice for {name}")
-        for v in values:
-            if v not in spec["options"]:
-                raise DecisionError(f"Invalid choice for {name}: {v}")
-        return values
+        return _multi_values(choices, spec, exact)
 
     def _talent_options(self, character, skills: list[str]) -> list[str]:
-        eligible = []
-        for skill in skills:
-            for t in character.eligible_talents(skill):
-                if t not in eligible:
-                    eligible.append(t)
-        return eligible
+        return _talents_for(character, skills)

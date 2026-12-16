@@ -63,6 +63,16 @@ def _career_row(career_name: str, faction: str | None = None) -> tuple[str, dict
 
 
 
+def _row_skills(row: dict, key: str) -> list[str]:
+    """Career table skill lists, without free-text placeholders like
+    'Any other' / 'Any skill' (the player picks those separately)."""
+    raw = row.get(key) or []
+    if isinstance(raw, str):
+        raw = [raw]
+    return [s for s in raw if s in tables.skill_names()]
+
+
+
 def _free_career_names(entry) -> list[str]:
     """Expand an education's free-career grant into concrete career names."""
     names = entry if isinstance(entry, list) else [entry]

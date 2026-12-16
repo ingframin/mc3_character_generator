@@ -1,0 +1,160 @@
+"""Choice specs shown to the player after a primary career is rolled."""
+
+import tables
+
+from data_model import Character
+
+from .base import _talents_for
+from .common import _row_skills
+
+
+class CareerChoiceSpecs:
+    """Builds the {name, label, kind, count, options} specs for a rolled
+    career result (self.result), in their original order."""
+
+    def __init__(self, result: dict | None, phase: int):
+        self.result = result
+        self.phase = phase
+
+    def for_character(self, character) -> list[dict]:
+        if not self.result:
+            return []
+        row = self.result["data"]
+        mech = self.result.get("event_mech") or {}
+        return (self._sub_career_spec()
+                + self._trial_outcome_spec(mech)
+                + self._unemployment_specs(character)
+                + self._choice26_spec(mech)
+                + self._elective_specs(character, row)
+                + self._talent_spec(character, row)
+                + self._signature_specs(character, row))
+
+    def _sub_career_spec(self) -> list[dict]:
+        if not self.result.get("sub_variants"):
+            return []
+        return [{"name": "sub_career",
+                 "label": "Sub-career (pick one, or keep the roll)",
+                 "kind": "select", "count": 1,
+                 "options": list(self.result["sub_variants"].keys())}]
+
+    @staticmethod
+    def _trial_outcome_spec(mech: dict) -> list[dict]:
+        if not mech.get("trial_choice"):
+            return []
+        return [{"name": "trial_outcome",
+                 "label": "Trial outcome (event 18: Caught)",
+                 "kind": "select", "count": 1,
+                 "options": ["win", "lose"]}]
+
+    def _unemployment_specs(self, character) -> list[dict]:
+        """Bauhaus Unemployment Table: the allowed careers (entry
+        restrictions applied) plus the rolled career's elective skill."""
+        if not self.result.get("unemployment_variants"):
+            return []
+        variants = self.result["unemployment_variants"]
+        allowed = []
+        for name, block in variants.items():
+            if not isinstance(block, dict):
+                allowed.append(name)
+                continue
+            if character.education in block.get("barred_education", []):
+                continue
+            if any(c == b or c.startswith(b)
+                   for b in block.get("barred_careers", [])
+                   for c in character.careers):
+                continue
+            if character.social_status == "Thrall" and name.startswith("Student"):
+                continue  # Thralls may not take the Student careers
+            allowed.append(name)
+        if self.result.get("unemployment") in allowed:
+            allowed = [self.result["unemployment"]] + \
+                      [n for n in allowed if n != self.result["unemployment"]]
+        block = variants.get(self.result["unemployment"], {})
+        return [{"name": "unemployed_career",
+                 "label": "Unemployment (roll or choose)",
+                 "kind": "select", "count": 1,
+                 "options": allowed or [self.result["unemployment"]]},
+                {"name": "elective_skills",
+                 "label": "Elective skill: one of",
+                 "kind": "select", "count": 1,
+                 "options": _row_skills(block, "elective skills")}]
+
+    @staticmethod
+    def _choice26_spec(mech: dict) -> list[dict]:
+        if not mech.get("choice26"):
+            return []
+        return [{"name": "choice26",
+                 "label": "Reserve duty: choose one effect",
+                 "kind": "select", "count": 1,
+                 "options": ["Reduce Serious Wounds by one",
+                             "Gain an enemy in a random corporation",
+                             "Reduce Mental Wounds by one"]}]
+
+    def _elective_specs(self, character, row: dict) -> list[dict]:
+        if self.result.get("unemployment_variants"):
+            return []
+        if row["career"] == "Unemployed":
+            return [{"name": "other_skill",
+                     "label": "Unemployed: one other skill of your choice",
+                     "kind": "select", "count": 1,
+                     "options": sorted(tables.skill_names())},
+                    {"name": "elective_skills",
+                     "label": "Elective skill: one skill of your choice",
+                     "kind": "select", "count": 1,
+                     "options": sorted(tables.skill_names())}]
+        elective_options = _row_skills(row, "elective skills")
+        if self.result.get("sub_variants") and self.result.get("officer_rule"):
+            block = self.result["sub_variants"].get(self.result.get("sub_name"))
+            if isinstance(block, dict) and block.get("officer elective skills") \
+                    and (character.is_noble()
+                         or character.education == "Officer Training"):
+                elective_options = _row_skills(block, "officer elective skills")
+        if character.reserves and character.reserves not in elective_options \
+                and character.reserves not in _row_skills(row, "mandatory skills"):
+            elective_options = elective_options + [character.reserves]
+        return [{"name": "elective_skills",
+                 "label": "Elective skills: choose two",
+                 "kind": "multi", "count": 2,
+                 "options": elective_options}]
+
+    def _talent_spec(self, character, row: dict) -> list[dict]:
+        eligible = _talents_for(character, _row_skills(row, "mandatory skills"))
+        if not eligible:
+            return []
+        return [{"name": "talent", "label": "Select one talent",
+                 "kind": "select", "count": 1, "options": eligible}]
+
+    def _signature_specs(self, character, row: dict) -> list[dict]:
+        if len(character.careers) < 2:  # no signature benefit on 3rd/4th career
+            sig_options = [s for s in _row_skills(row, "signature skill")
+                           if character.skill(s).expertise >= 1
+                           and not character.skill(s).signature]
+            if sig_options and len(character.signature_skills()) < \
+                    Character.MAX_SIGNATURE_SKILLS:
+                return [{"name": "signature_skill",
+                         "label": "Signature Skill (gains an additional rank)",
+                         "kind": "select", "count": 1,
+                         "options": sig_options}]
+            return []
+        if not (character.faction == "Bauhaus" and self.phase >= 3
+                and character.promotions >= 2):
+            return []
+        # Bauhaus: on the 3rd/4th career phase, spend two Promotions to
+        # replace an existing Signature Skill (< 4 ranks) with one of the
+        # current career's Signature Skills.
+        replaceable = [s.name for s in character.signature_skills()
+                       if s.expertise + s.focus < 4]
+        new_options = [s for s in _row_skills(row, "signature skill")
+                       if character.skill(s).expertise >= 1
+                       and not character.skill(s).signature]
+        if not (replaceable and new_options):
+            return []
+        return [{"name": "sig_replace_old",
+                 "label": "Signature Skill to replace "
+                          "(spends 2 Promotions)",
+                 "kind": "select", "count": 1,
+                 "options": replaceable},
+                {"name": "sig_replace_new",
+                 "label": "New Signature Skill (from this career)",
+                 "kind": "select", "count": 1,
+                 "options": new_options}]
