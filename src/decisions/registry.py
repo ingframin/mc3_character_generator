@@ -7,6 +7,7 @@ than one in the controller and another in the replay path.
 from typing import Callable
 
 from data_model import Character
+from errors import DecisionError
 
 from .base import Decision
 from .career_hub import CareerHub
@@ -17,7 +18,6 @@ from .d6_career import D6Career
 from .d7_iconic_career import D7IconicCareer
 from .d7_iconic_fail import D7IconicFail
 from .d8_final_customisation import D8FinalCustomisation
-from .errors import DecisionError
 from .factories import d3_for_faction, d5_for_faction
 
 Builder = Callable[[Character, int], Decision]

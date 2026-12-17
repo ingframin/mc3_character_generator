@@ -1,10 +1,10 @@
 """Applying a rolled primary career to the character."""
 
 import talents
+from errors import DecisionError
 from .career_tables import career_row, row_skills
 from .event_mech import apply_event_mech, apply_persecution
 from .choices import choice_value, multi_values
-from .errors import DecisionError
 
 
 class CareerApplier:

@@ -23,8 +23,9 @@ answers with its empty default, so no caller needs isinstance() checks.
 """
 from abc import ABC, abstractmethod
 
+from errors import DecisionError
+
 from .choices import choice_value, multi_values, talents_for
-from .errors import DecisionError
 
 
 class Decision(ABC):

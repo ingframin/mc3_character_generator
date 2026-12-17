@@ -2,8 +2,8 @@
 import talents
 import tables
 from dice import d6
+from errors import DecisionError
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
-from .errors import DecisionError
 
 
 # =====================================================================

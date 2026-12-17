@@ -7,11 +7,11 @@ src/decisions.
 """
 import os
 
+from errors import DecisionError
 from flask import Flask, Response, redirect, render_template, request, url_for
 
 import derived_stats
 import tables
-from decisions import DecisionError
 from decisions.choices import budget_groups, exclusive_pairs
 from webapp.actions import dispatch
 from webapp.forms import read_answers
@@ -58,6 +58,8 @@ def _attributes_context(lifepath, decision, error: str, saved: dict) -> dict:
     attributes = [{"name": name, "value": value}
                   for name, value in character.attributes.items()]
     return {
+        "title": decision.title,
+        "prompt": decision.prompt,
         "attributes": attributes,
         "total_points": sum(a["value"] for a in attributes),
         "initial_lp": lifepath.initial_lp,
@@ -86,8 +88,21 @@ def _form_rules(lifepath, choices: list[dict]) -> dict:
 
 def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
     character = lifepath.character
-    choices = (decision.choices(character)
-               if decision.result or decision.key == "d8" else [])
+    failure: list[str] = []
+
+    def query(call, default, when: bool = True):
+        """A decision query: a data gap is shown as the page's error, the
+        rest of the step still renders."""
+        if not when:
+            return default
+        try:
+            return call()
+        except (DecisionError, ValueError) as exc:
+            failure.append(str(exc))
+            return default
+
+    choices = query(lambda: decision.choices(character),
+                    [], bool(decision.result) or decision.key == "d8")
     under_test = (decision.key == "iconic" and decision.result
                   and decision.result.get("stage") == "test")
     return {
@@ -96,15 +111,17 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
         "lp_available": lifepath.lp_available(),
         "pending_lp": decision.pending_lp,
         "char": character,
-        "result_lines": decision.result_lines(),
+        "result_lines": query(decision.result_lines, []),
         "result": decision.result,
-        "options": decision.options(character) if decision.result is None else [],
+        "options": query(lambda: decision.options(character), [],
+                         decision.result is None),
         "can_roll": decision.can_roll(),
-        "rerolls": decision.rerolls(character) if decision.result else [],
-        "extras": decision.extra_actions(character),
+        "rerolls": query(lambda: decision.rerolls(character), [],
+                         bool(decision.result)),
+        "extras": query(lambda: decision.extra_actions(character), []),
         "choices": choices,
         "test_info": (decision.result or {}).get("test"),
-        "error": error,
+        "error": error or (failure[0] if failure else ""),
         "form_action": "test" if under_test else "apply",
         "done": lifepath.done,
         "age": character.age,

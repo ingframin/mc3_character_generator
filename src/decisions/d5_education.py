@@ -2,10 +2,10 @@
 import talents
 import tables
 from dice import d6, d20
+from errors import DecisionError
 from .career_tables import COLUMNS
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
-from .errors import DecisionError
 
 
 # =====================================================================
@@ -112,10 +112,11 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         return talents.as_text(data["talents"])
 
     def _eligible_talent_skills(self, character, data: dict) -> list[str]:
+        talent_text = self._talent_text(data)
         skills = list(data["mandatory skills"])
-        for s in tables.skill_names():
-            if s in self._talent_text(data):
-                skills.append(s)
+        for skill in sorted(tables.skill_names()):
+            if skill in talent_text:
+                skills.append(skill)
         return skills
 
     def choices(self, character) -> list[dict]:

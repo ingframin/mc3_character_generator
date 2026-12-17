@@ -1,8 +1,7 @@
 """Bauhaus lifelong-employment rules for the primary career phases."""
 
 import tables
-
-from .errors import DecisionError
+from errors import DecisionError
 
 
 LIFELONG_EMPLOYMENT_ERROR = (

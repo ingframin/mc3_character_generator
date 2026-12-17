@@ -10,6 +10,8 @@ import os
 import sys
 from functools import lru_cache
 
+from errors import DecisionError
+
 
 def app_dir() -> str:
     """Directory holding the data folders (tables/, templates/).
@@ -51,7 +53,7 @@ def _lookup(rows: list[dict], roll: int, what: str = "table row") -> dict:
         v = r.get("roll")
         if v is not None and (v == roll or (isinstance(v, list) and roll in v)):
             return r
-    raise KeyError(f"No {what} for roll {roll}")
+    raise DecisionError(f"No {what} for roll {roll}")
 
 
 def _bounded_lookup(rows: list[dict], value: int,
@@ -62,7 +64,7 @@ def _bounded_lookup(rows: list[dict], value: int,
         hi = r.get("max")
         if (lo is None or value >= lo) and (hi is None or value <= hi):
             return r
-    raise KeyError(f"No {what} for {value}")
+    raise DecisionError(f"No {what} for {value}")
 
 
 # ---------------------------------------------------------------------------

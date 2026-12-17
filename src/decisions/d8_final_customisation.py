@@ -3,8 +3,8 @@ import derived_stats
 import talents
 import tables
 from dice import d20
+from errors import DecisionError
 from .base import Decision, ExtraActions, PresentsChoices
-from .errors import DecisionError
 
 
 # =====================================================================

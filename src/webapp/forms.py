@@ -4,7 +4,7 @@ The form field names come from the decision's choice specs, so every step is
 read the same way and the routes never look at individual fields (Decision 1,
 whose fields are the attributes themselves, is the one declared exception).
 """
-from decisions import DecisionError
+from errors import DecisionError
 
 
 def choices_for(decision, character, form) -> dict:

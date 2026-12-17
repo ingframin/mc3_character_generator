@@ -7,7 +7,7 @@ with the new roll, pick or test result.
 Adding an action means adding one handler here and one entry in HANDLERS; the
 route does not grow.
 """
-from decisions import DecisionError
+from errors import DecisionError
 
 from .forms import choices_for, read_answers
 

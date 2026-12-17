@@ -1,8 +1,8 @@
 """D3SocialStatus."""
 import tables
 from dice import d6
+from errors import DecisionError
 from .base import Decision, Pickable, PresentsChoices, Rollable
-from .errors import DecisionError
 
 
 # =====================================================================
@@ -59,8 +59,10 @@ class D3SocialStatus(Rollable, Pickable, PresentsChoices, Decision):
                  "options": equip["Items of Interest"]}]
 
     def _equipment_row(self, status: str) -> dict:
-        return next(e for e in self._equip_rows()
-                    if e["status"] == status)
+        for row in self._equip_rows():
+            if row["status"] == status:
+                return row
+        raise DecisionError(f"No items of interest for status: {status}")
 
     def apply(self, character, data: dict):
         character.spend_lp(data.get("lp_spent", 0), self.title)

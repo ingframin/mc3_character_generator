@@ -1,8 +1,8 @@
 """D4Environment."""
 import tables
 from dice import d6
+from errors import DecisionError
 from .base import Decision, Pickable, PresentsChoices, Rollable
-from .errors import DecisionError
 
 
 # =====================================================================

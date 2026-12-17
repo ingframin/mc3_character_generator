@@ -1,6 +1,7 @@
 """D1Attributes."""
+from errors import DecisionError
+
 from .base import Decision
-from .errors import DecisionError
 
 
 # =====================================================================

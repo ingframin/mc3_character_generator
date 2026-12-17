@@ -3,10 +3,10 @@ import talents
 import tables
 from dice import d6, d20
 from data_model import Character
+from errors import DecisionError
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
-from .errors import DecisionError
 
 
 class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
@@ -160,8 +160,9 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                   "kind": "multi", "count": 2,
                   "options": data["elective skills"]}]
 
-        award_skills = [s for s in tables.skill_names()
-                        if s in talents.as_text(data["talents"])]
+        talent_text = talents.as_text(data["talents"])
+        award_skills = sorted(s for s in tables.skill_names()
+                              if s in talent_text)
         if not award_skills:
             award_skills = data["mandatory skills"] + data["elective skills"]
         eligible = self._talent_options(character, award_skills)

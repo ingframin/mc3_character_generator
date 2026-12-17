@@ -6,10 +6,11 @@ career_rolling (column/event rolls), career_options, career_choices and
 career_apply.
 """
 
-from .career_tables import career_row, career_rows, roll_column
+from errors import DecisionError
+
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
-from .errors import DecisionError
 from .career_apply import CareerApplier
+from .career_tables import career_row, career_rows, roll_column
 from .career_choices import CareerChoiceSpecs
 from .career_options import CareerOptions
 from .career_rolling import CareerRoller

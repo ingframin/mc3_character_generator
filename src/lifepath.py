@@ -15,10 +15,10 @@ import json
 from contextlib import contextmanager
 
 from data_model import Character
-from decisions import DecisionError
 from decisions.base import Decision
 from decisions.d7_iconic_fail import D7IconicFail
 from decisions.registry import FIRST_STEP, build, next_key
+from errors import DecisionError, not_enough_life_points
 
 
 class Lifepath:
@@ -131,8 +131,9 @@ class Lifepath:
     def _charge(self, cost: int, action):
         """Run a Life point costing action, keeping the charge only if it works."""
         decision = self._decision()
-        if cost + decision.pending_lp > self.character.life_points:
-            raise DecisionError("Not enough Life points.")
+        available = self.character.life_points - decision.pending_lp
+        if cost > available:
+            raise not_enough_life_points(available, decision.title)
         with self._lp_rollback(decision):
             decision.pending_lp += cost
             return action()

@@ -16,4 +16,4 @@ What a decision supports is declared through the capability mixins in `base`
 (Rollable, Pickable, Rerollable, ExtraActions, PresentsChoices, TakesEntryTest),
 so a step only implements the behaviour it really has.
 """
-from .errors import DecisionError
+from errors import DecisionError

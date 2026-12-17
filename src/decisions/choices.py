@@ -8,8 +8,7 @@ The validation here is deliberately separate from the decisions: it only knows
 about specs and answers, so every step validates its choices the same way.
 """
 import talents
-
-from .errors import DecisionError
+from errors import DecisionError
 
 
 def choice_value(choices: dict, name: str, spec: dict | None = None):

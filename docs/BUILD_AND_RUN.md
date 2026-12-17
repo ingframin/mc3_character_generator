@@ -208,7 +208,6 @@ mc3_character_generator\
     ├── gui\                tkinter frame, choice panel, actions, selftest
     ├── decisions\          the eight lifepath decisions, one file per class
     │   ├── base.py         Decision ABC plus the capability mixins
-    │   ├── errors.py       DecisionError
     │   ├── choices.py      option values, budgets, exclusive pairs, talents
     │   ├── career_tables.py  career row/column lookups
     │   ├── event_mech.py   mishap/event effects
@@ -216,6 +215,7 @@ mc3_character_generator\
     │   ├── registry.py     decision order and the per-decision builders
     │   ├── d1_attributes.py ... d8_final_customisation.py, one per decision
     │   └── factories.py    faction-variant D3/D5 factories
+    ├── errors.py           DecisionError and the shared rule message
     ├── data_model.py       Character state and cross-cutting rules
     ├── faction_state.py    per-faction state (Mishima, Capitol, Bauhaus)
     ├── status.py           status ladders, ranks, nobility and caste

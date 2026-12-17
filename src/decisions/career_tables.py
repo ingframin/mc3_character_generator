@@ -5,8 +5,7 @@ Athlete career to column A), so every lookup takes the character's faction.
 """
 import tables
 from dice import d6
-
-from .errors import DecisionError
+from errors import DecisionError
 
 COLUMNS = "ABCD"
 
@@ -55,10 +54,18 @@ def free_career_names(entry) -> list[str]:
     return out
 
 
+def row_for_roll(rows: list[dict], roll: int, what: str) -> dict:
+    """The row a roll lands on; a row's 'roll' may be a list of values."""
+    for row in rows:
+        values = row["roll"] if isinstance(row["roll"], list) else [row["roll"]]
+        if roll in values:
+            return row
+    raise DecisionError(f"No {what} for roll {roll}")
+
+
 def roll_in_table(table: list[dict], roll: int) -> dict:
     """The table row for a roll; a row's 'roll' may be a list of values."""
-    return next(r for r in table
-                if roll in (r["roll"] if isinstance(r["roll"], list) else [r["roll"]]))
+    return row_for_roll(table, roll, "table row")
 
 
 def match_career_key(variants: dict, career: str) -> str | None:
@@ -77,11 +84,11 @@ def roll_column(column: str, faction: str | None = None) -> dict:
             return roll_column_restricted("A", (1, 2, 3, 4), faction)
         if roll == 6:  # "Roll on Column B"
             return roll_column("B", faction)
-    row = next(r for r in career_rows(column, faction) if r["roll"] == roll)
+    row = row_for_roll(career_rows(column, faction), roll, f"career on Column {column}")
     return {"column": column, "roll": roll, "career": row["career"], "data": row}
 
 
 def roll_column_restricted(column: str, allowed: tuple, faction: str | None = None) -> dict:
     roll = allowed[d6() % len(allowed)]
-    row = next(r for r in career_rows(column, faction) if r["roll"] == roll)
+    row = row_for_roll(career_rows(column, faction), roll, f"career on Column {column}")
     return {"column": column, "roll": roll, "career": row["career"], "data": row}

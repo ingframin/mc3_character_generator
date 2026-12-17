@@ -9,7 +9,7 @@ from tkinter import filedialog, ttk
 
 import derived_stats
 import pdf_sheet
-from decisions import DecisionError
+from errors import DecisionError
 from gui.choices import ChoicePanel
 from gui.theme import THEME, apply_theme, theme_text_widget
 from lifepath import Lifepath
@@ -113,6 +113,14 @@ class LifepathGUI:
         self.panel = None
         self.apply_btn = None
         self.error_label = None
+        try:
+            self._render_step()
+        except (DecisionError, ValueError) as exc:
+            # a data gap is a rule message, not a traceback in the window
+            self.error = str(exc)
+            self._make_error_label(self.content)
+
+    def _render_step(self):
         if self.lp is None:
             self._render_start()
         elif self.lp.done and self.lp.current is None:

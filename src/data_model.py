@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import status as status_rules
 import tables
+from errors import DecisionError, not_enough_life_points
 from faction_state import BauhausState, CapitolState, MishimaState
 
 
@@ -71,7 +72,7 @@ class Character:
 
     def raise_attribute(self, name: str, amount: int = 1):
         if name not in self.attributes:
-            raise ValueError(f"Unknown attribute: {name}")
+            raise DecisionError(f"Unknown attribute: {name}")
         self.attributes[name] += amount
 
     # ---------- skills ----------
@@ -79,7 +80,7 @@ class Character:
     def skill(self, name: str) -> Skill:
         if name not in self.skills:
             if name not in tables.skill_names():
-                raise ValueError(f"Unknown skill: {name}")
+                raise DecisionError(f"Unknown skill: {name}")
             self.skills[name] = Skill(name)
         return self.skills[name]
 
@@ -113,11 +114,11 @@ class Character:
         skill = self.skill(name)
         if target == "F":
             if skill.focus != 0:
-                raise ValueError(f"{name}: Focus is not 0")
+                raise DecisionError(f"{name}: Focus is not 0")
             skill.focus = 1
         else:
             if skill.expertise != 0:
-                raise ValueError(f"{name}: Expertise is not 0")
+                raise DecisionError(f"{name}: Expertise is not 0")
             skill.expertise = 1
 
     def signature_skills(self) -> list[Skill]:
@@ -126,11 +127,11 @@ class Character:
     def nominate_signature(self, name: str) -> None:
         skill = self.skill(name)
         if skill.signature:
-            raise ValueError(f"{name} is already a Signature Skill")
+            raise DecisionError(f"{name} is already a Signature Skill")
         if skill.expertise < 1:
-            raise ValueError(f"{name} needs at least Expertise 1 to become a Signature Skill")
+            raise DecisionError(f"{name} needs at least Expertise 1 to become a Signature Skill")
         if len(self.signature_skills()) >= self.MAX_SIGNATURE_SKILLS:
-            raise ValueError("A character may only have three Signature Skills")
+            raise DecisionError("A character may only have three Signature Skills")
         skill.signature = True
         self.train_skill(name, 1)
 
@@ -159,7 +160,7 @@ class Character:
 
     def spend_lp(self, amount: int, reason: str = ""):
         if amount > self.life_points:
-            raise ValueError(f"Not enough Life points ({self.life_points} left) for {reason}")
+            raise not_enough_life_points(self.life_points, reason)
         self.life_points -= amount
 
     def adjust_earnings(self, delta: int, cap: int | None = None):
