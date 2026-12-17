@@ -5,6 +5,7 @@ import tables
 from data_model import Character
 
 from . import heretic
+from .career_cartel import CartelCareers
 from .career_tables import row_skills
 from .choices import talents_for
 
@@ -23,6 +24,7 @@ class CareerChoiceSpecs:
         row = self.result["data"]
         mech = self.result.get("event_mech") or {}
         specs = (self._sub_career_spec()
+                 + CartelCareers.choice_specs(self.result)
                  + self._trial_outcome_spec(mech)
                  + self._unemployment_specs(character)
                  + self._choice26_spec(mech)
@@ -114,6 +116,9 @@ class CareerChoiceSpecs:
         if character.bauhaus.reserves and character.bauhaus.reserves not in elective_options \
                 and character.bauhaus.reserves not in row_skills(row, "mandatory skills"):
             elective_options = elective_options + [character.bauhaus.reserves]
+        cartel = CartelCareers.skills(self.result, "elective skills")
+        elective_options = elective_options + [s for s in cartel
+                                               if s not in elective_options]
         return [{"name": "elective_skills",
                  "label": "Elective skills: choose two",
                  "kind": "multi", "count": 2,
@@ -121,6 +126,9 @@ class CareerChoiceSpecs:
 
     def _talent_spec(self, character, row: dict) -> list[dict]:
         eligible = talents_for(character, row_skills(row, "mandatory skills"))
+        cartel = talents_for(
+            character, CartelCareers.skills(self.result, "mandatory skills"))
+        eligible = eligible + [t for t in cartel if t not in eligible]
         if not eligible:
             return []
         return [{"name": "talent", "label": "Select one talent",
@@ -131,6 +139,12 @@ class CareerChoiceSpecs:
             sig_options = [s for s in row_skills(row, "signature skill")
                            if character.skill(s).expertise >= 1
                            and not character.skill(s).signature]
+            cartel = [s for s in
+                      CartelCareers.skills(self.result, "signature skill")
+                      if s not in sig_options
+                      and character.skill(s).expertise >= 1
+                      and not character.skill(s).signature]
+            sig_options = sig_options + cartel
             if sig_options and len(character.signature_skills()) < \
                     Character.MAX_SIGNATURE_SKILLS:
                 return [{"name": "signature_skill",

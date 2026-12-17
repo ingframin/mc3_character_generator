@@ -6,6 +6,7 @@ from dice import d20
 from errors import DecisionError
 from .base import Decision, ExtraActions, PresentsChoices
 from .brotherhood import art_talent_option, refuse_assets
+from .d8_cartel_settlement import CartelSettlement
 
 
 # =====================================================================
@@ -43,6 +44,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
                 + self._talent_specs(character)
                 + self._life_point_specs(character)
                 + self._promotion_specs(character)
+                + CartelSettlement.choices(character)
                 + self._identity_specs())
 
     @staticmethod
@@ -169,6 +171,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
         self._apply_talent(character, choices, specs)
         spent = self._convert_life_points(character, choices, specs)
         self._spend_promotions(character, choices, specs)
+        CartelSettlement.apply(character, choices, specs)
 
         character.spend_lp(spent, "final customisation")
         character.chronicle_points += 2

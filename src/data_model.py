@@ -11,8 +11,8 @@ import status as status_rules
 import tables
 from errors import DecisionError, not_enough_life_points
 from faction_state import (BauhausState, BrotherhoodState, CapitolState,
-                           CybertronicState, HereticState, MishimaState,
-                           WhitestarState)
+                           CartelState, CybertronicState, HereticState,
+                           MishimaState, WhitestarState)
 
 
 @dataclass
@@ -71,6 +71,7 @@ class Character:
         self.whitestar = WhitestarState(journal=self.background)
         self.brotherhood = BrotherhoodState(journal=self.background)
         self.heretic = HereticState(journal=self.background)
+        self.cartel = CartelState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -199,6 +200,12 @@ class Character:
             self.log(f"Social status changed: {self.social_status} -> {status}")
         self.social_status = status
 
+    def adopt_affiliation(self, name: str):
+        """Join an organisation in later life: the Cartel, the Brotherhood."""
+        if self.affiliation != name:
+            self.log(f"Affiliation: {name}")
+        self.affiliation = name
+
     @property
     def event_faction(self) -> str | None:
         """The faction whose event tables this character rolls on.
@@ -263,4 +270,5 @@ class Character:
             **self.whitestar.to_dict(),
             **self.brotherhood.to_dict(),
             **self.heretic.to_dict(),
+            **self.cartel.to_dict(),
         }

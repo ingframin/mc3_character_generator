@@ -126,6 +126,13 @@ def _cybertronic_column(character, prereq: str) -> bool:
     return employee_type is None or state.employee_type == employee_type
 
 
+def _persuade_rank(character, prereq: str) -> bool:
+    """The Cartel book's "Persuasion" is the Persuade skill."""
+    match = _EXPERTISE.search(prereq)
+    rank = int(match.group(1)) if match else 1
+    return character.skill("Persuade").expertise >= rank
+
+
 RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("GM's Permission"),
          lambda character, prereq: True),
@@ -162,6 +169,11 @@ RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: any(s in prereq for s in tables.skill_names()), _skill_rank),
     Rule(lambda prereq: bool(_CYBERTRONIC_COLUMN.match(prereq)),
          _cybertronic_column),
+    # the Cartel: Siege Perilous is a Cartel body, and it spells the skill
+    # Persuade "Persuasion"
+    Rule(_equals("Member of Siege Perilous"),
+         lambda character, prereq: character.affiliation == "Cartel"),
+    Rule(_contains("Persuasion"), _persuade_rank),
 )
 
 

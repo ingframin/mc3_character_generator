@@ -331,3 +331,56 @@ class HereticState:
             "debt": self.debt,
             "must_serve_as_sacristan": self.must_serve_as_sacristan,
         }
+
+
+@dataclass
+class CartelState:
+    """Cartel: property, hired services and the character's own micro-corp.
+
+    The chapter's acquisitions are paid for in assets and then cost assets
+    every month, so each one is kept with both numbers.
+    """
+
+    properties: list[dict] = field(default_factory=list)
+    services: list[dict] = field(default_factory=list)
+    security: list[dict] = field(default_factory=list)
+    micro_corp: bool = False
+    assets_spent: int = 0
+    journal: list[str] = field(default_factory=list, repr=False)
+
+    def add_property(self, entry: dict) -> None:
+        self.properties.append(entry)
+        self.journal.append(
+            f"Cartel property: {entry['type']} (Cost {entry['cost']}, "
+            f"Maintenance {entry['maintenance']}/month)")
+
+    def add_service(self, entry: dict) -> None:
+        self.services.append(entry)
+        self.journal.append(
+            f"Cartel service: {entry['profession']} (Cost {entry['cost']}, "
+            f"Maintenance {entry['maintenance']}/month)")
+
+    def add_security(self, entry: dict) -> None:
+        self.security.append(entry)
+        self.journal.append(
+            f"Site security: {entry['upgrade']} (Cost {entry['cost']}, "
+            f"{entry['difficulty']} to fit)")
+
+    def found_micro_corp(self) -> None:
+        self.micro_corp = True
+        self.journal.append("Founded a micro-corp of your own")
+
+    def monthly_maintenance(self) -> int:
+        """Rent and retainer Maintenance, payable every month."""
+        items = self.properties + self.services
+        return sum(item.get("maintenance") or 0 for item in items)
+
+    def to_dict(self) -> dict:
+        return {
+            "cartel_properties": [dict(p) for p in self.properties],
+            "cartel_services": [dict(s) for s in self.services],
+            "cartel_security": [dict(s) for s in self.security],
+            "cartel_micro_corp": self.micro_corp,
+            "cartel_assets_spent": self.assets_spent,
+            "cartel_maintenance": self.monthly_maintenance(),
+        }

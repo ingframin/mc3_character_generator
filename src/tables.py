@@ -346,6 +346,16 @@ def career_variants_brotherhood() -> dict:
     return _load("primary_career_variants_brotherhood.json")
 
 
+def career_variants_cartel() -> dict:
+    """Cartel careers: rolled core career -> its Cartel replacement."""
+    return _load("primary_career_variants_cartel.json")
+
+
+def cartel_settlement() -> dict:
+    """Cartel property, services, site security and micro-corp tables."""
+    return _load("cartel_settlement.json")
+
+
 # ---------------------------------------------------------------------------
 # Decision 7: iconic careers
 # ---------------------------------------------------------------------------

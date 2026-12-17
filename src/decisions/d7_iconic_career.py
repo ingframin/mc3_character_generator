@@ -287,6 +287,8 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
     @staticmethod
     def _apply_career_record(character, career: dict, result: dict):
         character.iconic_career = career["career"]
+        if career.get("affiliation"):
+            character.adopt_affiliation(career["affiliation"])
         character.careers.append(career["career"])
         if career.get("age_override"):
             character.age += career["age_override"]
