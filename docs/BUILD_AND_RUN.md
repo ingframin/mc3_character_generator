@@ -214,10 +214,12 @@ mc3_character_generator\
     │   ├── prerequisites.py  option requirement rules
     │   ├── registry.py     decision order and the per-decision builders
     │   ├── d1_attributes.py ... d8_final_customisation.py, one per decision
-    │   └── factories.py    faction-variant D3/D5 factories
+    │   └── factories.py    faction-variant D3/D4/D5/career factories
     ├── errors.py           DecisionError and the shared rule message
     ├── data_model.py       Character state and cross-cutting rules
-    ├── faction_state.py    per-faction state (Mishima, Capitol, Bauhaus)
+    ├── faction_state.py    per-faction state (Mishima, Capitol, Bauhaus,
+    │                       Cybertronic, Imperial, Whitestar, Brotherhood,
+    │                       Cartel, Heretic)
     ├── status.py           status ladders, ranks, nobility and caste
     ├── derived_stats.py    derived values (income, movement, ...)
     ├── talents.py          talent trees, prerequisites and awards

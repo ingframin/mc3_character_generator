@@ -98,6 +98,57 @@ picks the faction. Currently implemented:
   iconic careers (incl. Heretic and the Mounted Hussar variants) with Bauhaus
   prerequisites, the Study the Art option (Mystic talent) and extra
   equipment.
+- **Imperial** — Decisions 3 and 4 become the **Clan Table**: a d20 across
+  nineteen clans, each with its family table (core and affiliated families),
+  Social Standing 1-6 and Earnings, attribute and skill bonuses, trappings,
+  assets, regiment, rune magic, talent, clan enemy, family business and its
+  own d6 Education and Adolescent Event tables; the Social Standing Table
+  supplies apparel and Urban/Rural/Asteroid lodgings, the twelve Imperial
+  schools (six fields, Standard and Elite) and the clan colleges replace
+  education, Military and Academic sub-tables extend the careers, and the
+  Imperial Adolescent and Career Event tables, the ten Imperial iconic careers,
+  the Wolfbane Commando and the eleven Clan Special Forces regiments carry
+  clan-name prerequisites.
+- **Cybertronic** — no social castes: a 1d6 **Pillar Table** (AEM/RDM/SWI by
+  VAC/TIFF) replaces the social status, with the rolled Earnings Rating, the
+  Cybertronic Starting Equipment Table, the Citizen talent and the XLR8 issue
+  (Mark 1 for VACs, Mark 2 with subreal receptors and a cell link for TIFFs);
+  the Cybertronic Education Table per Pillar (Brotherhood schools refused,
+  Career entries ignored), VACs rolling the core Adolescent Event Table and
+  TIFFs their own 2d20 table, careers rolled per Pillar and Division with a
+  VAC and a TIFF career each (the Intelligence Gathering division is never
+  offered), the Cybertronic Career Event Table and twelve Cybertronic iconic
+  careers. Cuirassiers and Neoclones stay GM-only and off the random tables.
+- **Whitestar** — its own 2d6 Status Table (Those Who Gather … Those Who
+  Counsel) with the Tovarich talent, starting equipment and the household
+  advantage, its own Environment and Heritage tables with fifteen regions and
+  their stat blocks, the State Sponsored Education Program (Stronghold Defence
+  Volunteer Cadre, the Nameless rule, Criminal Record), a Primary Career Table
+  with Organisation/Renewal/Gathering/Preservation sub-tables and the Whitestar
+  unemployment and **Federation Commendation** rules, the Whitestar Adolescent
+  and Career Event tables and ten Whitestar iconic careers.
+- **Brotherhood**, **Cartel** and **Dark Soul (Heretics)** are organisations a
+  character *joins*, not birth factions, so they hook into the steps where that
+  happens and keep the birth faction's tables otherwise. The **Brotherhood**
+  can be joined as an Apprentice (which replaces the education result) or in
+  later life, swaps the Citizen talent for the Book of Law, refuses assets and
+  earnings, adds Disciple (in place of Unemployed) and Qualifier (the Police
+  career of a Mystic) with its own 2d20 Adolescence and Career Event tables and
+  the rules for the Art. The **Cartel** replaces four core careers with its own
+  (Investigator, Consultant, Lobbyist, Bodyguard), adds its two iconic careers
+  and the property, service, site-security and micro-corp purchases with their
+  monthly Maintenance at final customisation. The **Dark Soul** book makes a
+  character a **Heretic** of one of the five cults during education or a career,
+  with the Secret Kohort talent, a first Dark Gift, Ranks 1-10+, Gifts,
+  Endowments, Stigmata and Degeneration, the Positive/Negative/Recruitment
+  Heretic Event Tables, the Sacristan primary career and the Seeker and Master
+  of Rites iconic careers.
+
+Joining an organisation records a `Character.affiliation`; `event_faction`
+then rolls that organisation's event tables while the birth faction keeps
+supplying status, education and career tables, and `CareerVariants.resolve`
+runs the birth faction's career handler before the affiliation's, so a
+Whitestar Brother still rolls Whitestar sub-career tables.
 
 ## Building the Windows .exe
 The desktop application can be frozen into a standalone Windows executable
