@@ -180,6 +180,21 @@ def regional_equipment() -> list[dict]:
     return _load("regional_equipment.json")
 
 
+def environment_whitestar() -> list[dict]:
+    """Whitestar Environment Table (1d6) and the Heritage column to roll."""
+    return _load("environment_whitestar.json")
+
+
+def heritage_whitestar() -> list[dict]:
+    """Whitestar Heritage Table (1d6 by three columns) naming the region."""
+    return _load("heritage_whitestar.json")
+
+
+def regions_whitestar() -> list[dict]:
+    """The Federation's regions: attributes, skills, Earnings, items."""
+    return _load("regions_whitestar.json")
+
+
 # ---------------------------------------------------------------------------
 # Decision 5: education (core table and faction variants)
 # ---------------------------------------------------------------------------
@@ -294,6 +309,12 @@ def career_variants_bauhaus() -> dict:
 def unemployment_bauhaus() -> dict:
     """Bauhaus Unemployment Table (Student careers + Pilgrim)."""
     return _load("unemployment_bauhaus.json")
+
+
+def career_variants_whitestar() -> dict:
+    """Whitestar sub-careers: Organisation, Renewal (Technical), Gathering
+    and Preservation (Military)."""
+    return _load("primary_career_variants_whitestar.json")
 
 
 # ---------------------------------------------------------------------------

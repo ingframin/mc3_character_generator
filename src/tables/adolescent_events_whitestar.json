@@ -1,0 +1,280 @@
+[
+  {
+    "roll": 2,
+    "event": "Whether through association with others or the simple fact that you are tardy, you have been labelled with one of the worst crimes possible within Whitestar society: freeloading.",
+    "traits": "Freeloader",
+    "effects": "You are at odds with the state: you may only enter the Skiver Primary Career, unless you freely select the Criminal Primary Career or the Nameless Iconic Career at the start of your first Career Phase.",
+    "mech": {"trait": "Freeloader"}
+  },
+  {
+    "roll": 3,
+    "event": "Your immediate family discredited themselves with the Federation; your surname makes others close up.",
+    "traits": "Considered a Capitalist",
+    "effects": "Increase the Repercussion range of all Persuade, Lifestyle, and Command tests by one step during social situations with your own faction; however, you may re-roll one d20 on any Survival or Thievery test.",
+    "mech": {"trait": "Considered a Capitalist"}
+  },
+  {
+    "roll": 4,
+    "event": "There is something odd you can do, a small, weird ability you are afraid to show.",
+    "traits": "Mutant",
+    "effects": "It provides no Skill benefit and makes Command, Lifestyle, and Persuade tests more difficult by one step if people see you do it. See the Mutants & Heretics Sourcebook for expanded rules.",
+    "mech": {"trait": "Mutant"}
+  },
+  {
+    "roll": 5,
+    "event": "Your family gave you up for adoption per the Tsarina's Will; you were raised to duty and never question your role.",
+    "traits": "Unwanted Heritage",
+    "effects": "If you do not have the Teenage Draft, Military Academy, or Officer Trained education, you must enter the Stronghold Defence Volunteer Cadre. You may always choose to enter a Military career for free. Your resentment reduces your Corruption Soak by one.",
+    "mech": {"trait": "Unwanted Heritage", "corruption_soak": -1,
+             "free_career": "Preservation (Military)"}
+  },
+  {
+    "roll": 6,
+    "event": "You just don't know when to say no.",
+    "traits": "Weak Willed",
+    "effects": "Command and Persuade tests against you receive one bonus Momentum, but you gain one asset.",
+    "mech": {"trait": "Weak Willed", "assets": 1}
+  },
+  {
+    "roll": 7,
+    "event": "Something has been handed down through your family for generations, hidden from the state.",
+    "traits": "Pre-Exodus Possession",
+    "effects": "You gain a pre-Exodus artefact worth five assets, coveted by others and unique in some way. You also gain an enemy in a random faction who is aware of the artefact.",
+    "mech": {"trait": "Pre-Exodus Possession", "assets": 5}
+  },
+  {
+    "roll": 8,
+    "event": "You are scrawny and lacking in strength.",
+    "traits": "You Feel Every Punch",
+    "effects": "Reduce your Serious Wounds by one and increase your Critical Wounds by one.",
+    "mech": {"trait": "You Feel Every Punch",
+             "wounds_delta": {"serious": -1, "critical": 1}}
+  },
+  {
+    "roll": 9,
+    "event": "You excelled in a role but were selected for a role that wasted your talents; the state owes you.",
+    "traits": "Bitter",
+    "effects": "One of your Mandatory Skill choices may also be chosen as an Elective Skill choice during your Adolescent Career, or you gain five assets earned from your early contribution. Social tests with Commissioners increase in difficulty by one.",
+    "mech": {"trait": "Bitter", "assets": 5}
+  },
+  {
+    "roll": 10,
+    "event": "Dim-witted.",
+    "traits": "Slow To React",
+    "effects": "When you attempt a Willpower test against mental assault, reduce the difficulty by one (minimum one), but you always act last in action scenes (after all NPCs) unless you pay one Dark Symmetry point.",
+    "mech": {"trait": "Slow To React"}
+  },
+  {
+    "roll": 11,
+    "event": "As a young adult you committed a serious crime and spent years in the Ore Pits of Zlogora.",
+    "traits": "Criminal Record",
+    "effects": "Add 1d6 years to your age before your first Career Phase. Gain a Criminal Record (see the sidebar).",
+    "mech": {"trait": "Criminal Record", "age_extra_dice": 1,
+             "whitestar_criminal_record": true}
+  },
+  {
+    "roll": 12,
+    "event": "Raised in a state orphanage.",
+    "traits": "Orphan",
+    "effects": "Reduce your Earnings Rating by one (minimum one). Gain 1d6 assets at age 20 from gifts bequeathed by the Federation.",
+    "mech": {"trait": "Orphan", "earnings": -1, "assets_dice": 1}
+  },
+  {
+    "roll": 13,
+    "event": "Self-confidence bordering on unbearable arrogance.",
+    "traits": "Big Headed",
+    "effects": "Gain one bonus Momentum on all Willpower tests, but increase the Repercussion range of all Persuade tests by one.",
+    "mech": {"trait": "Big Headed"}
+  },
+  {
+    "roll": 14,
+    "event": "You lost faith at an early age after a personal tragedy and were chastised for it.",
+    "traits": "Agnostic",
+    "effects": "Gain one bonus Momentum on Insight tests, but the Repercussion of all Willpower tests is increased by one.",
+    "mech": {"trait": "Agnostic"}
+  },
+  {
+    "roll": 15,
+    "event": "You are wanted for a minor youth crime and have not yet been apprehended.",
+    "traits": "Wanted",
+    "effects": "Add one to the Repercussion range of all Persuade tests when dealing with Law Enforcement from Whitestar.",
+    "mech": {"trait": "Wanted"}
+  },
+  {
+    "roll": 16,
+    "event": "You had little contact with your peers as a child; a rural Stronghold or home education outside the state system.",
+    "traits": "Cloistered Upbringing",
+    "effects": "Increase the difficulty of all Persuade tests by one step; gain two bonus Momentum on all Willpower tests.",
+    "mech": {"trait": "Cloistered Upbringing"}
+  },
+  {
+    "roll": 17,
+    "event": "An overbearing godparent constantly cajoles you to perform better.",
+    "traits": "Annoying Family",
+    "effects": "You may choose any result from Column A on the Primary Career Table, or roll for free on Column B.",
+    "mech": {"trait": "Annoying Family",
+             "free_career": "Any from primary career table A/B"}
+  },
+  {
+    "roll": 18,
+    "event": "You suffer serious reactions to common allergens; the polluted outside world is extra dangerous.",
+    "traits": "Industrial Hay Fever",
+    "effects": "All Resistance tests to resist the effects of artificial substances have their difficulty increased by one step; Coagulant used on you provides no bonuses.",
+    "mech": {"trait": "Industrial Hay Fever"}
+  },
+  {
+    "roll": 19,
+    "event": "Your family has historic connections with the one crime organisation never discussed.",
+    "traits": "Connected To Criminals",
+    "effects": "You may freely choose the Criminal Primary Career. You are often a suspect in police enquiries; all Command and Persuade tests involving police or security services increase in difficulty by one step. Gain a favour in a criminal organisation.",
+    "mech": {"trait": "Connected To Criminals", "free_career": "Criminal"}
+  },
+  {
+    "roll": 20,
+    "event": "You believe success comes from currying favour with the right people.",
+    "traits": "Snob",
+    "effects": "You gain a counsellor as an ally. You increase the difficulty of all Persuade tests made to deal with anyone not of noble birth (regardless of corporation).",
+    "mech": {"trait": "Snob"}
+  },
+  {
+    "roll": 21,
+    "event": "You will believe anything.",
+    "traits": "Naïve",
+    "effects": "All tests to deceive you with an illusion increase in difficulty by one step, but if they succeed they last twice as long.",
+    "mech": {"trait": "Naïve"}
+  },
+  {
+    "roll": 22,
+    "event": "Time spent in prayer and contemplation; regular cathedral attendance.",
+    "traits": "Pious",
+    "effects": "Increase your Corruption Soak by one, and re-roll one d20 on Education tests pertaining to Brotherhood history.",
+    "mech": {"trait": "Pious", "corruption_soak": 1}
+  },
+  {
+    "roll": 23,
+    "event": "Childhood spent within a hospital; you felt weak and powerless.",
+    "traits": "Childhood Illness",
+    "effects": "You dislike hospitals; you must attempt an Average D1 Willpower test or suffer one Dread when entering one.",
+    "mech": {"trait": "Childhood Illness"}
+  },
+  {
+    "roll": 24,
+    "event": "State schooling cultivated many interests but it is hard to concentrate on one field.",
+    "traits": "Dilettante",
+    "effects": "Your Signature Skills may only be trained up to four ranks of Expertise and Focus (rather than five). However, you ignore all penalties for being untrained in a skill.",
+    "mech": {"trait": "Dilettante"}
+  },
+  {
+    "roll": 25,
+    "event": "Sudden trauma, witnessing a death, an accident, or an assault; you vividly relive it.",
+    "traits": "PTSD",
+    "effects": "If you fail a Willpower test against mental assault, add +2 to the dice rolled to determine mental damage.",
+    "mech": {"trait": "PTSD"}
+  },
+  {
+    "roll": 26,
+    "event": "A gifted student, your theories attracted a leading scientist's attention.",
+    "traits": "Contention",
+    "effects": "Gain a conflict with your own faction (perceived as cheating the system). Gain a great contact from an educational institution within one of the Core Strongholds and you may freely choose the Academic Primary Career.",
+    "mech": {"trait": "Contention", "free_career": "Academic"}
+  },
+  {
+    "roll": 27,
+    "event": "You are naturally good at helping people relate and can find common ground.",
+    "traits": "Mediator",
+    "effects": "When attempting to prevent or defuse conflict, you may re-roll one d20 on Command and Persuade tests.",
+    "mech": {"trait": "Mediator"}
+  },
+  {
+    "roll": 28,
+    "event": "You fought a mutant incursion in your Stronghold and kept the weapon you picked up.",
+    "traits": "Gun Fanatic",
+    "effects": "You begin play with an Ironhand Autopistol registered as stolen or missing; questions will be asked if the authorities discover it.",
+    "mech": {"trait": "Gun Fanatic",
+             "equipment": ["Ironhand Autopistol (registered as stolen or missing)"]}
+  },
+  {
+    "roll": 29,
+    "event": "Pointing out flaws in the thinking of others is your passion, though it is not always appreciated.",
+    "traits": "Gadfly",
+    "effects": "Gain one bonus Momentum on Insight and Observation tests made to evaluate another person; increase the difficulty of Persuade tests by one step (off-putting manner).",
+    "mech": {"trait": "Gadfly"}
+  },
+  {
+    "roll": 30,
+    "event": "You always get what you want; it is about Number One: You.",
+    "traits": "Spoiled Brat",
+    "effects": "You may re-roll one d20 on any Command or Lifestyle test; increase the Repercussion range of all Persuade tests by two.",
+    "mech": {"trait": "Spoiled Brat"}
+  },
+  {
+    "roll": 31,
+    "event": "Time with the wrong people; you learned to survive on the street by stealing, begging, and robbing, and the law remembers.",
+    "traits": "Bad Company",
+    "effects": "Gain one bonus Momentum on all Command or Persuade tests when dealing with criminals and black market connections; alternately gain a single contact in a criminal organisation.",
+    "mech": {"trait": "Bad Company"}
+  },
+  {
+    "roll": 32,
+    "event": "Youth spent foraging above ground with the Stronghold's domesticated animals.",
+    "traits": "Nature's Ally",
+    "effects": "You no longer suffer the untrained penalty for Animal Handling and Survival; if trained in them, re-roll a single d20 on any test involving them.",
+    "mech": {"trait": "Nature's Ally"}
+  },
+  {
+    "roll": 33,
+    "event": "Addicted to corporate sweets and candies, which are contraband.",
+    "traits": "Candy Addict",
+    "effects": "Increase the Repercussion range of all Acrobatics tests by one; you are seldom without something sweet, so re-roll one d20 on Persuade tests if you offer someone a sweet.",
+    "mech": {"trait": "Candy Addict"}
+  },
+  {
+    "roll": 34,
+    "event": "Very resistant to artificial substances; hard to intoxicate.",
+    "traits": "Extraordinary Chemical Tolerance",
+    "effects": "All Resistance tests against artificial substances have their difficulty reduced by one step (minimum one).",
+    "mech": {"trait": "Extraordinary Chemical Tolerance"}
+  },
+  {
+    "roll": 35,
+    "event": "Mercenary: money talks, and you have few boundaries when it is involved.",
+    "traits": "Greed",
+    "effects": "When you apply cash to purchasing an acquisition, you may re-roll as few or as many dice as you wish.",
+    "mech": {"trait": "Greed"}
+  },
+  {
+    "roll": 36,
+    "event": "You survived a period outside the Stronghold in your youth; hardened endurance.",
+    "traits": "Brush with Purgatory",
+    "effects": "Re-roll one d20 when dealing with extremely low temperatures; gain one extra Momentum from Resistance tests made to resist environmental effects.",
+    "mech": {"trait": "Brush with Purgatory"}
+  },
+  {
+    "roll": 37,
+    "event": "Glass half empty; you thrive on being right when things go wrong.",
+    "traits": "Life is for Living",
+    "effects": "Whenever you generate a Repercussion, the GM only adds one Dark Symmetry point to the pool instead of two.",
+    "mech": {"trait": "Life is for Living"}
+  },
+  {
+    "roll": 38,
+    "event": "Something quite cool you can do; you got into trouble before you learned to hide it, and it gives you killer headaches afterwards.",
+    "traits": "Mutant",
+    "effects": "Pick the first talent of any skill's talent tree. You may pay a Chronicle point to use this talent for that scene, but must then take a Challenging D2 Willpower test or suffer a mental assault from the pain. See the Mutants & Heretics guidebook for expanded rules.",
+    "mech": {"trait": "Mutant", "mutant_talent": true}
+  },
+  {
+    "roll": 39,
+    "event": "Your education was different. It was your parents' style of teaching that has given you a perspective and understanding that is not conventional; on occasions you have a way of thinking that naturally stands you out from the crowd.",
+    "traits": "Bad Education",
+    "effects": "Increase the Repercussion range of all Education and Sciences tests by two. However, for each d20 on an Education or Sciences test that rolls a natural 1, you generate one additional success.",
+    "mech": {"trait": "Bad Education"}
+  },
+  {
+    "roll": 40,
+    "event": "You are changing, you can feel it. Something has been going on inside your body since you were a kid, you have these odd dreams, and you are afraid people will think you are corrupted. What one thing about you is different from other people that you have to hide?",
+    "traits": "Mutant",
+    "effects": "Pick the top talent of any skill's talent tree. You can pay a Chronicle point to use this ability. Describe how your mutant heritage allows it. See the Mutants & Heretics guidebook for expanded rules.",
+    "mech": {"trait": "Mutant", "mutant_talent": true}
+  }
+]

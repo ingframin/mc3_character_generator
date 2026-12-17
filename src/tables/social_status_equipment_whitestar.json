@@ -1,0 +1,70 @@
+[
+  {
+    "status": "Those Who Gather",
+    "Items of Interest": [
+      "A battered deck of cards",
+      "a pocket knife (slicer)",
+      "several worn paperback novels",
+      "a postcard from a relation in another Stronghold",
+      "a set of polished army boots"
+    ],
+    "Apparel": "Basic, hard-wearing clothing, some of which is new",
+    "Rented Lodgins": "A bunk and footlocker in a shared worker's dormitory"
+  },
+  {
+    "status": "Those Who Renew",
+    "Items of Interest": [
+      "A mini-torch",
+      "a lighter",
+      "a military-issue wristwatch",
+      "mementos from your parents' Pilgrimage",
+      "a parent's old wrench (cudgel)"
+    ],
+    "Apparel": "Basic, hard-wearing clothing, some of which is new",
+    "Rented Lodgins": "A single room with simple furnishings in a worker's dormitory"
+  },
+  {
+    "status": "Those Who Preserve",
+    "Items of Interest": [
+      "A belt buckle or shoulder pad with your employer's sigil on it",
+      "an old video of an ancestor meeting someone important",
+      "several sets of military dog-tags",
+      "a battered hip flask"
+    ],
+    "Apparel": "A modest wardrobe of respectable military attire",
+    "Rented Lodgins": "A single room with simple furnishings in a military dormitory"
+  },
+  {
+    "status": "Those Who Organise",
+    "Items of Interest": [
+      "Statuette of a famous ancestor or Bishop",
+      "Tovarich of the Month cup",
+      "well-used sword that pre-dates the holocaust",
+      "a family portrait"
+    ],
+    "Apparel": "A modest wardrobe of respectable clothing",
+    "Rented Lodgins": "A single room with simple furnishings in an administration dormitory"
+  },
+  {
+    "status": "Those Who Govern",
+    "Items of Interest": [
+      "An heirloom rifle hung over the fireplace",
+      "a well-thumbed book full of the misdeeds of Stronghold inhabitants",
+      "a mismatched set of keys recovered from the Wasteland",
+      "an elaborate stein that belonged to your grandfather"
+    ],
+    "Apparel": "A modest wardrobe of respectable clothing",
+    "Rented Lodgins": "A small apartment with moderate furnishings in a quiet part of the Stronghold"
+  },
+  {
+    "status": "Those Who Counsel",
+    "Items of Interest": [
+      "A bottle of very ancient brandy",
+      "a gilded holy icon",
+      "a globe of the Earth from pre-Exodus",
+      "a photo of an ancestor dining with the Tsarina on the Zolotoy Glaz"
+    ],
+    "Apparel": "A modest wardrobe of respectable clothing",
+    "Rented Lodgins": "A large apartment with moderate furnishings in the centre of the city"
+  }
+]

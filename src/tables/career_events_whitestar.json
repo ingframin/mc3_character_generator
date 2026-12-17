@@ -1,0 +1,223 @@
+[
+  {
+    "roll": 2,
+    "event": "Disabling Disease: you contract a wasting disease.",
+    "effects": "The treatment will cost fifty assets; until then you count as having wounds equal to one level lower on the Starting Wounds Table.",
+    "mech": {"wounds_row_shift": -1}
+  },
+  {
+    "roll": 3,
+    "event": "Somewhere, somehow, you have gained a significant amount of attention for the wrong reason. You cannot prove it, but someone is harbouring an intent against you.",
+    "effects": "You gain a Commissar or Consul as an enemy. You also gain the Trait: Hidden Enemy.",
+    "mech": {"trait": "Hidden Enemy"}
+  },
+  {
+    "roll": 4,
+    "event": "You are on the run. Who is after you, and why?",
+    "effects": "Gain an enemy in a Heretic cult, or the Brotherhood, or the GUFB."
+  },
+  {
+    "roll": 5,
+    "event": "Barred from a Stronghold: due to some regrettable foolishness on your part, a Stronghold that you once belonged to barred you. Members of the organisation that led to your expulsion regard you as a disgrace.",
+    "effects": "Gain an enemy in an organisation related to your career. You lose a single Federation Commendation (if you possess any).",
+    "mech": {"fcc": -1}
+  },
+  {
+    "roll": 6,
+    "event": "You once unwittingly assisted forgers to duplicate products bearing the white star. The Homeland Department of the GUFB would very much like to subject you to interrogations in regard to this crime.",
+    "effects": "Gain the Trait: Subject to Unkind Inquiries.",
+    "mech": {"trait": "Subject to Unkind Inquiries"}
+  },
+  {
+    "roll": 7,
+    "event": "You were once accused of a serious crime. The Magistrate involved did not deem you worthy of conviction, but it threw your career into chaos.",
+    "effects": "You are Fired: you may spend a Federation Commendation to avoid this.",
+    "mech": {"commendation_avoidable": true}
+  },
+  {
+    "roll": 8,
+    "event": "Big business means you get to make big decisions that have big consequences. For the CEOs of one particular corporation, your decisions and influence proved a little too hard to swallow.",
+    "effects": "You have a powerful enemy within another faction (roll a d6: 1-Cybertronic, 2-Capitol, 3-Imperial, 4-Mishima, 5-Bauhaus, 6-Cartel) with whom you have a conflict."
+  },
+  {
+    "roll": 9,
+    "event": "Somebody that you treated poorly in the past, an ex-lover or someone who depended on your friendship, has recently had a streak of good fortune and may be out for revenge.",
+    "effects": "Gain an enemy: the person you treated poorly. You can try to repair your relationship, but it will not be easy."
+  },
+  {
+    "roll": 10,
+    "event": "You were called in for questioning by the authorities. They let you go, but on what condition?",
+    "effects": "You owe a favour to someone in the GUFB or the Brotherhood."
+  },
+  {
+    "roll": 11,
+    "event": "Your name was mentioned in connection with a criminal act and recorded with the GUFB and security databases. You are redeployed as a result.",
+    "effects": "You are Fired, and may not continue in this Primary Career. Gain a Criminal Record (see the sidebar in the education section).",
+    "mech": {"whitestar_fired": true, "whitestar_criminal_record": true}
+  },
+  {
+    "roll": 12,
+    "event": "You have been approached by corporate intelligence during one of your careers, who sought to buy Federation secrets from you. Whether you took up the offer or not, the contact has always remained approachable, though usually at a cost.",
+    "effects": "You have a covert contact within another faction (roll a d6: 1-Cybertronic, 2-Capitol, 3-Imperial, 4-Mishima, 5-Bauhaus, 6-Cartel). Receive a Federation Commendation if you refused their offer. Gain one asset and the contact owes you a favour if you accepted it."
+  },
+  {
+    "roll": 13,
+    "event": "Someone has been keeping an eye on you; they always seem to be there when you look around.",
+    "effects": "Gain the Trait: Under Surveillance.",
+    "mech": {"trait": "Under Surveillance"}
+  },
+  {
+    "roll": 14,
+    "event": "Your ancestors have traced a lineage that can claim shares in the Bauhaus Fieldhausen holdings. The board have honoured your family's claim, and your family have managed to live more comfortably, much to the chagrin of your fellow citizens.",
+    "effects": "At the end of each adventure (or after a period chosen by your GM), roll a number of d20 equal to your Earnings Rating; for each Dark Symmetry Icon rolled you gain one asset, as the shares pay dividends. Social tests with members of your own faction are one step more difficult due to your family's flamboyance."
+  },
+  {
+    "roll": 15,
+    "event": "You are obsessed with one of the beautiful prodavets or prodavshchitsa, the poster girls and boys used to entice citizens into joining the militia.",
+    "effects": "Gain the Trait: Impossible Infatuation. Further, your obsession leads to easy temptation, reducing your Corruption Soak by one.",
+    "mech": {"trait": "Impossible Infatuation", "corruption_soak": -1}
+  },
+  {
+    "roll": 16,
+    "event": "You do not like it, but a Heretic (or Criminal) has a hold over you.",
+    "effects": "Gain the Trait: Blackmailed.",
+    "mech": {"trait": "Blackmailed"}
+  },
+  {
+    "roll": 17,
+    "event": "You have had a number of dealings with Cybertronic. It led to you networking to positive effect, but it has also alienated you from the more pious citizens of Whitestar.",
+    "effects": "You have an ally in Cybertronic. However, you also have an enemy in either the Zlogorian Orthodox Church or the Brotherhood."
+  },
+  {
+    "roll": 18,
+    "event": "Lost in the Wastelands: you were one of the few survivors when an expedition into the Wastelands encountered difficulties and lost its way before being rescued.",
+    "effects": "Add one year to your age, and gain the Trait: Wasteland Terrors.",
+    "mech": {"trait": "Wasteland Terrors", "age_flat": 1}
+  },
+  {
+    "roll": 19,
+    "event": "You suffer from an unrelenting fury and moody outbursts. The secret experiments in Sector Black at Mertruka Base did not just change you physically.",
+    "effects": "You gain one additional Serious Wound and one additional Critical Wound. However, you reduce your maximum Mental Wounds by two.",
+    "mech": {"wounds_delta": {"serious": 1, "critical": 1},
+             "extra_mental_wound": -2}
+  },
+  {
+    "roll": 20,
+    "event": "You got fired!",
+    "effects": "You are Fired. You may not continue in this Primary Career.",
+    "mech": {"whitestar_fired": true}
+  },
+  {
+    "roll": 21,
+    "event": "Your lover yearns for a higher social class. They hoard wealth and are considered flamboyant.",
+    "effects": "Increase your Earnings Rating by one (to a maximum of five) whilst they are still in love with you, but they are very demanding or vulnerable (gain the Vulnerable Lover trait).",
+    "mech": {"earnings": 1, "earnings_cap": 5, "trait": "Vulnerable Lover"}
+  },
+  {
+    "roll": 22,
+    "event": "You foiled a Heretic (or criminal) plot on your own, or with some friends. Why did you not call in the Brotherhood (or the Authorities)?",
+    "effects": "Gain an enemy in a Heretic cult. Gain five assets in 'liberated equipment'.",
+    "mech": {"assets": 5}
+  },
+  {
+    "roll": 23,
+    "event": "Spending your time spreading the message of the Brotherhood on Earth proved more beneficial than expected. Some contacts within the Brotherhood are a lot more friendly now.",
+    "effects": "You have an ally in the Brotherhood, and gain one Federation Commendation.",
+    "mech": {"fcc": 1}
+  },
+  {
+    "roll": 24,
+    "event": "You gained employment on the Zolotoy Glaz for a season of external visits. While you rarely met the Tsarina, you still have contacts within her immediate workforce.",
+    "effects": "You have an ally who is employed on the Zolotoy Glaz and gain three assets. You also gain the Trait: Annoying Name-Dropping.",
+    "mech": {"assets": 3, "trait": "Annoying Name-Dropping"}
+  },
+  {
+    "roll": 25,
+    "event": "A Council Elder or Leader once publicly chastised you for being workshy. You have never forgiven them, and your reputation is still somewhat tarnished.",
+    "effects": "Gain an enemy from within your Stronghold's leadership. Further, you lose one Federation Commendation (if you have any).",
+    "mech": {"fcc": -1}
+  },
+  {
+    "roll": 26,
+    "event": "You hoped to gain opportunities by volunteering to undertake special duties in the local Reserve forces. It worked, but not as planned, and your current role comes at a cost.",
+    "effects": "Gain a Federation Commendation. However, also choose one of the following: reduce your Serious Wounds by one, gain an enemy in a random corporation, or reduce your Mental Wounds by one.",
+    "mech": {"fcc": 1, "choice26": true}
+  },
+  {
+    "roll": 27,
+    "event": "You are a strong believer in the Cartel cause. This has won you regard with some members of other corporations, at the cost of a degree of trust from your fellow citizens.",
+    "effects": "Randomly select one corporation using the Heritage Table. You have a contact in that corporation who owes you a favour. However, you also gain a rival within Whitestar."
+  },
+  {
+    "roll": 28,
+    "event": "A colleague was exposed as a Heretic and you were given a one-way ticket to the nearest Brotherhood outpost, where you were turned over to the Inquisition. You kept your own suspicions to yourself.",
+    "effects": "Gain a favour from someone in a Heretic or rebel group."
+  },
+  {
+    "roll": 29,
+    "event": "You were implicated in a Heretic plot, though you were exonerated by the authorities. Why were you involved, and why were you not delivered to the Brotherhood?",
+    "effects": "Gain a contact in the Streltsy, or the Zlogorian Orthodox Church. The contact owes you a favour."
+  },
+  {
+    "roll": 30,
+    "event": "You helped the Streltsy to repel a mutant incursion. You were rewarded for your help by the garrison commander.",
+    "effects": "Gain a Federation Commendation and two assets for your trouble. You also gain the Trait: Valiant.",
+    "mech": {"fcc": 1, "assets": 2, "trait": "Valiant"}
+  },
+  {
+    "roll": 31,
+    "event": "During the course of your career you accompanied a team into the depths of a Heretic temple. Against your better judgement you took a small metal object, a token of the Dark Legion, as a souvenir. You still keep it, believing it to bring you good fortune.",
+    "effects": "Gain an enemy in a Heretic cult. The 'souvenir' grants you one additional Chronicle point. Whenever you use a Chronicle point, roll a d20: if a Dark Symmetry Icon is rolled, suffer a Corruption Roll.",
+    "mech": {"chronicle_points": 1}
+  },
+  {
+    "roll": 32,
+    "event": "A GUFB agent once tasked you with assisting a black market operation. You gained a reliable contact, but the arrangement sits uneasily with you.",
+    "effects": "Gain a Federation Commendation and a contact with the GUFB. Reduce your Corruption Soak by one.",
+    "mech": {"fcc": 1, "corruption_soak": -1}
+  },
+  {
+    "roll": 33,
+    "event": "You struck gold meeting a corporate purchaser's expectations; you shared the profits with your community but are still flush.",
+    "effects": "Gain five assets and a Federation Commendation.",
+    "mech": {"assets": 5, "fcc": 1}
+  },
+  {
+    "roll": 34,
+    "event": "You were asked to report Heretical activities to an anonymous contact you believe to be the GUFB; it is actually a Heretical cult.",
+    "effects": "Gain an ally (you believe the GUFB; it is actually a Heretic). Gain five assets as a 'reward' for your information.",
+    "mech": {"assets": 5}
+  },
+  {
+    "roll": 35,
+    "event": "Reluctant counter-espionage spy: the GUFB Homeland Department has you reporting on the Foreign Department.",
+    "effects": "Periodically during play your handler in the Foreign Department assigns you to observe and report on an individual or to obtain documents. If you succeed, gain an additional 100xp during that session."
+  },
+  {
+    "roll": 36,
+    "event": "You became a minor star of the Whitestar propaganda machine for a blown-out-of-proportion deed.",
+    "effects": "Gain one free Momentum on successful Command, Lifestyle, and Persuade tests; all Stealth tests increase in difficulty by one step where being recognised would cause a problem."
+  },
+  {
+    "roll": 37,
+    "event": "You were disabled in a serious accident.",
+    "effects": "All movement-related skill tests are one difficulty harder; all Mental Strength tests are one difficulty lower (minimum of one)."
+  },
+  {
+    "roll": 38,
+    "event": "Good Negotiator: you are gifted at negotiating anywhere.",
+    "effects": "All Lifestyle and Persuade tests made to negotiate reduce their difficulty by one step (minimum of zero)."
+  },
+  {
+    "roll": 39,
+    "event": "You are harbouring a strongly degraded AI system, perhaps in a childhood toy.",
+    "effects": "Gain an item worth five assets that houses the AI. The AI provides one Momentum to Education tests while you can freely converse with it.",
+    "mech": {"equipment": ["Item worth five assets housing a degraded AI system"]}
+  },
+  {
+    "roll": 40,
+    "event": "Major Career success: you were incredibly successful in this career path.",
+    "effects": "Increase your Earnings Rating by one, and gain two Federation Commendations.",
+    "mech": {"earnings": 1, "fcc": 2}
+  }
+]

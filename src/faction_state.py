@@ -113,3 +113,53 @@ class BauhausState:
             "promotions": self.promotions,
             "fired_careers": list(self.fired_careers),
         }
+
+
+@dataclass
+class WhitestarState:
+    """Whitestar: Federation Commendations, the household contact, Cadet
+    service, and the record a Criminal Record leaves behind."""
+
+    commendations: int = 0
+    family_contact: bool = False      # Those Who Govern: family as a contact
+    sdvc_skill: str | None = None     # Stronghold Defence Volunteer Cadre
+    criminal_record: bool = False
+    fired_careers: list[str] = field(default_factory=list)
+    nameless: bool = False            # may freely take the Nameless career
+    forced_iconic: str | None = None  # unemployment: Nameless or Waste Walker
+    journal: list[str] = field(default_factory=list, repr=False)
+
+    def add_commendations(self, delta: int, reason: str = "") -> None:
+        """Award or spend Federation Commendations (never below zero)."""
+        self.commendations = max(0, self.commendations + delta)
+        if delta:
+            sign = "+" if delta > 0 else ""
+            note = f": {reason}" if reason else ""
+            self.journal.append(
+                f"Federation Commendations {sign}{delta} "
+                f"(now {self.commendations}){note}")
+
+    def gain_criminal_record(self) -> None:
+        if not self.criminal_record:
+            self.criminal_record = True
+            self.journal.append(
+                "Gained a Criminal Record: Primary Careers restricted to "
+                "Columns A and B")
+
+    def record_firing(self, career: str | None) -> None:
+        if not career:
+            return
+        if career not in self.fired_careers:
+            self.fired_careers.append(career)
+        self.journal.append(f"Fired from {career}: may not continue in it")
+
+    def to_dict(self) -> dict:
+        return {
+            "whitestar_commendations": self.commendations,
+            "whitestar_family_contact": self.family_contact,
+            "whitestar_sdvc_skill": self.sdvc_skill,
+            "whitestar_criminal_record": self.criminal_record,
+            "whitestar_fired_careers": list(self.fired_careers),
+            "whitestar_nameless": self.nameless,
+            "whitestar_forced_iconic": self.forced_iconic,
+        }
