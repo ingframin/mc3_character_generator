@@ -13,12 +13,11 @@ from .base import Decision
 from .career_hub import CareerHub
 from .d1_attributes import D1Attributes
 from .d2_faction_heritage import D2FactionHeritage
-from .d4_environment import D4Environment
-from .d6_career import D6Career
 from .d7_iconic_career import D7IconicCareer
 from .d7_iconic_fail import D7IconicFail
 from .d8_final_customisation import D8FinalCustomisation
-from .factories import d3_for_faction, d5_for_faction
+from .factories import (career_for_faction, d3_for_faction, d4_for_faction,
+                        d5_for_faction)
 
 Builder = Callable[[Character, int], Decision]
 
@@ -27,10 +26,11 @@ BUILDERS: dict[str, Builder] = {
     "d1": lambda character, initial_lp: D1Attributes(initial_lp),
     "d2": lambda character, initial_lp: D2FactionHeritage(),
     "d3": lambda character, initial_lp: d3_for_faction(character.faction),
-    "d4": lambda character, initial_lp: D4Environment(),
+    "d4": lambda character, initial_lp: d4_for_faction(character.faction),
     "d5": lambda character, initial_lp: d5_for_faction(character.faction),
     "hub": lambda character, initial_lp: CareerHub(),
-    "career": lambda character, initial_lp: D6Career(len(character.careers) + 1),
+    "career": lambda character, initial_lp: career_for_faction(
+        character.faction, len(character.careers) + 1),
     "iconic": lambda character, initial_lp: D7IconicCareer(),
     "iconic_fail": lambda character, initial_lp: D7IconicFail(),
     "d8": lambda character, initial_lp: D8FinalCustomisation(),

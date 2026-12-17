@@ -1,36 +1,54 @@
-"""Faction-variant factories (the bifurcation point of the lifepath)."""
-from .d3_social_status import D3SocialStatus
-from .d3_mishima_social_status import D3MishimaSocialStatus
-from .d3_capitol_social_status import D3CapitolSocialStatus
-from .d3_bauhaus_social_status import D3BauhausSocialStatus
-from .d5_education import D5Education
-from .d5_mishima_education import D5MishimaEducation
-from .d5_capitol_education import D5CapitolEducation
-from .d5_bauhaus_education import D5BauhausEducation
+"""Faction-variant factories (the bifurcation point of the lifepath).
+
+Each step a faction source book may replace has one dict here, keyed by the
+faction name in `tables/factions_heritage.json`. Adding a variant is one import
+and one dict entry; the step's own builder in `registry` is untouched.
+"""
+from decisions.d3_social_status import D3SocialStatus
+from decisions.d3_mishima_social_status import D3MishimaSocialStatus
+from decisions.d3_capitol_social_status import D3CapitolSocialStatus
+from decisions.d3_bauhaus_social_status import D3BauhausSocialStatus
+from decisions.d4_environment import D4Environment
+from decisions.d5_education import D5Education
+from decisions.d5_mishima_education import D5MishimaEducation
+from decisions.d5_capitol_education import D5CapitolEducation
+from decisions.d5_bauhaus_education import D5BauhausEducation
+from decisions.d6_career import D6Career
 
 
+#: faction -> Decision class that replaces Decision 3 (social status)
+D3_VARIANTS: dict[str, type] = {
+    "Mishima": D3MishimaSocialStatus,
+    "Capitol": D3CapitolSocialStatus,
+    "Bauhaus": D3BauhausSocialStatus,
+}
 
+#: faction -> Decision class that replaces Decision 4 (environment)
+D4_VARIANTS: dict[str, type] = {}
 
-# =====================================================================
-# Faction-variant factories (the bifurcation point of the lifepath)
-# =====================================================================
+#: faction -> Decision class that replaces Decision 5 (education)
+D5_VARIANTS: dict[str, type] = {
+    "Mishima": D5MishimaEducation,
+    "Capitol": D5CapitolEducation,
+    "Bauhaus": D5BauhausEducation,
+}
+
+#: faction -> Decision class that replaces a primary-career phase
+CAREER_VARIANTS: dict[str, type] = {}
+
 
 def d3_for_faction(faction: str | None):
-    if faction == "Mishima":
-        return D3MishimaSocialStatus()
-    if faction == "Capitol":
-        return D3CapitolSocialStatus()
-    if faction == "Bauhaus":
-        return D3BauhausSocialStatus()
-    return D3SocialStatus()
+    return D3_VARIANTS.get(faction or "", D3SocialStatus)()
 
+
+def d4_for_faction(faction: str | None):
+    return D4_VARIANTS.get(faction or "", D4Environment)()
 
 
 def d5_for_faction(faction: str | None):
-    if faction == "Mishima":
-        return D5MishimaEducation()
-    if faction == "Capitol":
-        return D5CapitolEducation()
-    if faction == "Bauhaus":
-        return D5BauhausEducation()
-    return D5Education()
+    return D5_VARIANTS.get(faction or "", D5Education)()
+
+
+def career_for_faction(faction: str | None, phase: int):
+    variant = CAREER_VARIANTS.get(faction or "")
+    return (variant or D6Career)(phase)
