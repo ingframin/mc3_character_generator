@@ -212,6 +212,7 @@ class BrotherhoodState:
     vows: list[str] = field(default_factory=list)
     art_trained: bool = False         # the Mystic talent of an Apprentice
     aspect_locked: bool = False       # a single Aspect of the Art, from now on
+    aspect: str | None = None         # the chosen Aspect, once picked
     may_buy_mystic: bool = False      # a career event allows the Mystic talent
     art_forbidden: bool = False       # Art-Resistant: no Art powers, ever
     art_power_discount: bool = False  # Art powers cost half the experience
@@ -222,6 +223,11 @@ class BrotherhoodState:
             self.vows.append(vow)
             self.journal.append(f"Vow: {vow}")
 
+    def choose_aspect(self, aspect: str) -> None:
+        self.aspect = aspect
+        self.aspect_locked = True
+        self.journal.append(f"Aspect of the Art: {aspect}")
+
     def to_dict(self) -> dict:
         return {
             "rank": self.rank,
@@ -229,6 +235,7 @@ class BrotherhoodState:
             "vows": list(self.vows),
             "art_trained": self.art_trained,
             "aspect_locked": self.aspect_locked,
+            "aspect": self.aspect,
             "may_buy_mystic": self.may_buy_mystic,
             "art_forbidden": self.art_forbidden,
             "art_power_discount": self.art_power_discount,

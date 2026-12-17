@@ -88,6 +88,21 @@ def talents() -> list[dict]:
     return _load("talents.json")
 
 
+def aspects() -> dict:
+    """The Aspects of the Art: basic spells and the four Aspect talent trees."""
+    return _load("aspects.json")
+
+
+def aspect_names() -> list[str]:
+    return [a["name"] for a in aspects()["aspects"]]
+
+
+def aspect_by_name(name: str | None) -> dict | None:
+    if not name:
+        return None
+    return next((a for a in aspects()["aspects"] if a["name"] == name), None)
+
+
 def damage_bonus() -> list[dict]:
     return _load("damage_bonus.json")
 

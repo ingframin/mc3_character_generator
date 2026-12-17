@@ -10,7 +10,7 @@ from errors import DecisionError
 
 from . import heretic
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
-from .brotherhood import after_career_phase
+from .brotherhood import after_career_phase, apply_aspect_choice
 from .career_apply import CareerApplier
 from .career_cartel import CartelCareers
 from .career_tables import career_row, career_rows, roll_column
@@ -116,6 +116,8 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         specs = {s["name"]: s for s in self.choices(character)}
         CareerApplier().apply(character, data["result"],
                               data.get("choices", {}), specs)
+        apply_aspect_choice(character, data.get("choices", {}),
+                            specs.get("art_aspect"))
         after_career_phase(character)
         heretic.apply_overlay(character, data["result"],
                               data.get("choices", {}))

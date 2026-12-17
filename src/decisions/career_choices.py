@@ -5,6 +5,7 @@ import tables
 from data_model import Character
 
 from . import heretic
+from .brotherhood import aspect_choice_spec
 from .career_cartel import CartelCareers
 from .career_tables import row_skills
 from .choices import talents_for
@@ -31,6 +32,9 @@ class CareerChoiceSpecs:
                  + self._elective_specs(character, row)
                  + self._talent_spec(character, row)
                  + self._signature_specs(character, row))
+        aspect_spec = aspect_choice_spec(character)
+        if aspect_spec:
+            specs.append(aspect_spec)
         return heretic.choice_specs(character, self.result, specs)
 
     def _sub_career_spec(self) -> list[dict]:

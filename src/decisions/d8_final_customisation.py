@@ -5,7 +5,8 @@ import tables
 from dice import d20
 from errors import DecisionError
 from .base import Decision, ExtraActions, PresentsChoices
-from .brotherhood import art_talent_option, refuse_assets
+from .brotherhood import (apply_aspect_choice, art_talent_option,
+                          aspect_choice_spec, refuse_assets)
 from .d8_cartel_settlement import CartelSettlement
 
 
@@ -39,13 +40,17 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
         self.result["relationship"] = row["relationship"]
 
     def choices(self, character) -> list[dict]:
-        return (self._attribute_specs(character)
-                + self._skill_specs(character)
-                + self._talent_specs(character)
-                + self._life_point_specs(character)
-                + self._promotion_specs(character)
-                + CartelSettlement.choices(character)
-                + self._identity_specs())
+        specs = (self._attribute_specs(character)
+                 + self._skill_specs(character)
+                 + self._talent_specs(character)
+                 + self._life_point_specs(character)
+                 + self._promotion_specs(character)
+                 + CartelSettlement.choices(character)
+                 + self._identity_specs())
+        aspect_spec = aspect_choice_spec(character)
+        if aspect_spec:
+            specs.append(aspect_spec)
+        return specs
 
     @staticmethod
     def _attribute_specs(character) -> list[dict]:
@@ -181,6 +186,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
         spent = self._convert_life_points(character, choices, specs)
         self._spend_promotions(character, choices, specs)
         CartelSettlement.apply(character, choices, specs)
+        apply_aspect_choice(character, choices, specs.get("art_aspect"))
 
         character.spend_lp(spent, "final customisation")
         character.chronicle_points += 2

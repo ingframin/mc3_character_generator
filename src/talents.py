@@ -9,12 +9,84 @@ import re
 import tables
 
 
+# ---------------------------------------------------------------------------
+# Aspects of the Art (Brotherhood): per-Aspect talent trees
+# ---------------------------------------------------------------------------
+
+def aspect_tree(aspect_name: str) -> list[dict]:
+    """The talent entries of one Aspect of the Art."""
+    aspect = tables.aspect_by_name(aspect_name)
+    return aspect["talents"] if aspect else []
+
+
+def aspect_of_talent(name: str) -> str | None:
+    """The Aspect a talent belongs to, if it is an Aspect talent."""
+    for aspect in tables.aspects()["aspects"]:
+        for talent in aspect["talents"]:
+            if talent["name"] == name:
+                return aspect["name"]
+    return None
+
+
+def all_aspect_talent_names() -> list[str]:
+    return [t["name"] for a in tables.aspects()["aspects"]
+            for t in a["talents"]]
+
+
+def _mystic_iconic(character) -> bool:
+    """The Mystic iconic career may study every Aspect (no single-Aspect lock)."""
+    return getattr(character, "iconic_career", None) == "Mystic"
+
+
+def _aspect_talent_entry(name: str) -> dict | None:
+    for aspect in tables.aspects()["aspects"]:
+        for talent in aspect["talents"]:
+            if talent["name"] == name:
+                return talent
+    return None
+
+
+def art_talents(character) -> list[str]:
+    """The Aspect talents this character may take now.
+
+    A Brotherhood character with the Mystic talent draws from the Aspect
+    trees. Once locked to a single Aspect (a Mortificator or Inquisitor, or
+    the "A Natural Gift" event), only that Aspect's tree is available; the
+    Mystic iconic career is never locked. Before any lock, the first Aspect
+    talent taken fixes the Aspect (Brotherhood sourcebook)."""
+    state = getattr(character, "brotherhood", None)
+    if state is None or state.art_forbidden:
+        return []
+    if "Mystic" not in character.talents:
+        return []
+    if _mystic_iconic(character):
+        names = all_aspect_talent_names()
+    elif state.aspect_locked:
+        if not state.aspect:
+            return []  # must choose an Aspect first
+        names = [t["name"] for t in aspect_tree(state.aspect)]
+    else:
+        names = all_aspect_talent_names()
+    out = []
+    for name in names:
+        if name in character.talents:
+            continue
+        entry = _aspect_talent_entry(name)
+        if entry and all(prereq_met(character, p)
+                         for p in entry["prerequisite"]):
+            out.append(name)
+    return out
+
+
 def tree_of(name: str) -> tuple[str, list[dict]] | None:
     """The talent tree (skill, talents) a talent belongs to, if any."""
     for tree in tables.talents():
         for talent in tree["talents"]:
             if talent["name"] == name:
                 return tree["skill"], tree["talents"]
+    aspect_name = aspect_of_talent(name)
+    if aspect_name:
+        return aspect_name, aspect_tree(aspect_name)
     return None
 
 
@@ -30,22 +102,41 @@ def prereq_met(character, prereq: str) -> bool:
 
 
 def eligible(character, skill_name: str) -> list[str]:
-    """The talents of a skill's tree whose prerequisites the character meets."""
+    """The talents of a skill's tree whose prerequisites the character meets.
+
+    For Mysticism, the Aspect of the Art talents are included (Brotherhood:
+    "Mysticism talents include Arts talents"). A Brother locked to a single
+    Aspect draws only from that Aspect's tree, not the generic Mysticism one."""
     tree = next((t for t in tables.talents() if t["skill"] == skill_name), None)
     if tree is None:
         return []
-    return [
+    generic = [
         talent["name"]
         for talent in tree["talents"]
         if all(prereq_met(character, p) for p in talent["prerequisite"])
     ]
+    if skill_name != "Mysticism":
+        return generic
+    state = getattr(character, "brotherhood", None)
+    if state is None or state.art_forbidden or "Mystic" not in character.talents:
+        return generic
+    art = art_talents(character)
+    if (state.aspect_locked and state.aspect
+            and not _mystic_iconic(character)):
+        # locked to one Aspect: only that Aspect's tree is available
+        return art
+    return generic + [n for n in art if n not in generic]
 
 
 def gain(character, name: str) -> None:
     """Award a talent; a duplicate award takes the next higher talent in the
-    tree instead (book rule for repeated talents)."""
+    tree instead (book rule for repeated talents).
+
+    The first Aspect of the Art talent a Brother learns fixes his Aspect for
+    the rest of his life (Brotherhood sourcebook), unless he is a Mystic."""
     if name not in character.talents:
         character.talents.append(name)
+        _lock_aspect(character, name)
         return
     found = tree_of(name)
     if found is None:
@@ -56,8 +147,21 @@ def gain(character, name: str) -> None:
     for talent in talents[index + 1:]:
         if talent["name"] not in character.talents:
             character.talents.append(talent["name"])
+            _lock_aspect(character, talent["name"])
             return
     character.notes.append(f"Talent {name} already known (tree exhausted)")
+
+
+def _lock_aspect(character, talent_name: str) -> None:
+    """Fix the character's Aspect when he learns his first Aspect talent."""
+    aspect_name = aspect_of_talent(talent_name)
+    if not aspect_name:
+        return
+    state = getattr(character, "brotherhood", None)
+    if state is None or _mystic_iconic(character):
+        return
+    if not state.aspect:
+        state.choose_aspect(aspect_name)
 
 
 # ---------------------------------------------------------------------------

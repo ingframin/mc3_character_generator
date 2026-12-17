@@ -168,6 +168,37 @@ def note_iconic_career(character, career: dict) -> None:
                   "rest of the character's life")
 
 
+def career_locks_aspect(career: dict) -> bool:
+    """Whether an iconic career forces a single Aspect of the Art."""
+    return "single Aspect" in str(career.get("special") or "")
+
+
+def aspect_choice_spec(character) -> dict | None:
+    """The choice spec for picking an Aspect of the Art, when one is owed.
+
+    Shown when the character is locked to a single Aspect (a Mortificator or
+    Inquisitor iconic career, or the "A Natural Gift" event) but has not
+    chosen which one yet."""
+    state = character.brotherhood
+    if not state.aspect_locked or state.aspect or state.art_forbidden:
+        return None
+    return {"name": "art_aspect",
+            "label": "Aspect of the Art (locked to this one from now on)",
+            "kind": "select", "count": 1,
+            "options": tables.aspect_names()}
+
+
+def apply_aspect_choice(character, choices: dict, spec: dict | None) -> None:
+    """Record the chosen Aspect of the Art (replayable via the choices)."""
+    if spec is None:
+        return
+    from .choices import choice_value
+    aspect = choice_value(choices, spec["name"], spec)
+    character.brotherhood.choose_aspect(aspect)
+    character.log(f"Aspect of the Art: {aspect} — talents and powers from "
+                  "any other Aspect are out of reach from now on")
+
+
 def art_talent_option(character, options: list[str]) -> list[str]:
     """Decision 8: an Art event lets the character take the Mystic talent."""
     state = character.brotherhood

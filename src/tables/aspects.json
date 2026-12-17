@@ -1,0 +1,69 @@
+{
+  "basic_spells": ["Blessing", "Contempt", "Succour"],
+  "aspects": [
+    {
+      "name": "Aspect of Kinetics",
+      "short": "Kinetics",
+      "practitioners": "Rubrum",
+      "description": "Manipulation of material objects and physical space; draws from the red portion of the Light.",
+      "talents": [
+        {"name": "Rubrum Minoris", "prerequisite": ["Mystic"], "spells": ["Impel"]},
+        {"name": "Distant Will", "prerequisite": ["Rubrum Mediatoris"], "spells": []},
+        {"name": "Violent Force", "prerequisite": ["Rubrum Mediatoris"], "spells": []},
+        {"name": "Rubrum Mediatoris", "prerequisite": ["Rubrum Minoris", "Mysticism Expertise 1"], "spells": ["Strike", "Barrier"]},
+        {"name": "Kinetic Momentum", "prerequisite": ["Rubrum Majoris"], "spells": []},
+        {"name": "Crimson Bulwark", "prerequisite": ["Rubrum Majoris"], "spells": []},
+        {"name": "Rubrum Majoris", "prerequisite": ["Rubrum Mediatoris", "Mysticism Expertise 2"], "spells": ["Singularity", "Levitate"]},
+        {"name": "Rubrum Dominus", "prerequisite": ["Rubrum Majoris", "Kinetic Momentum", "Crimson Bulwark", "Mysticism Expertise 3"], "spells": ["Distortion", "Teleportation"]}
+      ]
+    },
+    {
+      "name": "Aspect of Mentalism",
+      "short": "Mentalism",
+      "practitioners": "Violaceum",
+      "description": "Pushing the body and mind beyond mortal limitations; draws from the violet portion of the Light.",
+      "talents": [
+        {"name": "Violaceum Minoris", "prerequisite": ["Mystic"], "spells": ["Inner Gaze"]},
+        {"name": "Mental Fortress", "prerequisite": ["Violaceum Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Purity of Self", "prerequisite": ["Violaceum Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Violaceum Mediatoris", "prerequisite": ["Violaceum Minoris", "Mysticism Expertise 1"], "spells": ["Paragon", "Regeneration"]},
+        {"name": "Self-Discipline", "prerequisite": ["Violaceum Majoris"], "spells": []},
+        {"name": "Contemplative Recuperation", "prerequisite": ["Violaceum Majoris"], "spells": []},
+        {"name": "Violaceum Majoris", "prerequisite": ["Violaceum Mediatoris", "Mysticism Expertise 2"], "spells": ["Perfection", "Swiftness"]},
+        {"name": "Violaceum Dominus", "prerequisite": ["Violaceum Majoris", "Self-Discipline", "Contemplative Recuperation", "Mysticism Expertise 3"], "spells": ["Avatar", "Void"]}
+      ]
+    },
+    {
+      "name": "Aspect of Exorcism",
+      "short": "Exorcism",
+      "practitioners": "Aureum",
+      "description": "Healing, cleansing and restoration of body and mind; draws from the yellow portion of the Light.",
+      "talents": [
+        {"name": "Aureum Minoris", "prerequisite": ["Mystic"], "spells": ["Ease Suffering"]},
+        {"name": "First Response", "prerequisite": ["Aureum Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Life for Life", "prerequisite": ["Aureum Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Aureum Mediatoris", "prerequisite": ["Aureum Minoris", "Mysticism Expertise 1"], "spells": ["Exorcise Wound", "Exorcise Poison"]},
+        {"name": "Tend to Many", "prerequisite": ["Aureum Majoris"], "spells": []},
+        {"name": "Body and Mind", "prerequisite": ["Aureum Majoris"], "spells": []},
+        {"name": "Aureum Majoris", "prerequisite": ["Aureum Mediatoris", "Mysticism Expertise 2"], "spells": ["Exorcise Disease", "Exorcise Madness"]},
+        {"name": "Aureum Dominus", "prerequisite": ["Aureum Majoris", "Tend to Many", "Body and Mind", "Mysticism Expertise 3"], "spells": ["Exorcise Dark Influence", "Exorcise Mortality"]}
+      ]
+    },
+    {
+      "name": "Aspect of Manipulation",
+      "short": "Manipulation",
+      "practitioners": "Aurantium",
+      "description": "Manipulation of the minds of others; draws from the orange portion of the Light.",
+      "talents": [
+        {"name": "Aurantium Minoris", "prerequisite": ["Mystic"], "spells": ["Missive"]},
+        {"name": "Forceful Presence", "prerequisite": ["Aurantium Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Undeniable Interrogator", "prerequisite": ["Aurantium Mediatoris", "Mysticism Focus 1"], "spells": []},
+        {"name": "Aurantium Mediatoris", "prerequisite": ["Aurantium Minoris", "Mysticism Expertise 1"], "spells": ["Hypnosis", "Discern Truth"]},
+        {"name": "Whispers of the Mind", "prerequisite": ["Aurantium Majoris"], "spells": []},
+        {"name": "Know Thy Foe", "prerequisite": ["Aurantium Majoris"], "spells": []},
+        {"name": "Aurantium Majoris", "prerequisite": ["Aurantium Mediatoris", "Mysticism Expertise 2"], "spells": ["Communion", "Suggestion"]},
+        {"name": "Aurantium Dominus", "prerequisite": ["Aurantium Majoris", "Whispers of the Mind", "Know Thy Foe", "Mysticism Expertise 3"], "spells": ["Deeper Gaze", "Domination"]}
+      ]
+    }
+  ]
+}

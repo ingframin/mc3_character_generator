@@ -8,7 +8,8 @@ from . import heretic
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
-from .brotherhood import note_iconic_career
+from .brotherhood import (apply_aspect_choice, aspect_choice_spec,
+                          career_locks_aspect, note_iconic_career)
 
 
 class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
@@ -216,6 +217,12 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             if not award_skills:
                 award_skills = data["mandatory skills"] + data["elective skills"]
             eligible = self._talent_options(character, award_skills)
+            if career_locks_aspect(data):
+                # the Aspect is chosen in this same form; its talents become
+                # available from the next step onward, once the lock and the
+                # choice are applied
+                aspect_names = set(talents.all_aspect_talent_names())
+                eligible = [t for t in eligible if t not in aspect_names]
             n_awards = talents.talent_awards(data["talents"])
             if data.get("talents_from_difficulty"):
                 n_awards = self.result.get("test", {}).get("base_difficulty", 1)
@@ -229,6 +236,16 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                           "label": "Study the Art: exchange one career talent "
                                    "for Mystic (+2 years to this career)",
                           "kind": "select", "count": 1, "options": ["no", "yes"]})
+
+        if career_locks_aspect(data):
+            # a Mortificator or Inquisitor must pick a single Aspect now;
+            # note_iconic_career sets the lock in apply(), so the spec is
+            # built from the career data rather than the state flag
+            specs.append({"name": "art_aspect",
+                          "label": "Aspect of the Art (locked to this one "
+                                   "from now on)",
+                          "kind": "select", "count": 1,
+                          "options": tables.aspect_names()})
 
         if len(character.signature_skills()) < Character.MAX_SIGNATURE_SKILLS:
             sig_options = [s for s in data.get("signature skill", [])
@@ -260,6 +277,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         self._apply_career_record(character, career, result)
         self._apply_event(character, career, result)
         note_iconic_career(character, career)
+        apply_aspect_choice(character, choices, specs.get("art_aspect"))
 
     @staticmethod
     def _apply_entry_costs(character, career: dict, result: dict):
