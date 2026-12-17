@@ -1,0 +1,42 @@
+{
+  "careers": {
+    "Disciple": {
+      "career": "Disciple",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 0, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education"],
+      "elective skills": [],
+      "signature skill": ["Education"],
+      "talents": ["Select one talent from any skill the character possesses"],
+      "equipment": ["Robes"],
+      "earnings": 0,
+      "note": "Brothers without fitting duties enter a period of study and contemplation: Education and any one other skill, one elective skill of the player's choice. Taking it in the first or second Career Phase regains one Life point, as with the Unemployed career."
+    },
+    "Qualifier": {
+      "career": "Qualifier",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+      "mandatory skills": ["Insight", "Observation", "Persuade"],
+      "elective skills": ["Close Combat", "Mysticism", "Ranged Weapons"],
+      "signature skill": ["Athletics", "Close Combat", "Observation", "Persuade"],
+      "talents": ["Select one talent from any skill the character possesses"],
+      "equipment": ["Armoured vestments", "Light civilian shoulder pads", "Dagger"],
+      "earnings": 0,
+      "note": "Qualifiers serve as students and apprentices to Inquisitors: combat-trained, but they seldom enter the field. Some particularly gifted Qualifiers enter the field as Revisors."
+    }
+  },
+  "substitutions": {
+    "Unemployed": {
+      "career": "Disciple",
+      "rule": "Any Brotherhood character who rolls or chooses the Unemployed Primary Career must enter the Disciple Primary Career instead."
+    },
+    "Police": {
+      "career": "Qualifier",
+      "requires": "Mystic",
+      "otherwise": "Paladin (page 42)",
+      "rule": "Brotherhood characters who roll or choose the Police Career enter the Paladin Career instead; characters with the Mystic talent may choose the Qualifier career instead."
+    },
+    "Criminal": {
+      "forbidden": true,
+      "rule": "Brotherhood characters cannot enter the Criminal Career, though they may have been criminals before joining. The Career is re-rolled if it comes up at random."
+    }
+  }
+}

@@ -216,6 +216,47 @@ def _whitestar_fired(character, mech: dict) -> None:
         character.careers[-1] if character.careers else None)
 
 
+#: basic Corruption Soak (core book p. 151); the Book of Law makes it three
+BASE_CORRUPTION_SOAK = 2
+
+
+def _sect(character, mech: dict) -> None:
+    character.brotherhood.sect = mech["sect"]
+    character.log(f"Brotherhood Directorate: {mech['sect']}")
+
+
+def _art_available(character, mech: dict) -> None:
+    character.brotherhood.may_buy_mystic = True
+    character.log("May now purchase the Mystic talent, counted as a Mysticism "
+                  "talent for all purposes")
+
+
+def _art_aspect(character, mech: dict) -> None:
+    character.brotherhood.aspect_locked = True
+    character.log("Choose a single Aspect of the Art: talents and powers from "
+                  "any other Aspect are out of reach from now on")
+
+
+def _art_forbidden(character, mech: dict) -> None:
+    character.brotherhood.art_forbidden = True
+    character.brotherhood.may_buy_mystic = False
+    if "Mystic" in character.talents:
+        character.talents.remove("Mystic")
+    character.log("Art-Resistant: the Mystic talent is lost and no Art power "
+                  "may ever be learned")
+
+
+def _art_power_discount(character, mech: dict) -> None:
+    character.brotherhood.art_power_discount = True
+    character.log("An Art power costs 50 experience less, to a minimum of 100")
+
+
+def _corruption_soak_set(character, mech: dict) -> None:
+    soak = mech["corruption_soak_set"]
+    character.capitol.corruption_soak_delta = soak - BASE_CORRUPTION_SOAK
+    character.log(f"Corruption Soak is now {soak}")
+
+
 #: every event effect, in the order the events list them
 EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("lp"), _life_points),
@@ -245,6 +286,12 @@ EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("chronicle_points"), _chronicle_points),
     Effect(_truthy("whitestar_criminal_record"), _whitestar_criminal_record),
     Effect(_truthy("whitestar_fired"), _whitestar_fired),
+    Effect(_truthy("sect"), _sect),
+    Effect(_truthy("art"), _art_available),
+    Effect(_truthy("art_aspect"), _art_aspect),
+    Effect(_truthy("art_forbidden"), _art_forbidden),
+    Effect(_truthy("art_power_discount"), _art_power_discount),
+    Effect(_truthy("corruption_soak_set"), _corruption_soak_set),
 )
 
 
@@ -276,6 +323,14 @@ def resolve_mech_random(mech: dict, resolved: dict) -> dict:
     if mech.get("age_extra_dice"):
         resolved["age_years"] = resolved.get("age_years", 0) + sum(
             d6() for _ in range(mech["age_extra_dice"]))
+    if "age_years_reduce" in mech:
+        # "1d6-2 years (minimum of one) instead of the normal amount"
+        reduce_by = mech.pop("age_years_reduce")
+        resolved["age_years"] = max(1, d6() - reduce_by)
+    if "sect_random" in mech:
+        # a 1d6 Directorate table, resolved now so replay is exact
+        options = mech.pop("sect_random")
+        mech["sect"] = options[(d6() - 1) % len(options)]
     return mech
 
 

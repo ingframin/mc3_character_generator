@@ -9,6 +9,7 @@ career_apply.
 from errors import DecisionError
 
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .brotherhood import after_career_phase
 from .career_apply import CareerApplier
 from .career_tables import career_row, career_rows, roll_column
 from .career_choices import CareerChoiceSpecs
@@ -99,3 +100,4 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         specs = {s["name"]: s for s in self.choices(character)}
         CareerApplier().apply(character, data["result"],
                               data.get("choices", {}), specs)
+        after_career_phase(character)

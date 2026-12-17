@@ -4,7 +4,7 @@ import tables
 
 from dice import d6
 from errors import DecisionError
-from .career_tables import match_career_key, roll_in_table
+from .career_tables import match_career_key, roll_column, roll_in_table
 
 COLUMNS = ("A", "B", "C", "D")
 
@@ -34,9 +34,13 @@ class CareerVariants:
 
     @classmethod
     def resolve(cls, character, resolved: dict):
-        handler = cls._HANDLERS.get(character.faction)
-        if handler:
-            handler(character, resolved)
+        """The birth faction shapes its own career table; an organisation the
+        character joined then replaces individual careers of it (a Brother's
+        Disciple for Unemployed, a Cartel career for the slot it fills)."""
+        for faction in dict.fromkeys((character.faction, character.affiliation)):
+            handler = cls._HANDLERS.get(faction or "")
+            if handler:
+                handler(character, resolved)
 
     @staticmethod
     def _mishima(character, resolved: dict):
@@ -119,9 +123,46 @@ class CareerVariants:
             # the family heading carries no stat block of its own
             resolved["data"] = {**block, "career": career}
 
+    @staticmethod
+    def _brotherhood(character, resolved: dict):
+        """A Brother's primary careers: Disciple replaces Unemployed, the
+        Qualifier is the Police career of a Mystic-talent character, and
+        Criminal is forbidden. The chapter's other Brotherhood careers are
+        stat blocks from elsewhere in the book, so the rolled row is kept."""
+        variants = tables.career_variants_brotherhood()
+        substitution = variants["substitutions"]
+        career = resolved.get("career")
+        if not career:
+            return
+        key = match_career_key(substitution, career)
+        entry = substitution[key] if key else {}
+        if entry.get("forbidden"):
+            rerolled = CareerVariants._reroll_career(character, career)
+            resolved.update(rerolled)
+            resolved["brotherhood_reroll"] = (
+                f"{career} is forbidden to a Brotherhood character")
+            key = match_career_key(substitution, resolved["career"])
+            entry = substitution[key] if key else {}
+        block = variants["careers"].get(entry.get("career"))
+        if block and (not entry.get("requires")
+                      or entry["requires"] in character.talents):
+            resolved["sub_variants"] = {entry["career"]: block}
+            resolved["sub_name"] = entry["career"]
+
+    @staticmethod
+    def _reroll_career(character, career: str) -> dict:
+        """A career column A roll that is not the forbidden career."""
+        rerolled = None
+        for _ in range(20):  # bounded; a career column has six rows
+            rerolled = roll_column("A", character.faction)
+            if rerolled["career"] != career:
+                break
+        return rerolled
+
     _HANDLERS = {
         "Mishima": _mishima,
         "Capitol": _capitol,
         "Bauhaus": _bauhaus,
         "Whitestar": _whitestar,
+        "Brotherhood": _brotherhood,
     }

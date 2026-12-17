@@ -1,5 +1,7 @@
 """CareerHub."""
 from .base import Decision, Pickable
+from .brotherhood import (apply_career_join, career_join_option,
+                          career_join_result)
 
 
 # =====================================================================
@@ -25,10 +27,15 @@ class CareerHub(Pickable, Decision):
         if total >= 2:
             out.append({"id": "d8", "label": "Finish character (Final Customisation)",
                         "lp": 0, "action": "pick"})
+        out += career_join_option(character)
         return out
 
     def pick(self, character, option_id: str):
         self.result = {"target": option_id}
+        join = career_join_result(option_id)
+        if join:
+            self.result = join
 
     def apply(self, character, data: dict):
-        pass  # routing only
+        # routing only, plus a Brotherhood joining made from this hub
+        apply_career_join(character, data.get("result") or {})

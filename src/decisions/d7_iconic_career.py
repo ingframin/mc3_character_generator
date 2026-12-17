@@ -7,6 +7,7 @@ from errors import DecisionError
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
+from .brotherhood import note_iconic_career
 
 
 class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
@@ -206,6 +207,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         self._apply_benefits(character, career)
         self._apply_career_record(character, career, result)
         self._apply_event(character, career, result)
+        note_iconic_career(character, career)
 
     @staticmethod
     def _apply_entry_costs(character, career: dict, result: dict):
