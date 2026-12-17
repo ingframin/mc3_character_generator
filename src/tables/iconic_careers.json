@@ -4,6 +4,8 @@
         "faction": null,
         "prerequisites": ["GM's Permission"],
         "difficulty": 1,
+        "difficulty_choice": [1, 2, 3],
+        "heretic_entry": true,
         "mandatory skills": ["Willpower", "Stealth", "Persuade"],
         "elective skills": ["Mysticism", "Close Combat", "Resistance"],
         "signature skill": ["Willpower", "Stealth", "Persuade", "Close Combat"],

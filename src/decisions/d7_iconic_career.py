@@ -25,14 +25,21 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         out = []
         faction_key = (character.faction or "").lower()
         for c in tables.iconic_careers():
+            if c.get("heretic_entry") and heretic.is_heretic(character):
+                # a Heretic enters the cult's own Iconic Careers instead
+                continue
             prereqs = c["prerequisites"]
             faction_prereqs = c.get(f"{faction_key}_prerequisites") if faction_key else None
             if faction_prereqs:
                 prereqs = faction_prereqs
             if all(prereq_met(character, p) for p in prereqs):
+                note = f"Difficulty {c['difficulty']}"
+                if c.get("difficulty_choice"):
+                    note = (f"Difficulty {c['difficulty_choice'][0]}"
+                            f"-{c['difficulty_choice'][-1]} (your choice)")
                 out.append({"id": c["career"], "label": c["career"],
                             "lp": 0, "action": "pick",
-                            "note": f"Difficulty {c['difficulty']}"})
+                            "note": note})
         return out
 
     def pick(self, character, option_id: str):
@@ -40,6 +47,9 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                   if x["career"] == option_id), None)
         if c is None:
             raise DecisionError(f"Unknown iconic career: {option_id}")
+        if c.get("heretic_entry") and heretic.is_heretic(character):
+            raise DecisionError("Already a Heretic; enter the cult's own "
+                                "Iconic Careers instead")
         self.result = {"career": c["career"], "data": c, "stage": "test"}
 
     def choices(self, character) -> list[dict]:
@@ -55,18 +65,28 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                               "label": "Difficulty (player's choice)",
                               "kind": "select", "count": 1,
                               "options": [str(x) for x in data["difficulty_choice"]]})
+            highest = max(data.get("difficulty_choice") or [data["difficulty"]])
             specs.append({"name": "lp_reduce",
                           "label": "Life points to reduce the difficulty "
                                    f"(you have {character.life_points - self.pending_lp})",
                           "kind": "number", "count": 1, "min": 0,
                           "max": min(3, character.life_points - self.pending_lp,
-                                     data["difficulty"] - 1)})
+                                     highest - 1)})
             if character.faction == "Bauhaus" and character.bauhaus.promotions > 0:
                 specs.append({"name": "promotions_spent",
                               "label": "Promotions to add extra test dice "
                                        f"(you have {character.bauhaus.promotions})",
                               "kind": "number", "count": 1, "min": 0,
                               "max": character.bauhaus.promotions})
+            if data.get("heretic_entry"):
+                # the core book's Heretic career: the patron Apostle is
+                # chosen on entering and determines the available Gifts
+                specs.append({"name": "patron",
+                              "label": "Patron Apostle (determines your Dark "
+                                       "Gifts and Bleed effects)",
+                              "kind": "select", "count": 1,
+                              "options": [c["apostle"]
+                                          for c in tables.heretic_cults()]})
             return specs
         return self.choices_after_test(character)
 
@@ -78,6 +98,12 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         data = self.result["data"]
         skill = self._choice(choices, "test_skill",
                              {"options": data["mandatory skills"]})
+        if data.get("heretic_entry"):
+            # recorded in the result so the post-test Gift menu and the
+            # replay both know the patron
+            self.result["patron"] = self._choice(
+                choices, "patron",
+                {"options": [c["apostle"] for c in tables.heretic_cults()]})
         base_difficulty = self._chosen_difficulty(data, choices)
         lp_reduce = self._life_points_spent(character, base_difficulty, choices)
         self.pending_lp += lp_reduce
@@ -159,24 +185,44 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         if not self.result or not self.result.get("test", {}).get("passed"):
             return []
         data = self.result["data"]
-        specs = [{"name": "elective_skills",
-                  "label": "Elective skills (2 ranks each): choose two",
-                  "kind": "multi", "count": 2,
-                  "options": data["elective skills"]}]
+        elective = {"name": "elective_skills",
+                    "label": "Elective skills (2 ranks each): choose two",
+                    "kind": "multi", "count": 2,
+                    "options": data["elective skills"]}
+        patron = self.result.get("patron")
+        if data.get("heretic_entry") and patron:
+            # the new Heretic keeps the cult's extra Elective option, as on
+            # a cult join (Dark Soul)
+            cult = heretic.cult_of(patron)
+            if cult:
+                elective = heretic.widen(elective, cult)
+        specs = [elective]
 
-        talent_text = talents.as_text(data["talents"])
-        award_skills = sorted(s for s in tables.skill_names()
-                              if s in talent_text)
-        if not award_skills:
-            award_skills = data["mandatory skills"] + data["elective skills"]
-        eligible = self._talent_options(character, award_skills)
-        n_awards = talents.talent_awards(data["talents"])
-        if data.get("talents_from_difficulty"):
-            n_awards = self.result.get("test", {}).get("base_difficulty", 1)
-        if n_awards > 0 and eligible:
-            specs.append({"name": "talents", "label": "Select talents",
-                          "kind": "multi", "count": min(n_awards, len(eligible)),
-                          "options": eligible})
+        if data.get("heretic_entry"):
+            # the core book's Heretic career (p. 58): Dark Gifts instead of
+            # talents, as many as the chosen difficulty
+            n_gifts = self.result.get("test", {}).get("base_difficulty", 1)
+            specs.append({"name": "iconic_gifts",
+                          "label": f"Dark Gifts instead of talents — from the "
+                                   f"Dark Symmetry or {patron}'s Pattern "
+                                   f"(choose {n_gifts})",
+                          "kind": "multi", "count": n_gifts,
+                          "options": (tables.dark_gifts()
+                                      + tables.dark_gift_pattern(patron))})
+        else:
+            talent_text = talents.as_text(data["talents"])
+            award_skills = sorted(s for s in tables.skill_names()
+                                  if s in talent_text)
+            if not award_skills:
+                award_skills = data["mandatory skills"] + data["elective skills"]
+            eligible = self._talent_options(character, award_skills)
+            n_awards = talents.talent_awards(data["talents"])
+            if data.get("talents_from_difficulty"):
+                n_awards = self.result.get("test", {}).get("base_difficulty", 1)
+            if n_awards > 0 and eligible:
+                specs.append({"name": "talents", "label": "Select talents",
+                              "kind": "multi", "count": min(n_awards, len(eligible)),
+                              "options": eligible})
 
         if data.get("may_study_art"):
             specs.append({"name": "study_art",
@@ -205,6 +251,11 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
 
         self._apply_entry_costs(character, career, result)
         self._apply_training(character, career, choices, specs)
+        if career.get("heretic_entry"):
+            # the core book's Heretic career converts the character and
+            # grants Dark Gifts instead of talents (p. 58)
+            heretic.enter_iconic(character, result.get("patron"),
+                                 self._multi(choices, specs["iconic_gifts"]))
         self._apply_benefits(character, career)
         self._apply_career_record(character, career, result)
         self._apply_event(character, career, result)
@@ -242,7 +293,8 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 awards = awards[:-1]  # one talent exchanged for the Mystic talent
             for talent in awards:
                 talents.gain(character, talent)
-        elif talents.talent_awards(career["talents"]) == 0:
+        elif (talents.talent_awards(career["talents"]) == 0
+              and not career.get("heretic_entry")):
             character.log(f"{career['career']}: {career['talents']} "
                           "(GM adjudicated)")
         if career.get("may_study_art") and choices.get("study_art") == "yes":

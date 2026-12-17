@@ -1,4 +1,5 @@
-"""The Dark Soul book's Heretic rules (Cults and Heretics, chapter 05).
+"""The Heretic rules of the Dark Soul book (Cults and Heretics, chapter 05)
+and of the core rulebook's Heretic Iconic Career (chapter 05, p. 58).
 
 A character of any birth faction may become a Heretic at the start of his
 Education or of any Career phase, with the GM's permission: he keeps his
@@ -231,9 +232,11 @@ def join(character, result: dict, apostle: str) -> None:
     roll_phase_event(result, character)
 
 
-def enter(character, apostle: str, gift: str | None) -> None:
-    """The conversion itself: affiliation, Secret Kohort, an Ally, Rank 1 and
-    one Dark Gift of the Dark Symmetry patterns."""
+def _convert(character, apostle: str, gifts: list) -> None:
+    """The conversion itself: affiliation, cult membership, an Ally, the
+    Secret Kohort talent and the Dark Gifts granted (a cult join names one
+    Gift; the core book's Heretic Iconic Career earns several instead of
+    talents). Shared by every path that makes a character a Heretic."""
     cult = cult_of(apostle)
     if cult is None:
         raise DecisionError(f"Unknown Dark Apostle: {apostle}")
@@ -241,7 +244,8 @@ def enter(character, apostle: str, gift: str | None) -> None:
     character.heretic.join(apostle, f"A higher-ranking {apostle} cultist "
                                    "(handler, tutor and contact)")
     talents.gain(character, "Secret Kohort")
-    character.heretic.gain_gift(gift)
+    for gift in gifts:
+        character.heretic.gain_gift(gift)
     character.log("Secret Kohort: immune to Corruption, and Willpower tests "
                   "against Fear caused by Dark Legion creatures are one step "
                   "easier")
@@ -250,6 +254,22 @@ def enter(character, apostle: str, gift: str | None) -> None:
                   f"Ally: {character.heretic.ally}")
     character.log("Heretic: extra Elective skill option from the cult: "
                   + " or ".join(cult["elective skills"]))
+
+
+def enter(character, apostle: str, gift: str | None) -> None:
+    """Become a Heretic through a cult join (Decision 5 or 6): affiliation,
+    Secret Kohort, an Ally, Rank 1 and one Dark Gift of the Dark Symmetry
+    patterns."""
+    _convert(character, apostle, [gift])
+
+
+def enter_iconic(character, apostle: str, gifts: list[str]) -> None:
+    """Become a Heretic through the core book's Heretic Iconic Career
+    (p. 58): the same conversion, but the entry earns Dark Gifts instead of
+    talents, as many as the chosen difficulty."""
+    _convert(character, apostle, gifts)
+    character.log(f"Heretic Iconic Career: {len(gifts)} Dark Gift(s) gained "
+                  "instead of talents")
 
 
 def apply_overlay(character, result: dict, choices: dict) -> None:

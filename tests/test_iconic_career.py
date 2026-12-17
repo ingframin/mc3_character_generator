@@ -304,11 +304,12 @@ class TestEntryTestMechanics(unittest.TestCase):
         dec = D7IconicCareer()
         ch = strong_character()
         ch.attributes["Mental Strength"] = 6  # Willpower's attribute
-        ch.skill("Willpower").expertise = 2
+        ch.train_skill("Willpower", 2)
         dec.pick(ch, "Heretic")
         p20, _ = force_dice(self, 20)
         with p20:
-            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0})
+            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0,
+                                     "difficulty_choice": "1", "patron": "Ilian"})
         self.assertEqual(test["tn"], 8)
         self.assertFalse(test["passed"])
 
@@ -316,12 +317,15 @@ class TestEntryTestMechanics(unittest.TestCase):
         dec = D7IconicCareer()
         ch = strong_character()
         ch.attributes["Mental Strength"] = 5  # TN 5 with no expertise
+        ch.train_skill("Willpower", 1)  # store the entry, then shape it
         will = ch.skill("Willpower")
+        will.expertise = 0
         will.focus = 3
         dec.pick(ch, "Heretic")  # difficulty 1
         p20 = mock.patch.object(d7mod, "d20", side_effect=itertools.cycle([2, 7]))
         with p20:
-            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0})
+            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0,
+                                     "difficulty_choice": "1", "patron": "Ilian"})
         # die 2: <= TN 5 and <= focus 3 -> 2 successes; die 7: neither
         self.assertEqual(test["dice"], [2, 7])
         self.assertEqual(test["successes"], 2)
@@ -350,7 +354,8 @@ class TestEntryTestMechanics(unittest.TestCase):
         rolls = itertools.cycle([1, 20, 20, 20])
         with mock.patch.object(d7mod, "d20", lambda: next(rolls)):
             test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0,
-                                      "promotions_spent": 2})
+                                      "promotions_spent": 2,
+                                      "difficulty_choice": "1", "patron": "Ilian"})
         self.assertEqual(len(test["dice"]), 4)
         self.assertEqual(test["promotions_spent"], 2)
         self.assertTrue(test["passed"])  # the 1 succeeds against difficulty 1
@@ -415,7 +420,8 @@ class TestJoiningIconicCareer(unittest.TestCase):
         dec.pick(ch, "Heretic")
         p20, _ = force_dice(self, 20)
         with p20:
-            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0})
+            test = dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0,
+                                     "difficulty_choice": "1", "patron": "Ilian"})
         self.assertFalse(test["passed"])
         with self.assertRaises(DecisionError):
             dec.apply(ch, {"result": dec.result, "choices": {}, "lp_spent": 0})
@@ -447,12 +453,18 @@ class TestFailedEntryTest(unittest.TestCase):
         lp.claim_option(dec.options(ch)[0]["id"])
         career = dec.result["career"]
         choices = auto_choices(dec, ch)
+        # choose the highest difficulty so the Life point reduction the
+        # form allows is actually spendable at the chosen difficulty
+        diff = next((s for s in dec.choices(ch)
+                     if s["name"] == "difficulty_choice"), None)
+        if diff:
+            choices["difficulty_choice"] = diff["options"][-1]
         spec = next(s for s in dec.choices(ch) if s["name"] == "lp_reduce")
         choices["lp_reduce"] = spec["max"]  # spend as much as allowed
         p20, _ = force_dice(self, 20)
         with p20:
             test = lp.run_entry_test(choices)
-        return career, test, spec["max"]
+        return career, test, test["lp_reduce"]
 
     def test_failed_test_returns_to_the_hub_and_records_the_fail(self):
         lp = drive_to_iconic(Lifepath(5, False))
@@ -592,6 +604,104 @@ class TestWebappFailMessage(unittest.TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertEqual(ch.iconic_career, career)
         self.assertIn(career, ch.careers)
+
+
+# ---------------------------------------------------------------------------
+# the core book's Heretic Iconic Career (p. 58): difficulty 1-3 chosen by the
+# player, Dark Gifts instead of talents, patron Apostle chosen on entry
+# ---------------------------------------------------------------------------
+
+class TestHereticIconicCareer(unittest.TestCase):
+
+    def test_offered_with_the_difficulty_choice_note(self):
+        dec = D7IconicCareer()
+        ch = strong_character()
+        option = next(o for o in dec.options(ch) if o["id"] == "Heretic")
+        self.assertEqual(option["note"], "Difficulty 1-3 (your choice)")
+
+    def test_test_stage_offers_patron_and_difficulty_choice(self):
+        dec = D7IconicCareer()
+        ch = strong_character()
+        dec.pick(ch, "Heretic")
+        specs = {s["name"]: s for s in dec.choices(ch)}
+        self.assertEqual(specs["difficulty_choice"]["options"], ["1", "2", "3"])
+        self.assertIn("Ilian", specs["patron"]["options"])
+        # Life points may reduce up to the highest selectable difficulty
+        self.assertEqual(specs["lp_reduce"]["max"], 2)
+
+    def test_hidden_from_and_refused_for_existing_heretics(self):
+        from decisions import heretic
+        dec = D7IconicCareer()
+        ch = strong_character()
+        heretic.enter(ch, "Ilian", "Dark Curse")
+        self.assertNotIn("Heretic", {o["id"] for o in dec.options(ch)})
+        with self.assertRaises(DecisionError):
+            dec.pick(ch, "Heretic")
+
+    def test_patron_is_required_for_the_test(self):
+        dec = D7IconicCareer()
+        ch = strong_character()
+        dec.pick(ch, "Heretic")
+        with self.assertRaises(DecisionError):
+            dec.run_test(ch, {"test_skill": "Willpower", "lp_reduce": 0,
+                              "difficulty_choice": "1"})
+
+    def test_entry_grants_gifts_instead_of_talents_and_converts(self):
+        import decisions.d7_iconic_career as d7mod
+        dec = D7IconicCareer()
+        ch = strong_character()
+        dec.pick(ch, "Heretic")
+        rolls = itertools.cycle([3, 4, 20, 20])  # two successes
+        with mock.patch.object(d7mod, "d20", lambda: next(rolls)):
+            test = dec.run_test(ch, {"test_skill": "Willpower",
+                                     "difficulty_choice": "2", "lp_reduce": 0,
+                                     "patron": "Semai"})
+        self.assertTrue(test["passed"])
+        self.assertEqual(dec.result["patron"], "Semai")
+
+        specs = {s["name"]: s for s in dec.choices_after_test(ch)}
+        self.assertNotIn("talents", specs)
+        gifts = specs["iconic_gifts"]
+        self.assertEqual(gifts["count"], 2)  # the chosen difficulty
+        self.assertIn("Well of Despair", gifts["options"])   # Semai pattern
+        self.assertIn("Dark Acuity", gifts["options"])        # general list
+        self.assertNotIn("Call the Wild Hunt", gifts["options"])  # Ilian
+        # the cult's extra Elective option widens the choice, as on a join
+        self.assertIn("Lifestyle", specs["elective_skills"]["options"])
+
+        dec.apply(ch, {"result": dec.result, "lp_spent": 0,
+                       "choices": {"elective_skills": ["Mysticism",
+                                                       "Close Combat"],
+                                   "iconic_gifts": ["Dark Curse",
+                                                    "Well of Despair"]}})
+        self.assertEqual(ch.affiliation, "Heretic")
+        self.assertEqual(ch.heretic.cult, "Semai")
+        self.assertEqual(ch.heretic.rank, 1)
+        self.assertEqual(ch.heretic.gifts, ["Dark Curse", "Well of Despair"])
+        self.assertIn("Secret Kohort", ch.talents)
+        self.assertEqual(ch.iconic_career, "Heretic")
+        self.assertIn("SMG", ch.equipment)
+
+    def test_entry_survives_serialization(self):
+        import decisions.d7_iconic_career as d7mod
+        lp = drive_to_iconic(Lifepath(5, False))
+        dec, ch = lp.current, lp.character
+        lp.claim_option("Heretic")
+        rolls = itertools.cycle([3, 4, 20, 20])
+        with mock.patch.object(d7mod, "d20", lambda: next(rolls)):
+            test = lp.run_entry_test({"test_skill": "Willpower",
+                                      "difficulty_choice": "2", "lp_reduce": 0,
+                                      "patron": "Muawijhe"})
+        self.assertTrue(test["passed"])
+        specs = {s["name"]: s for s in dec.choices_after_test(ch)}
+        choices = {"elective_skills": specs["elective_skills"]["options"][:2],
+                   "iconic_gifts": ["Lunacy", "Waking Nightmare"]}
+        if "signature_skill" in specs:
+            choices["signature_skill"] = specs["signature_skill"]["options"][0]
+        lp.apply_current(choices)
+        self.assertEqual(ch.affiliation, "Heretic")
+        restored = Lifepath.from_dict(json.loads(lp.to_json()))
+        self.assertEqual(restored.character.to_dict(), ch.to_dict())
 
 
 if __name__ == "__main__":
