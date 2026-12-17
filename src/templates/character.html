@@ -89,6 +89,14 @@
             <h2>Notes</h2>
             <ul>{% for entry in c.notes %}<li>{{ entry }}</li>{% endfor %}</ul>
             {% endif %}
+
+            {% if done %}
+            <div class="actions options-grid" style="margin-top: 24px;">
+                <button type="button"
+                        onclick="location.href='{{ url_for('archive.save') }}'">
+                    Archive this character</button>
+            </div>
+            {% endif %}
         </main>
     </body>
 </html>

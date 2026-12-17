@@ -310,13 +310,13 @@ label.inline {
     margin: 12px 0;
 }
 
-/* Decisions offering many picks (Decision 2, 5, the career tables) have
-   labels of very different lengths: lay the buttons out as a uniform grid
-   instead of ragged inline buttons. The template adds the class whenever
-   a step offers more than six options. */
+/* Button sets in decisions (options, re-rolls, extra actions) are laid out
+   as a uniform grid instead of ragged inline buttons, so labels of very
+   different lengths still align neatly. auto-fill keeps column widths
+   consistent whether a step offers one button or twenty. */
 .actions.options-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 6px;
     align-items: stretch;
 }
@@ -325,6 +325,28 @@ label.inline {
     margin: 0;
     width: 100%;
     height: 100%;
+}
+
+.actions.options-grid form {
+    display: contents;
+}
+
+/* Faction logos shown inside option buttons (Decision 2).
+   Buttons containing a logo become flex containers so the icon and
+   label stay vertically centered together even when the label wraps. */
+.actions.options-grid button:has(.faction-logo) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 8px;
+}
+
+.actions.options-grid button .faction-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
 }
 
 /* ---------- tables ---------- */
@@ -411,11 +433,6 @@ table.sheet tbody tr:nth-child(even) td {
 
 table.archive td.actions {
     white-space: nowrap;
-}
-
-form.inline-form {
-    display: inline-block;
-    margin-right: 8px;
 }
 
 .edit-form .choice input[type="text"] {

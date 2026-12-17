@@ -56,11 +56,12 @@
                 </div>
                 {% endif %}
                 <h2>Or spend Life points</h2>
-                <form method="POST" class="actions{% if options | length > 6 %} options-grid{% endif %}">
+                <form method="POST" class="actions options-grid">
                     <input type="hidden" name="action" value="option">
                     {% for opt in options %}
                     <button type="submit" name="option_id" value="{{ opt.id }}"
                             {% if opt.lp > lp_available %}disabled{% endif %}>
+                        {% if opt.logo %}<img class="faction-logo" src="{{ url_for('static', filename='factions/' ~ opt.logo ~ '.png') }}" alt="">{% endif %}
                         {{ opt.label }}{% if opt.lp %} ({{ opt.lp }} LP){% endif %}
                         {% if opt.note %} [{{ opt.note }}]{% endif %}
                         {% if opt.lp > lp_available %} &mdash; not enough Life points{% endif %}
@@ -71,7 +72,8 @@
 
             {% if result %}
                 {% if rerolls %}
-                <form method="POST" class="actions">
+                <h2>Re-roll</h2>
+                <form method="POST" class="actions options-grid">
                     <input type="hidden" name="action" value="reroll">
                     {% for rl in rerolls %}
                     <button type="submit" name="reroll_id" value="{{ rl.id }}"
@@ -83,7 +85,8 @@
                 </form>
                 {% endif %}
                 {% if extras %}
-                <form method="POST" class="actions">
+                <h2>Extra actions</h2>
+                <form method="POST" class="actions options-grid">
                     <input type="hidden" name="action" value="extra">
                     {% for ex in extras %}
                     <button type="submit" name="extra_id" value="{{ ex.id }}">{{ ex.label }}</button>

@@ -20,15 +20,15 @@
                 | <a href="{{ url_for('archive.stats') }}">Statistics</a>
                 | <a href="{{ url_for('archive.export_json', cid=row.id) }}" hx-boost="false">Export as JSON</a>
             </p>
-            <p class="actions">
-            <form method="POST" action="{{ url_for('archive.load', cid=row.id) }}" class="inline-form">
+            <div class="actions options-grid">
+            <form method="POST" action="{{ url_for('archive.load', cid=row.id) }}">
                 <button type="submit">Load into editor</button>
             </form>
-            <form method="POST" action="{{ url_for('archive.delete', cid=row.id) }}" class="inline-form"
+            <form method="POST" action="{{ url_for('archive.delete', cid=row.id) }}"
                   onsubmit="return confirm('Delete archived character {{ row.name | replace("'", "") }}?');">
                 <button type="submit">Delete</button>
             </form>
-            </p>
+            </div>
             {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
             <h2>Overview</h2>

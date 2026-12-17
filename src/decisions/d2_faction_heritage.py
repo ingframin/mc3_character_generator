@@ -43,14 +43,16 @@ class D2FactionHeritage(Rollable, Pickable, Rerollable, PresentsChoices, Decisio
         for corp in tables.heritage_factions():
             out.append({"id": f"{corp['name']}|{corp['name']}",
                         "label": f"{corp['name']} (born into the corporation)",
-                        "lp": 1, "action": "pick"})
+                        "lp": 1, "action": "pick",
+                        "logo": corp["name"].lower()})
         for f in tables.factions():
             if f["id"] > 3:
                 continue
             for corp in tables.heritage_factions():
                 out.append({"id": f"{f['name']}|{corp['name']}",
                             "label": f"{f['name']} with {corp['name']} heritage",
-                            "lp": 1, "action": "pick"})
+                            "lp": 1, "action": "pick",
+                            "logo": corp["name"].lower()})
         return out
 
     def rerolls(self, character) -> list[dict]:
