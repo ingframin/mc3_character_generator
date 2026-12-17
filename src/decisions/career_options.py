@@ -1,6 +1,6 @@
 """Option lists for the primary career decision."""
 
-from .common import _career_rows, _free_career_names
+from .career_tables import career_rows, free_career_names
 from .career_rules import BauhausEmployment
 
 
@@ -33,7 +33,7 @@ class CareerOptions:
         for col, cost in (("A", 1), ("B", 1), ("C", 2), ("D", 2)):
             if col not in columns:
                 continue
-            for row in _career_rows(col, character.faction):
+            for row in career_rows(col, character.faction):
                 name = row["career"]
                 if name in ("Pick result from Column A", "Roll on Column B"):
                     continue
@@ -44,7 +44,7 @@ class CareerOptions:
                 seen.add(name)
                 lp = cost
                 label = name
-                if dishonour_pricing and name in character.dishonoured_careers:
+                if dishonour_pricing and name in character.mishima.dishonoured_careers:
                     lp += 2
                     label += " (Dishonoured: +2 LP, -1 Earnings)"
                 if free_criminal and (name == "Criminal"
@@ -58,8 +58,8 @@ class CareerOptions:
 
     def _bauhaus_options(self, character) -> list[dict]:
         had_unemp = BauhausEmployment.had_unemployment(character)
-        prev = BauhausEmployment.prev_career(character)
-        if prev is not None and prev not in character.fired_careers:
+        if BauhausEmployment.locked(character):
+            prev = BauhausEmployment.prev_career(character)
             return self._bauhaus_locked_options(character, prev, had_unemp)
         # fired, or unemployed as the first phase (no career to return to):
         # the full career table is available again, minus a second
@@ -84,7 +84,7 @@ class CareerOptions:
                                  if character.social_status != "Thrall"
                                  else "Unemployed (normal career)",
                         "lp": 0, "action": "pick"})
-        if character.reserves:
+        if character.bauhaus.reserves:
             out.append({"id": "free|Military (basic)",
                         "label": "Military (basic) (free: Reservist)",
                         "lp": 0, "action": "pick"})
@@ -94,7 +94,7 @@ class CareerOptions:
         """The full career table plus free education careers. With a
         Criminal Record on the first career (Capitol): only Columns A/B,
         never police or corporate executive, Criminal/Military are free."""
-        criminal_first = character.criminal_record and len(character.careers) == 0
+        criminal_first = character.capitol.criminal_record and len(character.careers) == 0
         out = []
         if not criminal_first:
             out += self._column_roll_options()
@@ -107,7 +107,7 @@ class CareerOptions:
             free_criminal=criminal_first)
         if self.phase <= 2:
             for entry in character.free_careers:
-                for name in _free_career_names(entry):
+                for name in free_career_names(entry):
                     out.append({"id": f"free|{name}",
                                  "label": f"{name} (free career from education)",
                                  "lp": 0, "action": "pick"})

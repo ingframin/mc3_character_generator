@@ -1,4 +1,10 @@
-"""Unified loader for all lifepath tables in ./tables/*.json."""
+"""Single gateway to the lifepath data files in ./tables/*.json.
+
+The tables are static JSON resources, loaded once and cached. This module is
+the only place that knows about file names and file layout: the rules engine
+asks for tables in domain terms ("the primary career table, column B") and
+never touches the filesystem.
+"""
 import json
 import os
 import sys
@@ -20,10 +26,48 @@ TABLE_DIR = os.path.join(app_dir(), "tables")
 
 
 @lru_cache(maxsize=None)
-def _load(name: str):
+def _load(name: str) -> list[dict] | dict:
     with open(os.path.join(TABLE_DIR, name), encoding="utf-8") as fp:
         return json.load(fp)
 
+
+def _load_variant(base: str, faction: str | None):
+    """Faction-variant table file (<base>_<faction>.json), if it exists."""
+    if not faction:
+        return None
+    fname = f"{base}_{faction.lower()}.json"
+    if os.path.exists(os.path.join(TABLE_DIR, fname)):
+        return _load(fname)
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Row lookups shared by the table-specific accessors below
+# ---------------------------------------------------------------------------
+
+def _lookup(rows: list[dict], roll: int, what: str = "table row") -> dict:
+    """The row whose 'roll' is (or contains) the given roll."""
+    for r in rows:
+        v = r.get("roll")
+        if v is not None and (v == roll or (isinstance(v, list) and roll in v)):
+            return r
+    raise KeyError(f"No {what} for roll {roll}")
+
+
+def _bounded_lookup(rows: list[dict], value: int,
+                    what: str = "table row") -> dict:
+    """The row whose [min, max] band contains the given value."""
+    for r in rows:
+        lo = r.get("min")
+        hi = r.get("max")
+        if (lo is None or value >= lo) and (hi is None or value <= hi):
+            return r
+    raise KeyError(f"No {what} for {value}")
+
+
+# ---------------------------------------------------------------------------
+# Character basics
+# ---------------------------------------------------------------------------
 
 def attributes() -> list[dict]:
     return _load("attributes.json")
@@ -34,8 +78,38 @@ def skills() -> list[dict]:
 
 
 def skill_names() -> set[str]:
+    """Every skill name. A set offers no ordering: sort it for display."""
     return {s["skill"] for s in skills()}
 
+
+def talents() -> list[dict]:
+    return _load("talents.json")
+
+
+def damage_bonus() -> list[dict]:
+    return _load("damage_bonus.json")
+
+
+def starting_wounds() -> list[dict]:
+    return _load("starting_wounds.json")
+
+
+def relationships() -> list[dict]:
+    return _load("relationships.json")
+
+
+def damage_bonus_for(value: int) -> int:
+    return _bounded_lookup(damage_bonus(), value, "damage bonus")["bonus"]
+
+
+def wounds_for(physique_plus_strength: int) -> dict:
+    return _bounded_lookup(starting_wounds(), physique_plus_strength,
+                           "wounds row")
+
+
+# ---------------------------------------------------------------------------
+# Decision 2: factions and heritage
+# ---------------------------------------------------------------------------
 
 def factions() -> list[dict]:
     return _load("factions_heritage.json")
@@ -57,47 +131,43 @@ def faction_events() -> list[dict]:
     return _load("faction_events.json")
 
 
+def faction_event_for(faction_name: str, roll: int) -> str:
+    return _lookup(faction_events(), roll, "faction event")[faction_name]
+
+
+# ---------------------------------------------------------------------------
+# Decision 3: social status (core table and faction variants)
+# ---------------------------------------------------------------------------
+
 def social_status() -> list[dict]:
     return _load("social_status.json")
 
 
-def _load_variant(base: str, faction: str | None):
-    """Faction-variant table file (<base>_<faction>.json), if it exists."""
-    if not faction:
-        return None
-    fname = f"{base}_{faction.lower()}.json"
-    if os.path.exists(os.path.join(TABLE_DIR, fname)):
-        return _load(fname)
-    return None
-
-
-def social_status_mishima() -> list[dict]:
-    return _load("social_status_mishima.json")
-
-
-def social_status_capitol() -> list[dict]:
-    return _load("social_status_capitol.json")
-
-
-def status_table(faction: str | None) -> list[dict] | None:
-    """Faction-variant social status table, or None for the core table."""
-    return _load_variant("social_status", faction)
+def status_table(faction: str | None) -> list[dict]:
+    """The social status table for a faction (the core table if it has none)."""
+    return _load_variant("social_status", faction) or social_status()
 
 
 def social_status_equipment() -> list[dict]:
     return _load("social_status_equipment.json")
 
 
-def social_status_equipment_mishima() -> list[dict]:
-    return _load("social_status_equipment_mishima.json")
+def status_equipment_table(faction: str | None) -> list[dict]:
+    """The equipment/items-of-interest table for a faction's statuses."""
+    return _load_variant("social_status_equipment", faction) \
+        or social_status_equipment()
 
 
-def status_equipment_table(faction: str | None) -> list[dict] | None:
-    return _load_variant("social_status_equipment", faction)
-
+# ---------------------------------------------------------------------------
+# Decision 4: environment
+# ---------------------------------------------------------------------------
 
 def environment() -> list[dict]:
     return _load("environment_table.json")
+
+
+def environment_for(roll: int) -> dict:
+    return _lookup(environment(), roll)
 
 
 def region() -> list[dict]:
@@ -108,6 +178,10 @@ def regional_equipment() -> list[dict]:
     return _load("regional_equipment.json")
 
 
+# ---------------------------------------------------------------------------
+# Decision 5: education (core table and faction variants)
+# ---------------------------------------------------------------------------
+
 def education_names() -> list[dict]:
     """The 1d6 table mapping rolls to education names per column."""
     return _load("education.json")
@@ -117,112 +191,8 @@ def education(column: str) -> list[dict]:
     return _load(f"education{column}.json")
 
 
-def adolescent_events() -> list[dict]:
-    return _load("adolescent_events.json")
-
-
-def career_events() -> list[dict]:
-    return _load("career_events.json")
-
-
-def primary_careers(column: str) -> list[dict]:
-    return _load(f"primary_career_table{column}.json")
-
-
-def iconic_careers() -> list[dict]:
-    out = []
-    for name in sorted(os.listdir(TABLE_DIR)):
-        if name.startswith("iconic_careers") and name.endswith(".json"):
-            out.extend(_load(name))
-    return out
-
-
-def talents() -> list[dict]:
-    return _load("talents.json")
-
-
-def damage_bonus() -> list[dict]:
-    return _load("damage_bonus.json")
-
-
-def starting_wounds() -> list[dict]:
-    return _load("starting_wounds.json")
-
-
-def aging() -> list[dict]:
-    return _load("aging.json")
-
-
-def relationships() -> list[dict]:
-    return _load("relationships.json")
-
-
-def _lookup(rows: list[dict], roll: int, roll_key: str = "roll"):
-    for r in rows:
-        v = r.get(roll_key)
-        if v is not None and (v == roll or (isinstance(v, list) and roll in v)):
-            return r
-    raise KeyError(f"No table row for roll {roll}")
-
-
-def social_status_for(roll: int) -> dict:
-    return _lookup(social_status(), roll)
-
-
-def environment_for(roll: int) -> dict:
-    return _lookup(environment(), roll)
-
-
 def education_for(column: str, roll: int) -> dict:
     return _lookup(education(column), roll)
-
-
-def adolescent_event_for(roll: int) -> dict:
-    return _lookup(adolescent_events(), roll)
-
-
-def career_event_for(roll: int) -> dict:
-    for r in career_events():
-        if r["roll"] == roll:
-            return r
-    raise KeyError(f"No career event for roll {roll}")
-
-
-def career_for(column: str, roll: int) -> dict:
-    return _lookup(primary_careers(column), roll)
-
-
-def faction_event_for(faction_name: str, roll: int) -> str:
-    for r in faction_events():
-        if r["roll"] == roll:
-            return r[faction_name]
-    raise KeyError(f"No faction event for roll {roll}")
-
-
-def damage_bonus_for(value: int) -> int:
-    for r in damage_bonus():
-        lo = r.get("min")
-        hi = r.get("max")
-        if (lo is None or value >= lo) and (hi is None or value <= hi):
-            return r["bonus"]
-    raise KeyError(f"No damage bonus for {value}")
-
-
-def wounds_for(physique_plus_strength: int) -> dict:
-    for r in starting_wounds():
-        lo = r.get("min")
-        hi = r.get("max")
-        if (lo is None or physique_plus_strength >= lo) and (hi is None or physique_plus_strength <= hi):
-            return r
-    raise KeyError(f"No wounds row for {physique_plus_strength}")
-
-
-def education_mishima_blocks() -> list[dict]:
-    return _load("education_mishima.json")
-
-
-def education_mishima_table(caste: str) -> list[dict]:
-    return _load("education_mishima_tables.json").get(caste, [])
 
 
 def education_by_name(name: str) -> dict | None:
@@ -242,33 +212,6 @@ def education_by_name(name: str) -> dict | None:
     return None
 
 
-def adolescent_events_mishima() -> list[dict]:
-    return _load("adolescent_events_mishima.json")
-
-
-def adolescent_event_for(faction, roll):
-    """Faction-aware lookup: factions with their own event table use it."""
-    rows = _load_variant("adolescent_events", faction) or adolescent_events()
-    return _lookup(rows, roll)
-
-
-def career_events_mishima() -> list[dict]:
-    return _load("career_events_mishima.json")
-
-
-def career_event_for(roll, faction=None):
-    """Faction-aware lookup: factions with their own career event table use it."""
-    rows = _load_variant("career_events", faction) or career_events()
-    for r in rows:
-        if r["roll"] == roll:
-            return r
-    raise KeyError(f"No career event for roll {roll}")
-
-
-def career_variants_mishima() -> dict:
-    return _load("primary_career_variants_mishima.json")
-
-
 def education_names_capitol() -> list[dict]:
     """Capitol Education Table: 1d6 roll -> names per column A/B/C."""
     return _load("education_capitol_names.json")
@@ -280,9 +223,42 @@ def education_capitol_blocks() -> list[dict]:
     return _load("education_capitol.json")
 
 
-def career_variants_capitol() -> dict:
-    """Capitol sub-career tables: career -> {table, variants, fame}."""
-    return _load("primary_career_variants_capitol.json")
+def education_mishima_blocks() -> list[dict]:
+    return _load("education_mishima.json")
+
+
+def education_mishima_table(caste: str) -> list[dict]:
+    return _load("education_mishima_tables.json").get(caste, [])
+
+
+# ---------------------------------------------------------------------------
+# Event tables (factions with their own tables replace the core ones)
+# ---------------------------------------------------------------------------
+
+def adolescent_events() -> list[dict]:
+    return _load("adolescent_events.json")
+
+
+def adolescent_event_for(faction: str | None, roll: int) -> dict:
+    rows = _load_variant("adolescent_events", faction) or adolescent_events()
+    return _lookup(rows, roll)
+
+
+def career_events() -> list[dict]:
+    return _load("career_events.json")
+
+
+def career_event_for(roll: int, faction: str | None = None) -> dict:
+    rows = _load_variant("career_events", faction) or career_events()
+    return _lookup(rows, roll, "career event")
+
+
+# ---------------------------------------------------------------------------
+# Decision 6: primary careers
+# ---------------------------------------------------------------------------
+
+def primary_careers(column: str) -> list[dict]:
+    return _load(f"primary_career_table{column}.json")
 
 
 def career_table_capitol() -> list[dict]:
@@ -290,9 +266,18 @@ def career_table_capitol() -> list[dict]:
     return _load("primary_career_tableA_capitol.json")
 
 
-def noble_houses_bauhaus() -> dict:
-    """Noble/Great/Electoral house tables with per-house bonuses."""
-    return _load("noble_houses_bauhaus.json")
+def career_variants_mishima() -> dict:
+    return _load("primary_career_variants_mishima.json")
+
+
+def career_variants_capitol() -> dict:
+    """Capitol sub-career tables: career -> {table, variants, fame}."""
+    return _load("primary_career_variants_capitol.json")
+
+
+def career_variants_bauhaus() -> dict:
+    """Bauhaus sub-careers: Technical, Rural, Military."""
+    return _load("primary_career_variants_bauhaus.json")
 
 
 def unemployment_bauhaus() -> dict:
@@ -300,6 +285,29 @@ def unemployment_bauhaus() -> dict:
     return _load("unemployment_bauhaus.json")
 
 
-def career_variants_bauhaus() -> dict:
-    """Bauhaus sub-careers: Technical, Rural, Military."""
-    return _load("primary_career_variants_bauhaus.json")
+# ---------------------------------------------------------------------------
+# Decision 7: iconic careers
+# ---------------------------------------------------------------------------
+
+@lru_cache(maxsize=None)
+def _iconic_files() -> tuple[str, ...]:
+    return tuple(sorted(name for name in os.listdir(TABLE_DIR)
+                        if name.startswith("iconic_careers")
+                        and name.endswith(".json")))
+
+
+def iconic_careers() -> list[dict]:
+    """Every iconic career, core book first then the faction source books."""
+    out: list[dict] = []
+    for name in _iconic_files():
+        out.extend(_load(name))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Decision 3 (Bauhaus variant): noble houses
+# ---------------------------------------------------------------------------
+
+def noble_houses_bauhaus() -> dict:
+    """Noble/Great/Electoral house tables with per-house bonuses."""
+    return _load("noble_houses_bauhaus.json")

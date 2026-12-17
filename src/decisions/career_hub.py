@@ -1,14 +1,12 @@
 """CareerHub."""
-from .base import Decision
-
-
+from .base import Decision, Pickable
 
 
 # =====================================================================
 # Career hub: routing between career phases, iconic career and the finish
 # =====================================================================
 
-class CareerHub(Decision):
+class CareerHub(Pickable, Decision):
     key = "hub"
     title = "Careers"
     prompt = ("At least two career phases are required (a Primary Career may be "
@@ -32,5 +30,5 @@ class CareerHub(Decision):
     def pick(self, character, option_id: str):
         self.result = {"target": option_id}
 
-    def apply(self, character, input: dict):
+    def apply(self, character, data: dict):
         pass  # routing only

@@ -1,0 +1,148 @@
+"""Iconic career prerequisites, evaluated against the character.
+
+Prerequisites are written as text in the career tables ("Samurai (Low
+Shareholder)", "Fame 3+", "Resolve Expertise 2", "Any of Pilgrim, Criminal
+Record"). They are matched in order: the first rule whose pattern matches
+decides the answer, and the last-resort rules are deliberately at the bottom.
+
+Adding a prerequisite form means adding one rule; the order in RULES is the
+matching order.
+"""
+import re
+from typing import Callable, NamedTuple
+
+import tables
+from status import ALL_STATUS_RANK, MISHIMA_STATUS_RANK
+
+#: a faction book prerequisite that names a faction directly
+FACTIONS = ("Mishima", "Capitol", "Bauhaus", "Imperial", "Cybertronic", "Whitestar")
+
+_SAMURAI_TIER = re.compile(r"Samurai \((Low|High) Shareholder\)")
+_FAME = re.compile(r"Fame (\d+)\+")
+_EXPERTISE = re.compile(r"Expertise\s*([0-9]+)")
+
+
+class Rule(NamedTuple):
+    """A prerequisite form: when it matches, and what it requires."""
+
+    matches: Callable[[str], bool]
+    resolves: Callable[[object, str], bool]
+
+
+def _equals(*patterns: str) -> Callable[[str], bool]:
+    return lambda prereq: prereq in patterns
+
+
+def _contains(text: str) -> Callable[[str], bool]:
+    return lambda prereq: text in prereq
+
+
+# ---------------------------------------------------------------------------
+# Rules
+# ---------------------------------------------------------------------------
+
+def _faction_is(character, prereq: str) -> bool:
+    return character.faction == prereq
+
+
+def _is_mystic(character, prereq: str) -> bool:
+    return "Mystic" in character.talents
+
+
+def _samurai_tier(character, prereq: str) -> bool:
+    match = _SAMURAI_TIER.match(prereq)
+    status = f"Samurai ({match.group(1)} Shareholder)"
+    return (character.caste == "samurai"
+            and character.status_rank() >= MISHIMA_STATUS_RANK[status])
+
+
+def _military_or_police_career(character, prereq: str) -> bool:
+    return any(c.startswith("Military") or c.startswith("Police")
+               for c in character.careers)
+
+
+def _military_career(character, prereq: str) -> bool:
+    return any(c.startswith("Military") for c in character.careers)
+
+
+def _rural_career(character, prereq: str) -> bool:
+    return any(c.startswith("Farmer") or c.startswith("Rural")
+               for c in character.careers)
+
+
+def _from_mercury(character, prereq: str) -> bool:
+    # Mercury is a Heritage Hotspot location in the Capitol book
+    return character.environment == "Heritage Hotspot"
+
+
+def _fame(character, prereq: str) -> bool:
+    return character.capitol.fame >= int(_FAME.match(prereq).group(1))
+
+
+def _any_of(character, prereq: str) -> bool:
+    return any(prereq_met(character, part.strip())
+               for part in prereq[len("Any of "):].split(","))
+
+
+def _status_at_least(character, prereq: str) -> bool:
+    needed = [rank for name, rank in ALL_STATUS_RANK.items() if name in prereq]
+    return bool(needed) and character.status_rank() >= min(needed)
+
+
+def _military_education(character, prereq: str) -> bool:
+    return (character.education in ("Military Academy", "Teenage Draft")
+            or _military_career(character, prereq))
+
+
+def _skill_rank(character, prereq: str) -> bool:
+    found = [s for s in tables.skill_names() if s in prereq]
+    if not found:
+        return False
+    match = _EXPERTISE.search(prereq)
+    rank = int(match.group(1)) if match else 1
+    return any(character.skill(s).expertise >= rank for s in found)
+
+
+RULES: tuple[Rule, ...] = (
+    Rule(lambda prereq: prereq.startswith("GM's Permission"),
+         lambda character, prereq: True),
+    Rule(_equals("Brotherhood only", "Brotherhood"),
+         lambda character, prereq: character.faction == "Brotherhood"),
+    Rule(_equals(*FACTIONS), _faction_is),
+    Rule(_equals("Mystic talent"), _is_mystic),
+    # Mishima faction prerequisites (caste / Mishima status ladder)
+    Rule(_equals("Any Samurai", "Samurai"),
+         lambda character, prereq: character.caste == "samurai"),
+    Rule(_equals("Any Commoner", "Commoner"),
+         lambda character, prereq: character.caste == "commoner"),
+    Rule(lambda prereq: bool(_SAMURAI_TIER.match(prereq)), _samurai_tier),
+    Rule(_equals("Student of a martial arts school"),
+         lambda character, prereq: bool(character.mishima.martial_arts_school)),
+    Rule(_equals("Not a student of a martial arts school"),
+         lambda character, prereq: not character.mishima.martial_arts_school),
+    Rule(_equals("Military or Police Primary Career"), _military_or_police_career),
+    Rule(_equals("Military Primary Career"), _military_career),
+    Rule(_equals("10+ years in Military careers"),
+         lambda character, prereq: character.capitol.military_years >= 10),
+    Rule(_equals("Criminal Record"),
+         lambda character, prereq: character.capitol.criminal_record),
+    Rule(_equals("From Mercury"), _from_mercury),
+    Rule(lambda prereq: bool(_FAME.match(prereq)), _fame),
+    Rule(_equals("Military career"), _military_career),
+    Rule(_equals("Rural career"), _rural_career),
+    Rule(_equals("Pilgrim career"),
+         lambda character, prereq: "Pilgrim" in character.careers),
+    Rule(lambda prereq: prereq.startswith("Any of "), _any_of),
+    Rule(_contains("Status"), _status_at_least),
+    Rule(lambda prereq: "military education" in prereq.lower(), _military_education),
+    Rule(lambda prereq: any(s in prereq for s in tables.skill_names()), _skill_rank),
+)
+
+
+def prereq_met(character, prereq: str) -> bool:
+    """Whether the character meets one written prerequisite."""
+    text = prereq.strip()
+    for rule in RULES:
+        if rule.matches(text):
+            return rule.resolves(character, text)
+    return True

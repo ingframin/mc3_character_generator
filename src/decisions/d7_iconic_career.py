@@ -1,21 +1,15 @@
 """D7IconicCareer."""
+import talents
 import tables
 from dice import d6, d20
 from data_model import Character
-from .base import Decision, DecisionError
-from .common import (
-    _apply_event_mech,
-    _apply_persecution,
-    _as_text,
-    _prereq_met,
-    _resolve_mech_random,
-    _talent_awards
-)
+from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
+from .prerequisites import prereq_met
+from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
+from .errors import DecisionError
 
 
-
-
-class D7IconicCareer(Decision):
+class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
     key = "iconic"
     title = "Iconic Career"
     prompt = ("Iconic Careers have prerequisites and an entry skill test: the "
@@ -31,7 +25,7 @@ class D7IconicCareer(Decision):
             prereqs = c["prerequisites"]
             if character.faction == "Bauhaus" and c.get("bauhaus_prerequisites"):
                 prereqs = c["bauhaus_prerequisites"]
-            if all(_prereq_met(character, p) for p in prereqs):
+            if all(prereq_met(character, p) for p in prereqs):
                 out.append({"id": c["career"], "label": c["career"],
                             "lp": 0, "action": "pick",
                             "note": f"Difficulty {c['difficulty']}"})
@@ -63,45 +57,71 @@ class D7IconicCareer(Decision):
                           "kind": "number", "count": 1, "min": 0,
                           "max": min(3, character.life_points - self.pending_lp,
                                      data["difficulty"] - 1)})
-            if character.faction == "Bauhaus" and character.promotions > 0:
+            if character.faction == "Bauhaus" and character.bauhaus.promotions > 0:
                 specs.append({"name": "promotions_spent",
                               "label": "Promotions to add extra test dice "
-                                       f"(you have {character.promotions})",
+                                       f"(you have {character.bauhaus.promotions})",
                               "kind": "number", "count": 1, "min": 0,
-                              "max": character.promotions})
+                              "max": character.bauhaus.promotions})
             return specs
         return self.choices_after_test(character)
 
     def run_test(self, character, choices: dict) -> dict:
+        """Take the entry test: 2d20 against attribute + expertise, extra dice
+        for Bauhaus Promotions; the difficulty is reduced by Life points."""
         if not self.result or self.result.get("stage") != "test":
             raise DecisionError("Nothing to test")
         data = self.result["data"]
         skill = self._choice(choices, "test_skill",
                              {"options": data["mandatory skills"]})
-        base_difficulty = data["difficulty"]
-        if data.get("difficulty_choice"):
-            raw = choices.get("difficulty_choice")
-            if raw in (None, ""):
-                raise DecisionError("Missing choice: difficulty_choice")
-            base_difficulty = int(raw)
-            if base_difficulty not in data["difficulty_choice"]:
-                raise DecisionError(f"Invalid difficulty: {raw}")
-        try:
-            lp_reduce = int(choices.get("lp_reduce", 0) or 0)
-        except (TypeError, ValueError):
-            lp_reduce = 0
-        lp_reduce = max(0, min(lp_reduce, 3, base_difficulty - 1,
-                               character.life_points - self.pending_lp))
+        base_difficulty = self._chosen_difficulty(data, choices)
+        lp_reduce = self._life_points_spent(character, base_difficulty, choices)
         self.pending_lp += lp_reduce
+        promotions_spent = self._promotions_spent(character, choices)
 
-        promotions_spent = 0
-        if character.faction == "Bauhaus":
-            try:
-                promotions_spent = int(choices.get("promotions_spent", 0) or 0)
-            except (TypeError, ValueError):
-                promotions_spent = 0
-            promotions_spent = max(0, min(promotions_spent, character.promotions))
+        test = self._roll_test(character, skill, base_difficulty, lp_reduce,
+                              promotions_spent)
+        self.result["stage"] = "tested"
+        self.result["test"] = test
+        if test["passed"]:
+            self._roll_career_event(character)
+        return test
 
+    def _chosen_difficulty(self, data: dict, choices: dict) -> int:
+        base_difficulty = data["difficulty"]
+        if not data.get("difficulty_choice"):
+            return base_difficulty
+        raw = choices.get("difficulty_choice")
+        if raw in (None, ""):
+            raise DecisionError("Missing choice: difficulty_choice")
+        if int(raw) not in data["difficulty_choice"]:
+            raise DecisionError(f"Invalid difficulty: {raw}")
+        return int(raw)
+
+    def _life_points_spent(self, character, base_difficulty: int,
+                           choices: dict) -> int:
+        """Life points reduce the difficulty by one each (at most three)."""
+        try:
+            requested = int(choices.get("lp_reduce", 0) or 0)
+        except (TypeError, ValueError):
+            requested = 0
+        return max(0, min(requested, 3, base_difficulty - 1,
+                          character.life_points - self.pending_lp))
+
+    @staticmethod
+    def _promotions_spent(character, choices: dict) -> int:
+        """Bauhaus Promotions buy extra entry-test dice, one each."""
+        if character.faction != "Bauhaus":
+            return 0
+        try:
+            requested = int(choices.get("promotions_spent", 0) or 0)
+        except (TypeError, ValueError):
+            requested = 0
+        return max(0, min(requested, character.bauhaus.promotions))
+
+    @staticmethod
+    def _roll_test(character, skill: str, base_difficulty: int,
+                   lp_reduce: int, promotions_spent: int) -> dict:
         skill_obj = character.skill(skill)
         attribute = next(s["attribute"] for s in tables.skills()
                          if s["skill"] == skill)
@@ -109,27 +129,27 @@ class D7IconicCareer(Decision):
         difficulty = max(0, base_difficulty - lp_reduce)
         dice = [d20(), d20()] + [d20() for _ in range(promotions_spent)]
         successes = (sum(1 for d in dice if d <= tn)
-                    + sum(1 for d in dice if skill_obj.focus and d <= skill_obj.focus))
-        test = {"skill": skill, "attribute": attribute, "lp_reduce": lp_reduce,
-                "tn": tn, "difficulty": difficulty, "base_difficulty": base_difficulty,
+                     + sum(1 for d in dice if skill_obj.focus and d <= skill_obj.focus))
+        return {"skill": skill, "attribute": attribute, "lp_reduce": lp_reduce,
+                "tn": tn, "difficulty": difficulty,
+                "base_difficulty": base_difficulty,
                 "promotions_spent": promotions_spent,
                 "dice": dice,
                 "successes": successes, "passed": successes >= difficulty}
-        self.result["stage"] = "tested"
-        self.result["test"] = test
-        if test["passed"]:
-            ev_roll = d20() + d20()
-            ev = tables.career_event_for(ev_roll, character.faction)
-            self.result["age_years"] = d6() + 1
-            self.result["event_roll"] = ev_roll
-            self.result["event"] = ev["event"]
-            self.result["event_effects"] = ev["effects"]
-            if character.faction == "Mishima":
-                self.result["persecution_roll"] = d20()
-            mech = ev.get("mech") or {}
-            if mech:
-                self.result["event_mech"] = _resolve_mech_random(mech, self.result)
-        return test
+
+    def _roll_career_event(self, character):
+        """The career event of a passed entry test (pre-resolved for replay)."""
+        event_roll = d20() + d20()
+        event = tables.career_event_for(event_roll, character.faction)
+        self.result["age_years"] = d6() + 1
+        self.result["event_roll"] = event_roll
+        self.result["event"] = event["event"]
+        self.result["event_effects"] = event["effects"]
+        if character.faction == "Mishima":
+            self.result["persecution_roll"] = d20()
+        mech = event.get("mech") or {}
+        if mech:
+            self.result["event_mech"] = resolve_mech_random(mech, self.result)
 
     def choices_after_test(self, character) -> list[dict]:
         if not self.result or not self.result.get("test", {}).get("passed"):
@@ -141,11 +161,11 @@ class D7IconicCareer(Decision):
                   "options": data["elective skills"]}]
 
         award_skills = [s for s in tables.skill_names()
-                        if s in _as_text(data["talents"])]
+                        if s in talents.as_text(data["talents"])]
         if not award_skills:
             award_skills = data["mandatory skills"] + data["elective skills"]
         eligible = self._talent_options(character, award_skills)
-        n_awards = _talent_awards(data["talents"])
+        n_awards = talents.talent_awards(data["talents"])
         if data.get("talents_from_difficulty"):
             n_awards = self.result.get("test", {}).get("base_difficulty", 1)
         if n_awards > 0 and eligible:
@@ -169,86 +189,112 @@ class D7IconicCareer(Decision):
                               "kind": "select", "count": 1, "options": sig_options})
         return specs
 
-    def apply(self, character, input: dict):
-        character.spend_lp(input.get("lp_spent", 0), self.title)
-        result = input["result"]
-        choices = input.get("choices", {})
+    def apply(self, character, data: dict):
+        character.spend_lp(data.get("lp_spent", 0), self.title)
+        result = data["result"]
+        choices = data.get("choices", {})
         if not result.get("test", {}).get("passed"):
             raise DecisionError("Entry test not passed")
-        data = result["data"]
+        career = result["data"]
         specs = {s["name"]: s for s in self.choices_after_test(character)}
 
+        self._apply_entry_costs(character, career, result)
+        self._apply_training(character, career, choices, specs)
+        self._apply_benefits(character, career)
+        self._apply_career_record(character, career, result)
+        self._apply_event(character, career, result)
+
+    @staticmethod
+    def _apply_entry_costs(character, career: dict, result: dict):
+        """What the entry itself cost: Promotions and extra Bauhaus kit."""
         test = result.get("test") or {}
         if character.faction == "Bauhaus" and test.get("promotions_spent"):
-            character.promotions -= test["promotions_spent"]
+            character.bauhaus.promotions -= test["promotions_spent"]
             character.log(f"Spent {test['promotions_spent']} Promotion(s) on "
-                          f"extra entry-test dice (now {character.promotions})")
-        if character.faction == "Bauhaus" and data.get("bauhaus_extra_equipment"):
-            for item in data["bauhaus_extra_equipment"]:
+                          f"extra entry-test dice "
+                          f"(now {character.bauhaus.promotions})")
+        if character.faction == "Bauhaus" and career.get("bauhaus_extra_equipment"):
+            for item in career["bauhaus_extra_equipment"]:
                 character.add_equipment(item)
-            character.log(f"{data['career']}: extra equipment — "
-                          f"{', '.join(data['bauhaus_extra_equipment'])}")
+            character.log(f"{career['career']}: extra equipment — "
+                          f"{', '.join(career['bauhaus_extra_equipment'])}")
 
-        for skill in data["mandatory skills"]:
+    def _apply_training(self, character, career: dict, choices: dict,
+                        specs: dict):
+        """Two ranks in each mandatory skill and in the two electives."""
+        for skill in career["mandatory skills"]:
             character.train_skill(skill, 2)
         for skill in self._multi(choices, specs["elective_skills"]):
             character.train_skill(skill, 2)
+        self._apply_talents(character, career, choices, specs)
+
+    def _apply_talents(self, character, career: dict, choices: dict,
+                       specs: dict):
         if "talents" in specs:
             awards = self._multi(choices, specs["talents"])
-            study_art = data.get("may_study_art") and choices.get("study_art") == "yes"
-            if study_art and awards:
+            if career.get("may_study_art") and choices.get("study_art") == "yes":
                 awards = awards[:-1]  # one talent exchanged for the Mystic talent
-            for t in awards:
-                character.gain_talent(t)
-        elif _talent_awards(data["talents"]) == 0:
-            character.log(f"{data['career']}: {data['talents']} (GM adjudicated)")
-        if data.get("may_study_art") and choices.get("study_art") == "yes":
-            character.gain_talent("Mystic")
+            for talent in awards:
+                talents.gain(character, talent)
+        elif talents.talent_awards(career["talents"]) == 0:
+            character.log(f"{career['career']}: {career['talents']} "
+                          "(GM adjudicated)")
+        if career.get("may_study_art") and choices.get("study_art") == "yes":
+            talents.gain(character, "Mystic")
             character.age += 2
-            character.log(f"{data['career']}: studied the Art — Mystic talent gained, "
-                          "+2 years in this career")
-        if data.get("granted_talent"):
-            character.gain_talent(data["granted_talent"])
+            character.log(f"{career['career']}: studied the Art — Mystic talent "
+                          "gained, +2 years in this career")
+        if career.get("granted_talent"):
+            talents.gain(character, career["granted_talent"])
         if "signature_skill" in specs:
             skill = self._choice(choices, "signature_skill",
                                  specs["signature_skill"])
             character.skill(skill).signature = True
             character.train_skill(skill, 2)
 
-        equipment = data.get("equipment") or []
+    @staticmethod
+    def _apply_benefits(character, career: dict):
+        """Equipment, Earnings Rating, Fame and record effects."""
+        equipment = career.get("equipment") or []
         if isinstance(equipment, str):
             equipment = [equipment]
         for item in equipment:
             character.add_equipment(item)
-        if data.get("earnings") is not None:
-            character.earnings_floor(data["earnings"])
-        if data.get("earnings_cap") is not None:
-            character.cap_earnings(data["earnings_cap"])
-        if data.get("fame"):
-            character.add_fame(data["fame"])
-        if data.get("expunge_criminal_record"):
-            character.expunge_criminal_record()
-        character.iconic_career = data["career"]
-        character.careers.append(data["career"])
-        if data.get("age_override"):
-            character.age += data["age_override"]
-            character.log(f"{data['career']}: age increases by "
-                          f"{data['age_override']} years instead of "
+        if career.get("earnings") is not None:
+            character.earnings_floor(career["earnings"])
+        if career.get("earnings_cap") is not None:
+            character.cap_earnings(career["earnings_cap"])
+        if career.get("fame"):
+            character.capitol.add_fame(career["fame"])
+        if career.get("expunge_criminal_record"):
+            character.capitol.expunge_criminal_record()
+
+    @staticmethod
+    def _apply_career_record(character, career: dict, result: dict):
+        character.iconic_career = career["career"]
+        character.careers.append(career["career"])
+        if career.get("age_override"):
+            character.age += career["age_override"]
+            character.log(f"{career['career']}: age increases by "
+                          f"{career['age_override']} years instead of "
                           f"{result['age_years']}")
         else:
             character.age += result["age_years"]
-        if data.get("special"):
-            character.log(f"{data['career']}: {data['special']}")
+        if career.get("special"):
+            character.log(f"{career['career']}: {career['special']}")
         test = result["test"]
-        character.log(f"Iconic career: {data['career']} (entry test: "
+        character.log(f"Iconic career: {career['career']} (entry test: "
                       f"{test['skill']} TN {test['tn']} vs D{test['difficulty']}, "
                       f"rolled {test['dice']}, {test['successes']} successes)")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
-        _apply_persecution(character, result, "persecution_roll")
-        _apply_event_mech(character, result.get("event_mech") or {}, result)
-        if data.get("persecuted"):
-            character.add_persecution(
-                f"The iconic career '{data['career']}' is persecuted")
-        if data.get("school"):
-            character.martial_arts_school = data["school"]
+
+    @staticmethod
+    def _apply_event(character, career: dict, result: dict):
+        apply_persecution(character, result, "persecution_roll")
+        apply_event_mech(character, result.get("event_mech") or {})
+        if career.get("persecuted"):
+            character.mishima.add_persecution(
+                f"The iconic career '{career['career']}' is persecuted")
+        if career.get("school"):
+            character.mishima.martial_arts_school = career["school"]

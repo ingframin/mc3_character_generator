@@ -1,18 +1,19 @@
 """D8FinalCustomisation."""
+import derived_stats
+import talents
 import tables
 from dice import d20
-from data_model import Character
-from .base import Decision, DecisionError
-
-
+from .base import Decision, ExtraActions, PresentsChoices
+from .errors import DecisionError
 
 
 # =====================================================================
 # Decision 8: Final customisation
 # =====================================================================
 
-class D8FinalCustomisation(Decision):
+class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
     key = "d8"
+    needs_result = False
     title = "Decision 8: Final Customisation"
     prompt = ("Gain two Chronicle points; up to two Life points may be converted "
               "to two Chronicle points each; each remaining Life point converts to "
@@ -36,87 +37,117 @@ class D8FinalCustomisation(Decision):
         self.result["relationship"] = row["relationship"]
 
     def choices(self, character) -> list[dict]:
-        lp = character.life_points - self.pending_lp
-        attribute_names = list(character.attributes)
-        trained = sorted(character.skills)
-        # only completely untrained skills may take the 0 -> 1 increase
-        untrained = sorted(
-            s for s in tables.skill_names()
-            if s not in character.skills
-            or (character.skills[s].expertise == 0
-                and character.skills[s].focus == 0))
-        specs = [
+        return (self._attribute_specs(character)
+                + self._skill_specs(character)
+                + self._talent_specs(character)
+                + self._life_point_specs(character)
+                + self._promotion_specs(character)
+                + self._identity_specs())
+
+    @staticmethod
+    def _attribute_specs(character) -> list[dict]:
+        names = list(character.attributes)
+        return [
             {"name": "attr_mode", "label": "Attribute increases",
              "kind": "select", "count": 1,
              "options": ["one attribute +2", "two attributes +1 each"]},
             {"name": "attr_one", "label": "Attribute to increase by 2",
-             "kind": "select", "count": 1, "options": attribute_names},
+             "kind": "select", "count": 1, "options": names},
             {"name": "attr_two_a", "label": "First attribute to increase by 1",
-             "kind": "select", "count": 1, "options": attribute_names},
+             "kind": "select", "count": 1, "options": names,
+             "distinct_from": "attr_two_b"},
             {"name": "attr_two_b", "label": "Second attribute to increase by 1",
-             "kind": "select", "count": 1, "options": attribute_names},
+             "kind": "select", "count": 1, "options": names},
+        ]
+
+    @staticmethod
+    def _skill_specs(character) -> list[dict]:
+        # only completely untrained skills may take the 0 -> 1 increase
+        untrained = sorted(
+            name for name in tables.skill_names()
+            if name not in character.skills
+            or (character.skills[name].expertise == 0
+                and character.skills[name].focus == 0))
+        targets = ["Expertise", "Focus"]
+        return [
             {"name": "skill_1", "label": "First skill increase (from 0 to 1)",
-             "kind": "select", "count": 1, "options": untrained},
+             "kind": "select", "count": 1, "options": untrained,
+             "distinct_from": "skill_2"},
             {"name": "skill_1_target", "label": "First increase goes to",
-             "kind": "select", "count": 1, "options": ["Expertise", "Focus"]},
+             "kind": "select", "count": 1, "options": targets},
             {"name": "skill_2", "label": "Second skill increase (from 0 to 1)",
              "kind": "select", "count": 1, "options": untrained},
             {"name": "skill_2_target", "label": "Second increase goes to",
-             "kind": "select", "count": 1, "options": ["Expertise", "Focus"]},
-            {"name": "talent", "label": "One talent for any of your skills",
-             "kind": "select", "count": 1,
-             "options": self._talent_options(character, trained)},
+             "kind": "select", "count": 1, "options": targets},
         ]
+
+    def _talent_specs(self, character) -> list[dict]:
+        trained = sorted(character.skills)
+        return [{"name": "talent", "label": "One talent for any of your skills",
+                 "kind": "select", "count": 1,
+                 "options": self._talent_options(character, trained)}]
+
+    def _life_point_specs(self, character) -> list[dict]:
+        """Life point conversions, standard method only."""
         if character.point_buy:
-            specs.append({"name": "lp_note", "label":
-                          "Point Buy: leftover Life points are lost and may not "
-                          "be traded for assets, skills, or Chronicle points",
-                          "kind": "text", "count": 1, "options": []})
-        else:
-            specs.append({"name": "lp_cp",
-                          "label": f"Life points to Chronicle points (max 2, "
-                                   f"you have {lp})",
-                          "kind": "number", "count": 1, "min": 0, "max": min(2, lp)})
-            specs.append({"name": "lp_assets",
-                          "label": f"Life points to assets (you have {lp})",
-                          "kind": "number", "count": 1, "min": 0, "max": lp})
-            specs.append({"name": "lp_skills",
-                          "label": "Life points to skill increases "
-                                   "(one distinct skill each)",
-                          "kind": "multi", "count": None,
-                          "options": sorted(character.skills)})
-        if character.faction == "Bauhaus" and character.promotions > 0:
-            # Promotions: Earnings Rating increases cost the current rating
-            # each (each increase obtained separately); remaining Promotions
-            # buy Expertise 1 / Focus 1 in any skill.
-            er, promos = character.earnings_rating, character.promotions
-            k = 0
-            while (k + 1) * er + (k + 1) * k // 2 <= promos:
-                k += 1
-            specs.append({"name": "promo_earnings",
-                          "label": f"Promotions to Earnings Rating increases "
-                                   f"(each costs the current rating, {er}; you "
-                                   f"have {promos} Promotions)",
-                          "kind": "number", "count": 1, "min": 0, "max": k})
-            specs.append({"name": "promo_skill_e",
-                          "label": "Promotions for Expertise 1 in a skill "
-                                   "(one Promotion each)",
-                          "kind": "multi", "count": None,
-                          "options": sorted(s for s in tables.skill_names()
-                                            if character.skill(s).expertise == 0)})
-            specs.append({"name": "promo_skill_f",
-                          "label": "Promotions for Focus 1 in a skill "
-                                   "(one Promotion each)",
-                          "kind": "multi", "count": None,
-                          "options": sorted(s for s in tables.skill_names()
-                                            if character.skill(s).focus == 0)})
-        specs.append({"name": "character_name",
-                      "label": "Character name (printed on the sheet)",
-                      "kind": "text", "count": 1, "options": []})
-        specs.append({"name": "traits",
-                      "label": "Character traits (comma separated, optional)",
-                      "kind": "text", "count": 1, "options": []})
-        return specs
+            return [{"name": "lp_note", "label":
+                     "Point Buy: leftover Life points are lost and may not "
+                     "be traded for assets, skills, or Chronicle points",
+                     "kind": "text", "count": 1, "options": []}]
+        lp = character.life_points - self.pending_lp
+        return [
+            {"name": "lp_cp",
+             "label": f"Life points to Chronicle points (max 2, you have {lp})",
+             "kind": "number", "count": 1, "min": 0,
+             "max": min(2, lp), "budget": "lp"},
+            {"name": "lp_assets", "label": f"Life points to assets (you have {lp})",
+             "kind": "number", "count": 1, "min": 0, "max": lp, "budget": "lp"},
+            {"name": "lp_skills",
+             "label": "Life points to skill increases (one distinct skill each)",
+             "kind": "multi", "count": None,
+             "options": sorted(character.skills), "budget": "lp"},
+        ]
+
+    def _promotion_specs(self, character) -> list[dict]:
+        """Bauhaus Promotions: Earnings Rating increases cost the current
+        rating each (each increase obtained separately); remaining Promotions
+        buy Expertise 1 / Focus 1 in any skill."""
+        if character.faction != "Bauhaus" or character.bauhaus.promotions <= 0:
+            return []
+        rating = character.earnings_rating
+        promotions = character.bauhaus.promotions
+        affordable = 0
+        while ((affordable + 1) * rating
+               + (affordable + 1) * affordable // 2) <= promotions:
+            affordable += 1
+        return [
+            {"name": "promo_earnings",
+             "label": f"Promotions to Earnings Rating increases "
+                      f"(each costs the current rating, {rating}; you "
+                      f"have {promotions} Promotions)",
+             "kind": "number", "count": 1, "min": 0, "max": affordable},
+            {"name": "promo_skill_e",
+             "label": "Promotions for Expertise 1 in a skill (one Promotion each)",
+             "kind": "multi", "count": None,
+             "options": sorted(s for s in tables.skill_names()
+                               if character.skill(s).expertise == 0)},
+            {"name": "promo_skill_f",
+             "label": "Promotions for Focus 1 in a skill (one Promotion each)",
+             "kind": "multi", "count": None,
+             "options": sorted(s for s in tables.skill_names()
+                               if character.skill(s).focus == 0)},
+        ]
+
+    @staticmethod
+    def _identity_specs() -> list[dict]:
+        return [
+            {"name": "character_name",
+             "label": "Character name (printed on the sheet)",
+             "kind": "text", "count": 1, "options": []},
+            {"name": "traits",
+             "label": "Character traits (comma separated, optional)",
+             "kind": "text", "count": 1, "options": []},
+        ]
 
     def _int(self, choices, name, maximum):
         raw = choices.get(name, 0)
@@ -126,93 +157,115 @@ class D8FinalCustomisation(Decision):
             raise DecisionError(f"{name} must be a number")
         return max(0, min(value, maximum))
 
-    def apply(self, character, input: dict):
-        choices = input.get("choices", {})
-        result = input.get("result") or {}
+    def apply(self, character, data: dict):
+        choices = data.get("choices", {})
+        result = data.get("result") or {}
         specs = {s["name"]: s for s in self.choices(character)}
 
-        # attributes
-        mode = self._choice(choices, "attr_mode", specs["attr_mode"])
-        if mode.startswith("one"):
-            character.raise_attribute(self._choice(choices, "attr_one",
-                                                    specs["attr_one"]), 2)
-        else:
-            a = self._choice(choices, "attr_two_a", specs["attr_two_a"])
-            b = self._choice(choices, "attr_two_b", specs["attr_two_b"])
-            if a == b:
-                raise DecisionError("Choose two different attributes")
-            character.raise_attribute(a, 1)
-            character.raise_attribute(b, 1)
+        self._apply_attribute_increases(character, choices, specs)
+        self._apply_skill_increases(character, choices, specs)
+        self._apply_talent(character, choices, specs)
+        spent = self._convert_life_points(character, choices, specs)
+        self._spend_promotions(character, choices, specs)
 
-        # two skills from 0 to 1
-        for i in (1, 2):
-            skill = self._choice(choices, f"skill_{i}", specs[f"skill_{i}"])
-            target = self._choice(choices, f"skill_{i}_target",
-                                  specs[f"skill_{i}_target"])
-            character.bump_skill_from_zero(skill, "F" if target == "Focus" else "E")
-
-        # one talent
-        if specs["talent"]["options"]:
-            character.gain_talent(self._choice(choices, "talent", specs["talent"]))
-
-        # life point conversions (standard method only)
-        spent_here = 0
-        if not character.point_buy:
-            lp = character.life_points
-            lp_cp = self._int(choices, "lp_cp", min(2, lp))
-            lp_assets = self._int(choices, "lp_assets", lp - lp_cp)
-            lp_skills = self._multi(choices, specs["lp_skills"], exact=False)
-            if lp_cp + lp_assets + len(lp_skills) > lp:
-                raise DecisionError("Not enough Life points left for conversions")
-            spent_here = lp_cp + lp_assets + len(lp_skills)
-            character.chronicle_points += 2 * lp_cp
-            for _ in range(lp_assets):
-                character.add_assets("Converted a Life point")
-            for skill in lp_skills:
-                character.train_skill(skill, 1)
-        # Bauhaus: spend Promotions on Earnings Rating and bonus skill ranks
-        if character.faction == "Bauhaus" and "promo_earnings" in specs:
-            promo_earnings = self._int(choices, "promo_earnings",
-                                       specs["promo_earnings"]["max"])
-            er = character.earnings_rating
-            er_cost = promo_earnings * er + promo_earnings * (promo_earnings - 1) // 2
-            promo_e = self._multi(choices, specs["promo_skill_e"], exact=False)
-            promo_f = self._multi(choices, specs["promo_skill_f"], exact=False)
-            taken = {choices.get("skill_1"), choices.get("skill_2")}
-            promo_e = [s for s in promo_e if s not in taken]
-            promo_f = [s for s in promo_f if s not in taken]
-            if er_cost + len(promo_e) + len(promo_f) > character.promotions:
-                raise DecisionError("Not enough Promotions for these spends")
-            character.promotions -= er_cost + len(promo_e) + len(promo_f)
-            for _ in range(promo_earnings):
-                character.adjust_earnings(1)
-            for skill in promo_e:
-                if character.skill(skill).expertise == 0:
-                    character.bump_skill_from_zero(skill, "E")
-            for skill in promo_f:
-                if character.skill(skill).focus == 0:
-                    character.bump_skill_from_zero(skill, "F")
-            if er_cost or promo_e or promo_f:
-                character.log(f"Spent Promotions: +{promo_earnings} Earnings "
-                              f"Rating, Expertise 1 in {promo_e}, Focus 1 in "
-                              f"{promo_f} (now {character.promotions} left)")
-        character.spend_lp(spent_here, "final customisation")
+        character.spend_lp(spent, "final customisation")
         character.chronicle_points += 2
 
-        # traits
+        self._apply_identity(character, choices)
+        self._apply_relationship(character, result)
+        self._log_derived_stats(character)
+
+    def _apply_attribute_increases(self, character, choices: dict, specs: dict):
+        mode = self._choice(choices, "attr_mode", specs["attr_mode"])
+        if mode.startswith("one"):
+            character.raise_attribute(
+                self._choice(choices, "attr_one", specs["attr_one"]), 2)
+            return
+        first = self._choice(choices, "attr_two_a", specs["attr_two_a"])
+        second = self._choice(choices, "attr_two_b", specs["attr_two_b"])
+        if first == second:
+            raise DecisionError("Choose two different attributes")
+        character.raise_attribute(first, 1)
+        character.raise_attribute(second, 1)
+
+    def _apply_skill_increases(self, character, choices: dict, specs: dict):
+        """Two skills from 0 to 1, in Expertise or Focus as chosen."""
+        for index in (1, 2):
+            skill = self._choice(choices, f"skill_{index}", specs[f"skill_{index}"])
+            target = self._choice(choices, f"skill_{index}_target",
+                                  specs[f"skill_{index}_target"])
+            character.bump_skill_from_zero(skill, "F" if target == "Focus" else "E")
+
+    def _apply_talent(self, character, choices: dict, specs: dict):
+        if specs["talent"]["options"]:
+            talents.gain(character, self._choice(choices, "talent", specs["talent"]))
+
+    def _convert_life_points(self, character, choices: dict, specs: dict) -> int:
+        """Life points to Chronicle points, assets or skill ranks (standard
+        method only). Returns how many Life points were converted."""
+        if character.point_buy:
+            return 0
+        available = character.life_points
+        chronicle = self._int(choices, "lp_cp", min(2, available))
+        assets = self._int(choices, "lp_assets", available - chronicle)
+        skills = self._multi(choices, specs["lp_skills"], exact=False)
+        if chronicle + assets + len(skills) > available:
+            raise DecisionError("Not enough Life points left for conversions")
+        character.chronicle_points += 2 * chronicle
+        for _ in range(assets):
+            character.add_assets("Converted a Life point")
+        for skill in skills:
+            character.train_skill(skill, 1)
+        return chronicle + assets + len(skills)
+
+    def _spend_promotions(self, character, choices: dict, specs: dict):
+        """Bauhaus: Promotions buy Earnings Rating and bonus skill ranks."""
+        if "promo_earnings" not in specs:
+            return
+        increases = self._int(choices, "promo_earnings",
+                              specs["promo_earnings"]["max"])
+        rating = character.earnings_rating
+        earnings_cost = increases * rating + increases * (increases - 1) // 2
+        experts = self._multi(choices, specs["promo_skill_e"], exact=False)
+        focus = self._multi(choices, specs["promo_skill_f"], exact=False)
+        # a skill already raised above cannot also be bought here
+        taken = {choices.get("skill_1"), choices.get("skill_2")}
+        experts = [s for s in experts if s not in taken]
+        focus = [s for s in focus if s not in taken]
+        if earnings_cost + len(experts) + len(focus) > character.bauhaus.promotions:
+            raise DecisionError("Not enough Promotions for these spends")
+        character.bauhaus.promotions -= earnings_cost + len(experts) + len(focus)
+        for _ in range(increases):
+            character.adjust_earnings(1)
+        for skill in experts:
+            if character.skill(skill).expertise == 0:
+                character.bump_skill_from_zero(skill, "E")
+        for skill in focus:
+            if character.skill(skill).focus == 0:
+                character.bump_skill_from_zero(skill, "F")
+        if earnings_cost or experts or focus:
+            character.log(f"Spent Promotions: +{increases} Earnings "
+                          f"Rating, Expertise 1 in {experts}, Focus 1 in "
+                          f"{focus} (now {character.bauhaus.promotions} left)")
+
+    @staticmethod
+    def _apply_identity(character, choices: dict):
         character.name = (choices.get("character_name") or "").strip()
         raw = (choices.get("traits") or "").strip()
         if raw:
             for trait in raw.split(","):
                 character.add_trait(trait.strip())
 
-        # relationship
+    @staticmethod
+    def _apply_relationship(character, result: dict):
         if result.get("relationship"):
             character.relationship = result["relationship"]
             character.log(f"Relationship ({result['relationship_roll']}): "
                           f"{result['relationship']}")
 
-        derived = character.derived()
+    @staticmethod
+    def _log_derived_stats(character):
+        derived = derived_stats.derive(character)
         character.log(f"Derived stats: ranged damage +{derived['ranged_bonus']}, "
                       f"close combat damage +{derived['close_combat_bonus']}, "
                       f"influence +{derived['influence']}, "

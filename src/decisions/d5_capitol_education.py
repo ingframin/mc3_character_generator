@@ -1,11 +1,8 @@
 """D5CapitolEducation."""
-import re
 import tables
 from dice import d6
 from .d5_education import D5Education
-from .base import DecisionError
-
-
+from .errors import DecisionError
 
 
 class D5CapitolEducation(D5Education):
@@ -99,14 +96,14 @@ class D5CapitolEducation(D5Education):
                              "options": self.result["sub_options"]})
         return specs
 
-    def apply(self, character, input: dict):
-        result = input["result"]
+    def apply(self, character, data: dict):
+        result = data["result"]
         if result.get("sub_options"):
-            chosen = (input.get("choices", {}) or {}).get("streetwise_sub") \
+            chosen = (data.get("choices", {}) or {}).get("streetwise_sub") \
                 or result.get("sub_name")
             if chosen not in result["sub_options"]:
                 raise DecisionError(f"Invalid streetwise option: {chosen}")
             result = {**result, "name": f"Streetwise ({chosen})",
                       "data": self._block_for(chosen)}
-            input = {**input, "result": result}
-        super().apply(character, input)
+            data = {**data, "result": result}
+        super().apply(character, data)

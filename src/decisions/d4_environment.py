@@ -1,24 +1,20 @@
 """D4Environment."""
 import tables
 from dice import d6
-from .base import Decision, DecisionError
-
-
+from .base import Decision, Pickable, PresentsChoices, Rollable
+from .errors import DecisionError
 
 
 # =====================================================================
 # Decision 4: Environment
 # =====================================================================
 
-class D4Environment(Decision):
+class D4Environment(Rollable, Pickable, PresentsChoices, Decision):
     key = "d4"
     title = "Decision 4: Environment"
     prompt = ("Roll 1d6 on the Environment Table. One Life point chooses the "
               "result. Gain +1 to one of the two listed attributes, one rank in "
               "the listed skill, and a piece of regional equipment.")
-
-    def can_roll(self):
-        return True
 
     def roll(self, character):
         roll = d6()
@@ -44,10 +40,10 @@ class D4Environment(Decision):
                  "kind": "select", "count": 1,
                  "options": self.result["data"]["attribute bonus"]}]
 
-    def apply(self, character, input: dict):
-        character.spend_lp(input.get("lp_spent", 0), self.title)
-        result = input["result"]
-        choices = input.get("choices", {})
+    def apply(self, character, data: dict):
+        character.spend_lp(data.get("lp_spent", 0), self.title)
+        result = data["result"]
+        choices = data.get("choices", {})
         specs = {s["name"]: s for s in self.choices(character)}
         row = result["data"]
 

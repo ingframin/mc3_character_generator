@@ -11,6 +11,7 @@ import os
 import jinja2
 from xhtml2pdf.pisa import pisaDocument
 
+import derived_stats
 import tables
 
 TEMPLATE_DIR = os.path.join(tables.app_dir(), "templates")
@@ -52,7 +53,7 @@ def sheet_context(c) -> dict:
     return {
         "c": c,
         "attributes": attributes,
-        "derived": c.derived(),
+        "derived": derived_stats.derive(c),
         "talents": talents,
         "talent_rows": talent_rows,
     }

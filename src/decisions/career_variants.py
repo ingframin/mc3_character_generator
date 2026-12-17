@@ -3,8 +3,7 @@
 import tables
 
 from dice import d6
-
-from .common import _match_career_key, _roll_in_table
+from .career_tables import match_career_key, roll_in_table
 
 
 class CareerVariants:
@@ -25,7 +24,7 @@ class CareerVariants:
         career = resolved.get("career")
         if not career:
             return
-        key = _match_career_key(variants, career)
+        key = match_career_key(variants, career)
         if key and character.caste in variants[key]:
             v = variants[key][character.caste]
             resolved["data"] = {**v, "career": career}
@@ -37,12 +36,12 @@ class CareerVariants:
         career = resolved.get("career")
         if not career:
             return
-        key = _match_career_key(variants, career)
+        key = match_career_key(variants, career)
         if not key:
             return
         entry = variants[key]
         sub_roll = d6()
-        srow = _roll_in_table(entry["table"], sub_roll)
+        srow = roll_in_table(entry["table"], sub_roll)
         resolved["sub_variants"] = entry["variants"]
         resolved["sub_roll"] = sub_roll
         resolved["sub_name"] = srow["variant"]
@@ -55,7 +54,7 @@ class CareerVariants:
             # Bauhaus Unemployment Table replaces the normal Unemployed career
             u = tables.unemployment_bauhaus()
             uroll = d6()
-            urow = _roll_in_table(u["table"], uroll)
+            urow = roll_in_table(u["table"], uroll)
             resolved["unemployment_roll"] = uroll
             resolved["unemployment"] = urow["career"]
             resolved["unemployment_variants"] = u["variants"]
@@ -64,11 +63,11 @@ class CareerVariants:
         variants = tables.career_variants_bauhaus()
         if not career:
             return
-        key = _match_career_key(variants, career)
+        key = match_career_key(variants, career)
         if key:
             entry = variants[key]
             sub_roll = d6()
-            srow = _roll_in_table(entry["table"], sub_roll)
+            srow = roll_in_table(entry["table"], sub_roll)
             resolved["sub_variants"] = entry["variants"]
             resolved["sub_roll"] = sub_roll
             resolved["sub_name"] = srow["variant"]

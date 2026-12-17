@@ -1,11 +1,8 @@
 """D5MishimaEducation."""
-import re
 import tables
 from dice import d6
 from .d5_education import D5Education
-from .base import DecisionError
-
-
+from .errors import DecisionError
 
 
 class D5MishimaEducation(D5Education):

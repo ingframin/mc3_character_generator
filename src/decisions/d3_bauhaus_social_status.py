@@ -1,9 +1,8 @@
 """D3BauhausSocialStatus."""
+import talents
 import tables
 from dice import d20
 from .d3_social_status import D3SocialStatus
-
-
 
 
 class D3BauhausSocialStatus(D3SocialStatus):
@@ -12,6 +11,8 @@ class D3BauhausSocialStatus(D3SocialStatus):
     House (d20 table per tier) whose attribute bonus and skill replace the
     status's own. 1 LP up to Great House, 2 LP for Electoral House."""
 
+    faction = "Bauhaus"
+
     prompt = ("Roll 2d6 on the Bauhaus Social Status Table. Nobility and Noble "
               "House characters also roll d20 for their Noble House. One Life "
               "point selects any result up to Noble: Great House; two Life points "
@@ -19,12 +20,6 @@ class D3BauhausSocialStatus(D3SocialStatus):
 
     NOBLE_TIERS = {"Nobility": "noble", "Noble: Great House": "greater",
                    "Noble: Electoral House": "elector"}
-
-    def _rows(self) -> list[dict]:
-        return tables.status_table("Bauhaus")
-
-    def _equip_rows(self) -> list[dict]:
-        return tables.status_equipment_table("Bauhaus")
 
     def options(self, character) -> list[dict]:
         return [{"id": row["status"],
@@ -106,9 +101,9 @@ class D3BauhausSocialStatus(D3SocialStatus):
                       "kind": "select", "count": 1, "options": item_options})
         return specs
 
-    def apply(self, character, input: dict):
-        result = input["result"]
-        choices = input.get("choices", {})
+    def apply(self, character, data: dict):
+        result = data["result"]
+        choices = data.get("choices", {})
         tier = self.NOBLE_TIERS.get(result["status"])
         if tier and result.get("house_options"):
             chosen = self._choice(choices, "noble_house",
@@ -132,21 +127,21 @@ class D3BauhausSocialStatus(D3SocialStatus):
                         choices, "house_skill",
                         {"options": house["skill_options"]})]
                 result = {**result, "data": row, "house": chosen}
-                input = {**input, "result": result}
-        super().apply(character, input)
-        result = input["result"]
+                data = {**data, "result": result}
+        super().apply(character, data)
+        result = data["result"]
         if tier and result.get("house") and \
                 result["house"] != "(standard Nobility benefits)":
             house = self._house_entry(tier, result["house"])
-            character.noble_house = house["house"]
+            character.bauhaus.noble_house = house["house"]
             character.log(f"Noble House: {house['house']} (d20 {result.get('house_roll')}). "
                           f"{house.get('note', '')}")
             if house.get("talent"):
-                character.gain_talent(house["talent"])
+                talents.gain(character, house["talent"])
             if house.get("earnings_delta"):
                 character.adjust_earnings(house["earnings_delta"])
             if house.get("corruption_soak"):
-                character.corruption_soak_delta += house["corruption_soak"]
+                character.capitol.corruption_soak_delta += house["corruption_soak"]
             if house.get("assets"):
                 for _ in range(house["assets"]):
                     character.add_assets(f"Assets from House {house['house']}")

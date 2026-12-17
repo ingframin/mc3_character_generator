@@ -4,7 +4,7 @@ import tables
 
 from dice import d6, d20
 
-from .common import _resolve_mech_random
+from .event_mech import resolve_mech_random
 from .career_variants import CareerVariants
 
 
@@ -33,7 +33,7 @@ class CareerRoller:
                "event_effects": ev["effects"]}
         mech = ev.get("mech") or {}
         if mech:
-            out["event_mech"] = _resolve_mech_random(mech, resolved)
+            out["event_mech"] = resolve_mech_random(mech, resolved)
         if character.faction == "Mishima":
             out["persecution_roll"] = d20()
         return out

@@ -2,7 +2,7 @@
 
 import tables
 
-from .base import DecisionError
+from .errors import DecisionError
 
 
 LIFELONG_EMPLOYMENT_ERROR = (
@@ -44,7 +44,7 @@ class BauhausEmployment:
         if character.faction != "Bauhaus" or len(character.careers) < 1:
             return False
         prev = cls.prev_career(character)
-        return prev is not None and prev not in character.fired_careers
+        return prev is not None and prev not in character.bauhaus.fired_careers
 
     @classmethod
     def reject_if_locked(cls, character):

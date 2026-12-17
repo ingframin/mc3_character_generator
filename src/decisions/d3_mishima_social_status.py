@@ -1,9 +1,6 @@
 """D3MishimaSocialStatus."""
-import tables
 from dice import d6
 from .d3_social_status import D3SocialStatus
-
-
 
 
 class D3MishimaSocialStatus(D3SocialStatus):
@@ -12,16 +9,12 @@ class D3MishimaSocialStatus(D3SocialStatus):
     (samurai). 1 LP picks any result up to High Shareholder; 2 LP picks
     Samurai Lord. Persecuted statuses are flagged on the character."""
 
+    faction = "Mishima"
+
     prompt = ("Roll 2d6 on the Mishiman Social Status Table. On a 6-8, choose "
               "Guildsman (commoner) or Ronin/Life (samurai). One Life point "
               "selects any result up to High Shareholder; two Life points "
               "select Samurai Lord.")
-
-    def _rows(self) -> list[dict]:
-        return tables.social_status_mishima()
-
-    def _equip_rows(self) -> list[dict]:
-        return tables.social_status_equipment_mishima()
 
     def roll(self, character):
         roll = d6() + d6()
@@ -48,18 +41,18 @@ class D3MishimaSocialStatus(D3SocialStatus):
                              "options": self.result["alternatives"]})
         return specs
 
-    def apply(self, character, input: dict):
-        result = input["result"]
+    def apply(self, character, data: dict):
+        result = data["result"]
         if result.get("alternatives"):
-            chosen = self._choice(input.get("choices", {}), "status_variant",
+            chosen = self._choice(data.get("choices", {}), "status_variant",
                                   {"options": result["alternatives"]})
             row = next(r for r in self._rows() if r["status"] == chosen)
             self.result = {**result, "status": chosen, "data": row}
-            input = {**input, "result": self.result}
-        super().apply(character, input)
+            data = {**data, "result": self.result}
+        super().apply(character, data)
         row = self.result["data"]
         for _ in range(row.get("assets", 0)):
             character.add_assets(f"Assets from social status ({row['status']})")
         if row.get("persecuted"):
-            character.add_persecution(
+            character.mishima.add_persecution(
                 f"Status '{row['status']}' is persecuted by the samurai class")

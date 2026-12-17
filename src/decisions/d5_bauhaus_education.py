@@ -1,9 +1,6 @@
 """D5BauhausEducation."""
-import re
 from dice import d6
 from .d5_education import D5Education
-
-
 
 
 class D5BauhausEducation(D5Education):
@@ -66,12 +63,12 @@ class D5BauhausEducation(D5Education):
                               "options": opts + ["(no Reserves)"]})
         return specs
 
-    def apply(self, character, input: dict):
-        super().apply(character, input)
-        skill = (input.get("choices") or {}).get("reserves_skill")
+    def apply(self, character, data: dict):
+        super().apply(character, data)
+        skill = (data.get("choices") or {}).get("reserves_skill")
         if skill and skill != "(no Reserves)":
             character.train_skill(skill, 1)
-            character.reserves = skill
+            character.bauhaus.reserves = skill
             if not character.is_noble():
                 for item in ("AG-11 assault rifle (locked in a cabinet at home)",
                              "combat helmet", "bullet-proof vest",

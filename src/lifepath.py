@@ -1,19 +1,24 @@
-"""Lifepath controller: ordered decisions, history, undo, serialization.
+"""Lifepath controller: the ordered steps, their history, undo and commands.
 
 The controller owns the Character and the list of applied decision records.
 Each record stores the full input (roll results + player choices + Life points
 spent); replaying the records onto a fresh Character reproduces the state
 exactly, which is what undo and serialization rely on.
+
+It is also the command surface for the user interfaces: rolling, buying a pick
+with Life points, re-rolling, extra actions, entry tests and applying a step
+all happen here, so the web and the native GUI cannot drift apart or charge
+Life points differently.
 """
 import copy
 import json
+from contextlib import contextmanager
 
 from data_model import Character
-from decisions import (
-    D1Attributes, D2FactionHeritage, D4Environment,
-    D6Career, D7IconicCareer, D7IconicFail, D8FinalCustomisation,
-    CareerHub, Decision, DecisionError, d3_for_faction, d5_for_faction,
-)
+from decisions import DecisionError
+from decisions.base import Decision
+from decisions.d7_iconic_fail import D7IconicFail
+from decisions.registry import FIRST_STEP, build, next_key
 
 
 class Lifepath:
@@ -22,61 +27,131 @@ class Lifepath:
         self.point_buy = point_buy
         self.character = Character(life_points, point_buy)
         self.history: list[dict] = []
-        self.current: Decision = D1Attributes(life_points)
+        self.current: Decision | None = build(FIRST_STEP, self.character, life_points)
         self.done = False
 
     # -- LP view -------------------------------------------------------
 
     def lp_available(self) -> int:
+        """Life points not yet committed in the current step."""
+        if self.current is None:
+            return self.character.life_points
         return self.character.life_points - self.current.pending_lp
+
+    # -- commands ------------------------------------------------------
+
+    def roll_current(self):
+        """Roll the current step; rolling twice is refused."""
+        decision = self._decision()
+        if decision.result is not None:
+            raise DecisionError("Already rolled; pick or apply instead.")
+        decision.roll(self.character)
+
+    def claim_option(self, option_id: str):
+        """Pick or roll an option, charging its Life points."""
+        decision = self._decision()
+        if decision.result is not None:
+            raise DecisionError("Already resolved; you cannot spend "
+                                "Life points after seeing the roll.")
+        option = next((o for o in decision.options(self.character)
+                       if o["id"] == option_id), None)
+        if option is None:
+            raise DecisionError("Unknown option.")
+        self._charge(option["lp"], lambda: self._run_option(decision, option))
+
+    def reroll_result(self, reroll_id: str):
+        """Re-roll a part of the existing result, charging its Life points."""
+        decision = self._decision()
+        reroll = next((r for r in decision.rerolls(self.character)
+                       if r["id"] == reroll_id), None)
+        if reroll is None:
+            raise DecisionError("Unknown re-roll.")
+        self._charge(reroll["lp"], lambda: decision.reroll(self.character, reroll_id))
+
+    def run_extra_action(self, extra_id: str):
+        """Run a decision-specific action (they cost no Life points)."""
+        decision = self._decision()
+        extra = next((e for e in decision.extra_actions(self.character)
+                      if e["id"] == extra_id), None)
+        if extra is None:
+            raise DecisionError("Unknown action.")
+        decision.run_extra(self.character, extra_id)
+
+    def run_entry_test(self, choices: dict) -> dict:
+        """Take the current step's entry test; a failure is recorded as its
+        own history entry so the character keeps the Life points spent."""
+        decision = self._decision()
+        with self._lp_rollback(decision):
+            test = decision.run_test(self.character, choices)
+        if not test["passed"]:
+            self.commit_iconic_fail()
+        return test
+
+    def apply_current(self, choices: dict, values: dict | None = None):
+        """Confirm the current step with the player's answers and advance."""
+        decision = self._decision()
+        self.commit(decision.record(choices, values))
 
     # -- committing decisions -------------------------------------------
 
-    def commit(self, input: dict):
+    def commit(self, data: dict):
         """Apply the current decision with the given input and advance."""
-        decision = self.current
-        decision.result = input.get("result", decision.result)
-        decision.apply(self.character, input)
+        decision = self._decision()
+        decision.result = data.get("result", decision.result)
+        decision.apply(self.character, data)
         decision.applied = True
-        self.history.append({"key": decision.key, "input": input})
-        self.current = self._next_decision()
-        self.done = self.current is None
+        self.history.append({"key": decision.key, "input": data})
+        self._advance()
 
     def commit_iconic_fail(self):
         """Record Life points lost on a failed iconic entry test."""
-        lp_spent = self.current.pending_lp
-        input = {"result": {"lp_spent": lp_spent}, "choices": {}, "lp_spent": 0}
-        D7IconicFail().apply(self.character, input)
-        self.history.append({"key": "iconic_fail", "input": input})
-        self.current = self._next_decision()
+        decision = self._decision()
+        data = {"result": {"lp_spent": decision.pending_lp}, "choices": {},
+                "lp_spent": 0}
+        D7IconicFail().apply(self.character, data)
+        self.history.append({"key": "iconic_fail", "input": data})
+        self._advance()
+
+    def _advance(self):
+        if not self.history:
+            self.current = build(FIRST_STEP, self.character, self.initial_lp)
+        else:
+            key = next_key(self.history[-1], self.character)
+            self.current = (build(key, self.character, self.initial_lp)
+                            if key is not None else None)
         self.done = self.current is None
 
-    def _next_decision(self) -> Decision | None:
-        if not self.history:
-            return D1Attributes(self.initial_lp)
-        key = self.history[-1]["key"]
-        if key == "d1":
-            return D2FactionHeritage()
-        if key == "d2":
-            return d3_for_faction(self.character.faction)
-        if key == "d3":
-            return D4Environment()
-        if key == "d4":
-            return d5_for_faction(self.character.faction)
-        if key == "d5":
-            return CareerHub()
-        if key == "hub":
-            target = self.history[-1]["input"]["result"]["target"]
-            if target == "career":
-                return D6Career(len(self.character.careers) + 1)
-            if target == "iconic":
-                return D7IconicCareer()
-            return D8FinalCustomisation()
-        if key in ("career", "iconic", "iconic_fail"):
-            return CareerHub()
-        if key == "d8":
-            return None
-        raise DecisionError(f"Unknown decision key: {key}")
+    # -- Life point transactions ----------------------------------------
+
+    def _decision(self) -> Decision:
+        if self.current is None:
+            raise DecisionError("The lifepath is finished")
+        return self.current
+
+    def _charge(self, cost: int, action):
+        """Run a Life point costing action, keeping the charge only if it works."""
+        decision = self._decision()
+        if cost + decision.pending_lp > self.character.life_points:
+            raise DecisionError("Not enough Life points.")
+        with self._lp_rollback(decision):
+            decision.pending_lp += cost
+            return action()
+
+    @contextmanager
+    def _lp_rollback(self, decision: Decision):
+        """Drop the Life points charged in this step if the action fails."""
+        before = decision.pending_lp
+        try:
+            yield
+        except (DecisionError, ValueError):
+            decision.pending_lp = before
+            raise
+
+    def _run_option(self, decision: Decision, option: dict):
+        if option["action"] == "pick":
+            decision.pick(self.character, option["id"])
+        else:
+            decision.roll_target(self.character, option["id"])
 
     # -- rewind ---------------------------------------------------------
 
@@ -92,36 +167,12 @@ class Lifepath:
         records = self.history
         self.character = Character(self.initial_lp, self.point_buy)
         self.history = []
-        for rec in records:
-            decision = self._decision_for(rec["key"])
-            decision.result = rec["input"].get("result")
-            decision.apply(self.character, rec["input"])
-            self.history.append(rec)
-        self.current = self._next_decision()
-        self.done = self.current is None
-
-    def _decision_for(self, key: str) -> Decision:
-        if key == "d1":
-            return D1Attributes(self.initial_lp)
-        if key == "d2":
-            return D2FactionHeritage()
-        if key == "d3":
-            return d3_for_faction(self.character.faction)
-        if key == "d4":
-            return D4Environment()
-        if key == "d5":
-            return d5_for_faction(self.character.faction)
-        if key == "hub":
-            return CareerHub()
-        if key == "career":
-            return D6Career(len(self.character.careers) + 1)
-        if key == "iconic":
-            return D7IconicCareer()
-        if key == "iconic_fail":
-            return D7IconicFail()
-        if key == "d8":
-            return D8FinalCustomisation()
-        raise DecisionError(f"Unknown decision key: {key}")
+        for record in records:
+            decision = build(record["key"], self.character, self.initial_lp)
+            decision.result = record["input"].get("result")
+            decision.apply(self.character, record["input"])
+            self.history.append(record)
+        self._advance()
 
     # -- serialization ---------------------------------------------------
 
@@ -139,7 +190,7 @@ class Lifepath:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Lifepath":
-        lp = cls(data["initial_lp"], data.get("point_buy", False))
-        lp.history = data["history"]
-        lp.rebuild()
-        return lp
+        lifepath = cls(data["initial_lp"], data.get("point_buy", False))
+        lifepath.history = data["history"]
+        lifepath.rebuild()
+        return lifepath

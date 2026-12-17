@@ -1,12 +1,10 @@
 """Applying a rolled primary career to the character."""
 
-from .base import DecisionError, _choice_value, _multi_values
-from .common import (
-    _apply_event_mech,
-    _apply_persecution,
-    _career_row,
-    _row_skills,
-)
+import talents
+from .career_tables import career_row, row_skills
+from .event_mech import apply_event_mech, apply_persecution
+from .choices import choice_value, multi_values
+from .errors import DecisionError
 
 
 class CareerApplier:
@@ -34,7 +32,7 @@ class CareerApplier:
                 raise DecisionError(f"Invalid sub-career: {chosen}")
             block = result["sub_variants"][chosen]
             if block == "core":
-                _, block = _career_row(result["career"], character.faction)
+                _, block = career_row(result["career"], character.faction)
             row = {**block, "career": result["career"]}
             variant = chosen
         if result.get("unemployment_variants"):
@@ -61,14 +59,14 @@ class CareerApplier:
                     character.raise_attribute(attr, bonus)
 
     def _apply_skills(self, character, row: dict, choices: dict, specs: dict):
-        mandatory = _row_skills(row, "mandatory skills")
+        mandatory = row_skills(row, "mandatory skills")
         if row["career"] == "Unemployed":
-            mandatory.append(_choice_value(
+            mandatory.append(choice_value(
                 choices, "other_skill", self._spec(specs, "other_skill")))
-            elective = [_choice_value(
+            elective = [choice_value(
                 choices, "elective_skills", self._spec(specs, "elective_skills"))]
         else:
-            elective = _multi_values(choices, self._spec(specs, "elective_skills"))
+            elective = multi_values(choices, self._spec(specs, "elective_skills"))
         for skill in mandatory + elective:
             character.train_skill(skill, 1)
 
@@ -83,19 +81,19 @@ class CareerApplier:
 
     def _apply_talents_and_signatures(self, character, choices: dict, specs: dict):
         if "talent" in specs and specs["talent"]["options"]:
-            character.gain_talent(_choice_value(choices, "talent", specs["talent"]))
+            talents.gain(character, choice_value(choices, "talent", specs["talent"]))
         if "signature_skill" in specs:
             character.nominate_signature(
-                _choice_value(choices, "signature_skill", specs["signature_skill"]))
+                choice_value(choices, "signature_skill", specs["signature_skill"]))
         if "sig_replace_old" in specs:
-            old = _choice_value(choices, "sig_replace_old", specs["sig_replace_old"])
-            new = _choice_value(choices, "sig_replace_new", specs["sig_replace_new"])
-            character.promotions -= 2
+            old = choice_value(choices, "sig_replace_old", specs["sig_replace_old"])
+            new = choice_value(choices, "sig_replace_new", specs["sig_replace_new"])
+            character.bauhaus.promotions -= 2
             character.skill(old).signature = False
             character.skill(new).signature = True
             character.train_skill(new, 1)
             character.log(f"Spent 2 Promotions: Signature Skill {old} replaced "
-                          f"by {new} (now {character.promotions})")
+                          f"by {new} (now {character.bauhaus.promotions})")
 
     def _apply_career_record(self, character, result: dict, row: dict,
                              variant: str | None):
@@ -121,7 +119,7 @@ class CareerApplier:
                       f"(Column {result['column']}, roll {result['roll']})")
         if variant:
             character.log(f"Career variant: {variant}")
-        if row["career"] in character.dishonoured_careers and not result.get("free"):
+        if row["career"] in character.mishima.dishonoured_careers and not result.get("free"):
             character.adjust_earnings(-1)
             character.log(f"Dishonoured re-entry into {row['career']}: "
                           "-1 Earnings Rating")
@@ -129,12 +127,12 @@ class CareerApplier:
     def _apply_event_outcomes(self, character, result: dict, row: dict,
                               choices: dict):
         mech = result.get("event_mech") or {}
-        _apply_persecution(character, result, "persecution_roll")
-        _apply_event_mech(character, mech, result)
+        apply_persecution(character, result, "persecution_roll")
+        apply_event_mech(character, mech)
         if result.get("variant_fame"):
-            character.add_fame(result["variant_fame"])
+            character.capitol.add_fame(result["variant_fame"])
         if character.faction == "Capitol" and row["career"].startswith("Military"):
-            character.add_military_years(result["age_years"])
+            character.capitol.add_military_years(result["age_years"])
         if mech.get("trial_choice"):
             outcome = choices.get("trial_outcome")
             if outcome == "win":
@@ -142,28 +140,27 @@ class CareerApplier:
                 character.log("Won the trial: -1 Earnings Rating; owe four "
                               "assets in legal fees")
             elif outcome == "lose":
-                character.gain_criminal_record()
+                character.capitol.gain_criminal_record()
             else:
                 raise DecisionError("Choose the trial outcome (win or lose)")
         if result.get("continue"):
-            character.promotions += 1
+            character.bauhaus.promotions += 1
             character.log(f"Continued {row['career']}: gained one Promotion "
-                          f"(now {character.promotions})")
+                          f"(now {character.bauhaus.promotions})")
         if result.get("unemployment"):
             self._regain_lp_if_unemployed(character)
             if row.get("promotion"):
-                character.promotions += row["promotion"]
+                character.bauhaus.promotions += row["promotion"]
                 character.log(f"Gained {row['promotion']} Promotion(s) "
                               f"from {row['career']}")
         if mech.get("choice26"):
             c26 = choices.get("choice26")
             if c26 == "Reduce Serious Wounds by one":
-                character.wounds_delta["serious"] = \
-                    character.wounds_delta.get("serious", 0) - 1
+                character.capitol.shift_wounds("serious", -1)
             elif c26 == "Gain an enemy in a random corporation":
                 character.log("Gained an enemy in a random corporation")
             elif c26 == "Reduce Mental Wounds by one":
-                character.bonus_mental_wounds -= 1
+                character.mishima.bonus_mental_wounds -= 1
             else:
                 raise DecisionError("Choose one effect for the Reserve duty event")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "

@@ -1,24 +1,18 @@
 """D5Education."""
-import re
+import talents
 import tables
 from dice import d6, d20
-from .base import Decision, DecisionError
-from .common import (
-    COLUMNS,
-    _apply_event_mech,
-    _apply_persecution,
-    _as_text,
-    _resolve_mech_random
-)
-
-
+from .career_tables import COLUMNS
+from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
+from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .errors import DecisionError
 
 
 # =====================================================================
 # Decision 5: Education
 # =====================================================================
 
-class D5Education(Decision):
+class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     key = "d5"
     title = "Decision 5: Education"
     prompt = ("Roll 1d6 on Column A of the Education Table. One Life point picks "
@@ -29,9 +23,6 @@ class D5Education(Decision):
     def __init__(self):
         super().__init__()
         self._character_faction: str | None = None
-
-    def can_roll(self):
-        return True
 
     def _resolve(self, column: str, roll: int) -> dict:
         names_row = next(r for r in tables.education_names() if r["roll"] == roll)
@@ -63,7 +54,7 @@ class D5Education(Decision):
                "adolescent_effects": ado.get("effects", "")}
         mech = ado.get("mech") or {}
         if mech:
-            out["adolescent_mech"] = _resolve_mech_random(mech, out)
+            out["adolescent_mech"] = resolve_mech_random(mech, out)
         if character.faction == "Mishima":
             out["persecution_roll"] = d20()
         return out
@@ -115,10 +106,10 @@ class D5Education(Decision):
             self.result["persecution_roll"] = d20()
         mech = ado.get("mech") or {}
         if mech:
-            self.result["adolescent_mech"] = _resolve_mech_random(mech, self.result)
+            self.result["adolescent_mech"] = resolve_mech_random(mech, self.result)
 
     def _talent_text(self, data: dict) -> str:
-        return _as_text(data["talents"])
+        return talents.as_text(data["talents"])
 
     def _eligible_talent_skills(self, character, data: dict) -> list[str]:
         skills = list(data["mandatory skills"])
@@ -152,30 +143,30 @@ class D5Education(Decision):
                           "kind": "select", "count": 1, "options": tops})
         return specs
 
-    def apply(self, character, input: dict):
-        character.spend_lp(input.get("lp_spent", 0), self.title)
-        result = input["result"]
-        choices = input.get("choices", {})
-        data = result["data"]
+    def apply(self, character, data: dict):
+        character.spend_lp(data.get("lp_spent", 0), self.title)
+        result = data["result"]
+        choices = data.get("choices", {})
+        block = result["data"]
         specs = {s["name"]: s for s in self.choices(character)}
 
-        for attr, bonus in data["attribs"].items():
+        for attr, bonus in block["attribs"].items():
             if bonus:
                 character.raise_attribute(attr, bonus)
-        for skill in data["mandatory skills"]:
+        for skill in block["mandatory skills"]:
             character.train_skill(skill, 1)
         for skill in self._multi(choices, specs["elective_skills"]):
             character.train_skill(skill, 1)
 
-        if "Mystic" in self._talent_text(data):
-            character.gain_talent("Mystic")
+        if "Mystic" in self._talent_text(block):
+            talents.gain(character, "Mystic")
         elif "talent" in specs and specs["talent"]["options"]:
-            character.gain_talent(self._choice(choices, "talent", specs["talent"]))
+            talents.gain(character, self._choice(choices, "talent", specs["talent"]))
 
         character.education = result["name"]
-        if data.get("Free career"):
-            character.free_careers.append(data["Free career"])
-        for item in (data.get("equipment") or []):
+        if block.get("Free career"):
+            character.free_careers.append(block["Free career"])
+        for item in (block.get("equipment") or []):
             character.add_equipment(item)
         character.log(f"Education: {result['name']} (Column {result['column']})")
         character.log(f"Adolescent event ({result['adolescent_roll']}): "
@@ -186,12 +177,12 @@ class D5Education(Decision):
 
     def _apply_adolescent_side_effects(self, character, result, choices, specs):
         """Faction event mech (Mishima persecution, Capitol fame/records...)."""
-        _apply_persecution(character, result, "persecution_roll")
+        apply_persecution(character, result, "persecution_roll")
         mech = result.get("adolescent_mech") or {}
-        _apply_event_mech(character, mech, result)
+        apply_event_mech(character, mech)
         if result.get("age_years"):
             character.age += result["age_years"]
             character.log(f"Event adds {result['age_years']} years to your age")
         if mech.get("mutant_talent"):
             spec = next(s for s in specs.values() if s["name"] == "mutant_talent")
-            character.gain_talent(self._choice(choices, "mutant_talent", spec))
+            talents.gain(character, self._choice(choices, "mutant_talent", spec))

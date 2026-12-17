@@ -1,26 +1,22 @@
 """D2FactionHeritage."""
-import re
+import talents
 import tables
 from dice import d6
-from .base import Decision, DecisionError
-
-
+from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .errors import DecisionError
 
 
 # =====================================================================
 # Decision 2: Birth faction
 # =====================================================================
 
-class D2FactionHeritage(Decision):
+class D2FactionHeritage(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     key = "d2"
     title = "Decision 2: Birth Faction"
     prompt = ("Roll 1d6 on the Faction Table: on 1-3 you are a Freelancer, Criminal "
               "or Microcorp employee and roll on the Heritage Table for your parents' "
               "corporation; on 4-6 you are born into one of the major corporations. "
               "One Life point picks both results.")
-
-    def can_roll(self):
-        return True
 
     def _roll_event(self, heritage: str) -> tuple[int, str]:
         roll = d6()
@@ -98,10 +94,10 @@ class D2FactionHeritage(Decision):
                       "options": signature_options})
         return specs
 
-    def apply(self, character, input: dict):
-        character.spend_lp(input.get("lp_spent", 0), self.title)
-        result = input["result"]
-        choices = input.get("choices", {})
+    def apply(self, character, data: dict):
+        character.spend_lp(data.get("lp_spent", 0), self.title)
+        result = data["result"]
+        choices = data.get("choices", {})
         faction = tables.faction_by_name(result["faction"])
         heritage = tables.faction_by_name(result["heritage"])
         specs = {s["name"]: s for s in self.choices(character)}
@@ -130,7 +126,7 @@ class D2FactionHeritage(Decision):
             else:
                 character.add_language(lang)
 
-        character.gain_talent(faction["talent"])
+        talents.gain(character, faction["talent"])
         character.faction = faction["name"]
         character.heritage = heritage["name"]
         character.log(f"Faction event ({result['event_roll']}, {heritage['name']}): "

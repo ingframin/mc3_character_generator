@@ -6,8 +6,9 @@ career_rolling (column/event rolls), career_options, career_choices and
 career_apply.
 """
 
-from .base import Decision, DecisionError
-from .common import _career_row, _career_rows, _roll_column
+from .career_tables import career_row, career_rows, roll_column
+from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .errors import DecisionError
 from .career_apply import CareerApplier
 from .career_choices import CareerChoiceSpecs
 from .career_options import CareerOptions
@@ -15,13 +16,11 @@ from .career_rolling import CareerRoller
 from .career_rules import BauhausEmployment
 
 
-
-
 # =====================================================================
 # Decision 6: Primary career (one instance per phase)
 # =====================================================================
 
-class D6Career(Decision):
+class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     key = "career"
     title = "Primary Career"
     prompt = ("Roll 1d6 on Column A. One Life point picks from Column A or B or "
@@ -34,12 +33,9 @@ class D6Career(Decision):
         self.phase = phase
         self.title = f"Primary Career (phase {self.phase})"
 
-    def can_roll(self):
-        return True
-
     def roll(self, character):
         BauhausEmployment.reject_if_locked(character)
-        resolved = _roll_column("A", character.faction)
+        resolved = roll_column("A", character.faction)
         if character.faction == "Bauhaus" and \
                 BauhausEmployment.had_unemployment(character) and \
                 resolved["career"] == "Unemployed":
@@ -47,13 +43,13 @@ class D6Career(Decision):
             for _ in range(100):  # bounded; practically always resolves
                 if resolved["career"] != "Unemployed":
                     break
-                resolved = _roll_column("A", character.faction)
+                resolved = roll_column("A", character.faction)
         self.result = CareerRoller.with_events(resolved, character)
 
     def roll_target(self, character, target: str):
         BauhausEmployment.reject_if_locked(character)
         self.result = CareerRoller.with_events(
-            _roll_column(target, character.faction), character)
+            roll_column(target, character.faction), character)
 
     def pick(self, character, option_id: str):
         valid = {o["id"] for o in self.options(character)}
@@ -68,14 +64,14 @@ class D6Career(Decision):
                              {"free": True})
             return
         col, name = option_id.split("|", 1)
-        row = next(r for r in _career_rows(col, character.faction)
+        row = next(r for r in career_rows(col, character.faction)
                    if r["career"] == name)
         self.result = CareerRoller.with_events(
             {"column": col, "roll": row["roll"], "career": row["career"],
              "data": row}, character)
 
     def _pick_named(self, character, name: str, flags: dict | None = None):
-        col, row = _career_row(name, character.faction)
+        col, row = career_row(name, character.faction)
         self.result = CareerRoller.with_events(
             {"column": col, "roll": row["roll"], "career": row["career"],
              "data": row, **(flags or {})}, character)

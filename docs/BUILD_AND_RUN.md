@@ -200,16 +200,28 @@ mc3_character_generator\
 ├── docs\
 │   └── BUILD_AND_RUN.md    this guide
 └── src\
-    ├── flapp.py            Flask webapp (browser mode)
-    ├── desktop_app.py      same webapp in an Edge/Chrome window (flaskwebgui)
-    ├── gui_app.py          tkinter GUI
+    ├── flapp.py            entry point: the webapp in a browser
+    ├── desktop_app.py      entry point: same webapp in an Edge/Chrome window
+    ├── gui_app.py          entry point: tkinter GUI
     ├── lifepath.py         the decision engine: order, undo, serialization
+    ├── webapp\             Flask app, routes, form reading, action dispatch
+    ├── gui\                tkinter frame, choice panel, actions, selftest
     ├── decisions\          the eight lifepath decisions, one file per class
-    │   ├── base.py         Decision ABC and DecisionError
-    │   ├── common.py       shared helpers (dice, career tables, event mechanics)
+    │   ├── base.py         Decision ABC plus the capability mixins
+    │   ├── errors.py       DecisionError
+    │   ├── choices.py      option values, budgets, exclusive pairs, talents
+    │   ├── career_tables.py  career row/column lookups
+    │   ├── event_mech.py   mishap/event effects
+    │   ├── prerequisites.py  option requirement rules
+    │   ├── registry.py     decision order and the per-decision builders
     │   ├── d1_attributes.py ... d8_final_customisation.py, one per decision
     │   └── factories.py    faction-variant D3/D5 factories
     ├── data_model.py       Character state and cross-cutting rules
+    ├── faction_state.py    per-faction state (Mishima, Capitol, Bauhaus)
+    ├── status.py           status ladders, ranks, nobility and caste
+    ├── derived_stats.py    derived values (income, movement, ...)
+    ├── talents.py          talent trees, prerequisites and awards
+    ├── dice.py             the two dice every table rolls: d6 and d20
     ├── tables.py           loaders for the JSON tables
     ├── pdf_sheet.py        HTML -> PDF character sheet
     ├── tables\             game data (attributes, careers, events, talents...)

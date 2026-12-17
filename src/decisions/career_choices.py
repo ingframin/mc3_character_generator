@@ -4,8 +4,8 @@ import tables
 
 from data_model import Character
 
-from .base import _talents_for
-from .common import _row_skills
+from .career_tables import row_skills
+from .choices import talents_for
 
 
 class CareerChoiceSpecs:
@@ -77,7 +77,7 @@ class CareerChoiceSpecs:
                 {"name": "elective_skills",
                  "label": "Elective skill: one of",
                  "kind": "select", "count": 1,
-                 "options": _row_skills(block, "elective skills")}]
+                 "options": row_skills(block, "elective skills")}]
 
     @staticmethod
     def _choice26_spec(mech: dict) -> list[dict]:
@@ -102,23 +102,23 @@ class CareerChoiceSpecs:
                      "label": "Elective skill: one skill of your choice",
                      "kind": "select", "count": 1,
                      "options": sorted(tables.skill_names())}]
-        elective_options = _row_skills(row, "elective skills")
+        elective_options = row_skills(row, "elective skills")
         if self.result.get("sub_variants") and self.result.get("officer_rule"):
             block = self.result["sub_variants"].get(self.result.get("sub_name"))
             if isinstance(block, dict) and block.get("officer elective skills") \
                     and (character.is_noble()
                          or character.education == "Officer Training"):
-                elective_options = _row_skills(block, "officer elective skills")
-        if character.reserves and character.reserves not in elective_options \
-                and character.reserves not in _row_skills(row, "mandatory skills"):
-            elective_options = elective_options + [character.reserves]
+                elective_options = row_skills(block, "officer elective skills")
+        if character.bauhaus.reserves and character.bauhaus.reserves not in elective_options \
+                and character.bauhaus.reserves not in row_skills(row, "mandatory skills"):
+            elective_options = elective_options + [character.bauhaus.reserves]
         return [{"name": "elective_skills",
                  "label": "Elective skills: choose two",
                  "kind": "multi", "count": 2,
                  "options": elective_options}]
 
     def _talent_spec(self, character, row: dict) -> list[dict]:
-        eligible = _talents_for(character, _row_skills(row, "mandatory skills"))
+        eligible = talents_for(character, row_skills(row, "mandatory skills"))
         if not eligible:
             return []
         return [{"name": "talent", "label": "Select one talent",
@@ -126,7 +126,7 @@ class CareerChoiceSpecs:
 
     def _signature_specs(self, character, row: dict) -> list[dict]:
         if len(character.careers) < 2:  # no signature benefit on 3rd/4th career
-            sig_options = [s for s in _row_skills(row, "signature skill")
+            sig_options = [s for s in row_skills(row, "signature skill")
                            if character.skill(s).expertise >= 1
                            and not character.skill(s).signature]
             if sig_options and len(character.signature_skills()) < \
@@ -137,14 +137,14 @@ class CareerChoiceSpecs:
                          "options": sig_options}]
             return []
         if not (character.faction == "Bauhaus" and self.phase >= 3
-                and character.promotions >= 2):
+                and character.bauhaus.promotions >= 2):
             return []
         # Bauhaus: on the 3rd/4th career phase, spend two Promotions to
         # replace an existing Signature Skill (< 4 ranks) with one of the
         # current career's Signature Skills.
         replaceable = [s.name for s in character.signature_skills()
                        if s.expertise + s.focus < 4]
-        new_options = [s for s in _row_skills(row, "signature skill")
+        new_options = [s for s in row_skills(row, "signature skill")
                        if character.skill(s).expertise >= 1
                        and not character.skill(s).signature]
         if not (replaceable and new_options):

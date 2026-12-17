@@ -1,29 +1,28 @@
 """D3SocialStatus."""
 import tables
 from dice import d6
-from .base import Decision, DecisionError
-
-
+from .base import Decision, Pickable, PresentsChoices, Rollable
+from .errors import DecisionError
 
 
 # =====================================================================
 # Decision 3: Social status
 # =====================================================================
 
-class D3SocialStatus(Decision):
+class D3SocialStatus(Rollable, Pickable, PresentsChoices, Decision):
     key = "d3"
     title = "Decision 3: Social Status"
     prompt = ("Roll 2d6 on the Social Status Table. One Life point selects any "
               "result up to Upper Status; two Life points select Elite Status.")
 
-    def can_roll(self):
-        return True
+    #: faction whose status table this decision uses (None = the core table)
+    faction: str | None = None
 
     def _rows(self) -> list[dict]:
-        return tables.social_status()
+        return tables.status_table(self.faction)
 
     def _equip_rows(self) -> list[dict]:
-        return tables.social_status_equipment()
+        return tables.status_equipment_table(self.faction)
 
     def _row_for_roll(self, roll: int) -> dict:
         for r in self._rows():
@@ -63,10 +62,10 @@ class D3SocialStatus(Decision):
         return next(e for e in self._equip_rows()
                     if e["status"] == status)
 
-    def apply(self, character, input: dict):
-        character.spend_lp(input.get("lp_spent", 0), self.title)
-        result = input["result"]
-        choices = input.get("choices", {})
+    def apply(self, character, data: dict):
+        character.spend_lp(data.get("lp_spent", 0), self.title)
+        result = data["result"]
+        choices = data.get("choices", {})
         row = result["data"]
         specs = {s["name"]: s for s in self.choices(character)}
 
