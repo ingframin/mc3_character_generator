@@ -105,6 +105,13 @@ def _skill_rank(character, prereq: str) -> bool:
     return any(character.skill(s).expertise >= rank for s in found)
 
 
+def _persuade_rank(character, prereq: str) -> bool:
+    """The Cartel book's "Persuasion" is the Persuade skill."""
+    match = _EXPERTISE.search(prereq)
+    rank = int(match.group(1)) if match else 1
+    return character.skill("Persuade").expertise >= rank
+
+
 RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("GM's Permission"),
          lambda character, prereq: True),
@@ -137,6 +144,11 @@ RULES: tuple[Rule, ...] = (
     Rule(_contains("Status"), _status_at_least),
     Rule(lambda prereq: "military education" in prereq.lower(), _military_education),
     Rule(lambda prereq: any(s in prereq for s in tables.skill_names()), _skill_rank),
+    # the Cartel: Siege Perilous is a Cartel body, and it spells the skill
+    # Persuade "Persuasion"
+    Rule(_equals("Member of Siege Perilous"),
+         lambda character, prereq: character.affiliation == "Cartel"),
+    Rule(_contains("Persuasion"), _persuade_rank),
 )
 
 

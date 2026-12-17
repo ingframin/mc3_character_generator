@@ -10,6 +10,7 @@ from errors import DecisionError
 
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
 from .career_apply import CareerApplier
+from .career_cartel import CartelCareers
 from .career_tables import career_row, career_rows, roll_column
 from .career_choices import CareerChoiceSpecs
 from .career_options import CareerOptions
@@ -56,6 +57,10 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         valid = {o["id"] for o in self.options(character)}
         if option_id not in valid:
             raise DecisionError("That choice is not available now")
+        cartel = CartelCareers.continuation(character, option_id)
+        if cartel is not None:
+            self.result = CareerRoller.with_events(cartel, character)
+            return
         if option_id.startswith("continue|"):
             self._pick_named(character, option_id[len("continue|"):],
                              {"continue": True})

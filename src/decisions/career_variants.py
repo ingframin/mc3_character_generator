@@ -3,6 +3,7 @@
 import tables
 
 from dice import d6
+from .career_cartel import CartelCareers
 from .career_tables import match_career_key, roll_in_table
 
 
@@ -17,6 +18,7 @@ class CareerVariants:
         handler = cls._HANDLERS.get(character.faction)
         if handler:
             handler(character, resolved)
+        CartelCareers.offer(resolved)
 
     @staticmethod
     def _mishima(character, resolved: dict):

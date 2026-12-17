@@ -1,0 +1,80 @@
+{
+    "bribery": {
+        "rule": "assets equal to the test's basic difficulty per bonus Momentum on a social test",
+        "note": "Spending assets is not a normal Acquisition; the GM may require more for harder requests, and longer-term effects cost significantly more."
+    },
+    "property": [
+        {"type": "Housing (dire)", "restriction": 0, "cost": 1, "maintenance": 0},
+        {"type": "Housing (poor)", "restriction": 0, "cost": 3, "maintenance": 1},
+        {"type": "Housing (basic)", "restriction": 0, "cost": 5, "maintenance": 2},
+        {"type": "Housing (comfortable)", "restriction": 1, "cost": 7, "maintenance": 3},
+        {"type": "Housing (exclusive)", "restriction": 3, "cost": 9, "maintenance": 4},
+        {"type": "Housing (lavish)", "restriction": 5, "cost": 12, "maintenance": 5},
+        {"type": "Office (small)", "restriction": 1, "cost": 5, "maintenance": 2},
+        {"type": "Office (large)", "restriction": 2, "cost": 9, "maintenance": 4},
+        {"type": "Office suite", "restriction": 3, "cost": 17, "maintenance": 8},
+        {"type": "Safety deposit box", "restriction": 2, "cost": 4, "maintenance": 1},
+        {"type": "Storage locker", "restriction": 0, "cost": 3, "maintenance": 1},
+        {"type": "Garage", "restriction": 0, "cost": 5, "maintenance": 2},
+        {"type": "Container storage", "restriction": 2, "cost": 6, "maintenance": 2}
+    ],
+    "services": [
+        {"profession": "Chauffeur", "skills": ["Pilot"], "tn": 10,
+         "restriction": 1, "cost": 4, "maintenance": 2},
+        {"profession": "'Cleaner'", "skills": ["Observation", "Sciences"], "tn": 12,
+         "restriction": 3, "cost": 10, "maintenance": 4},
+        {"profession": "Entertainer (low brow)", "skills": ["Persuade"], "tn": 10,
+         "restriction": 1, "cost": 2, "maintenance": 1},
+        {"profession": "Entertainer (highbrow)", "skills": ["Lifestyle", "Persuade"],
+         "tn": 12, "restriction": 2, "cost": 4, "maintenance": 2},
+        {"profession": "Wilderness guide", "skills": ["Survival"], "tn": 11,
+         "restriction": 1, "cost": 5, "maintenance": 2},
+        {"profession": "Private doctor", "skills": ["Treatment", "Medicine"], "tn": 12,
+         "restriction": 2, "cost": 10, "maintenance": 5},
+        {"profession": "Cheap lawyer", "skills": ["Education", "Persuade"], "tn": 11,
+         "restriction": 2, "cost": 9, "maintenance": 4},
+        {"profession": "Corporate defence attorney on exclusive contract",
+         "skills": ["Education", "Persuade", "Command"], "tn": 14,
+         "restriction": 6, "cost": 18, "maintenance": 9},
+        {"profession": "Orbital pilot on minor contract", "skills": ["Pilot", "Space"],
+         "tn": 11, "restriction": 1, "cost": 4, "maintenance": 2},
+        {"profession": "Personal assistant on exclusive contract",
+         "skills": ["Lifestyle"], "tn": 10, "restriction": 2, "cost": 8,
+         "maintenance": 4},
+        {"profession": "Personal mechanic", "skills": ["Mechanics"], "tn": 10,
+         "restriction": 1, "cost": 4, "maintenance": 2},
+        {"profession": "Security", "skills": [], "tn": null,
+         "note": "As security guard NPC", "restriction": 1, "cost": 2, "maintenance": 1}
+    ],
+    "site_security": [
+        {"upgrade": "Tripwire", "cost": 1, "restriction": 1, "difficulty": "Simple D0"},
+        {"upgrade": "Desk surprise", "cost": 1, "restriction": 1,
+         "difficulty": "Simple D0", "note": "weapon not included"},
+        {"upgrade": "Door flash", "cost": 1, "restriction": 2, "difficulty": "Average D1"},
+        {"upgrade": "Door buzzer", "cost": 2, "restriction": 2,
+         "difficulty": "Challenging D2"},
+        {"upgrade": "Reverse knocker", "cost": 1, "restriction": 2,
+         "difficulty": "Average D1", "note": "weapon not included"},
+        {"upgrade": "Trap door", "cost": 2, "restriction": 2,
+         "difficulty": "Challenging D2"}
+    ],
+    "retainers": {
+        "base_restriction": 1,
+        "attribute": 9,
+        "attribute_per_restriction_step": 1,
+        "base_cost": 3,
+        "cost_per_expertise": 1,
+        "extra_skill_restriction": 1,
+        "extra_skill_cost": 4,
+        "exclusive_restriction": 1,
+        "exclusive_cost": 4,
+        "minor_work_restriction": -2,
+        "maintenance": "half the Cost, rounded down"
+    },
+    "micro_corp": {
+        "registration_fee": 1,
+        "profitability_test": "Average D1 Intelligence",
+        "income_per_success": 2,
+        "momentum_income": 2
+    }
+}
