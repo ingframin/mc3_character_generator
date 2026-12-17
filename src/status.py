@@ -57,16 +57,26 @@ BAUHAUS_LADDER: list[str] = list(BAUHAUS_STATUS_RANK)
 
 NOBLE_STATUSES = ("Nobility", "Noble: Great House", "Noble: Electoral House")
 
+# Imperial rates social standing from one to six, and the rating itself is the
+# status (a clan's family decides it, not a 2d6 roll).
+IMPERIAL_STATUS_RANK: dict[str, int] = {
+    f"Social Standing {rank}": rank for rank in range(0, 7)
+}
+
+IMPERIAL_LADDER: list[str] = list(IMPERIAL_STATUS_RANK)
+
 _FACTION_RANKS: dict[str, dict[str, int]] = {
     "Mishima": MISHIMA_STATUS_RANK,
     "Capitol": CAPITOL_STATUS_RANK,
     "Bauhaus": BAUHAUS_STATUS_RANK,
+    "Imperial": IMPERIAL_STATUS_RANK,
 }
 
 #: every status name of every faction, for "Status" prerequisites
 ALL_STATUS_RANK: dict[str, int] = {
     **STATUS_RANK, **MISHIMA_STATUS_RANK,
     **CAPITOL_STATUS_RANK, **BAUHAUS_STATUS_RANK,
+    **IMPERIAL_STATUS_RANK,
 }
 
 

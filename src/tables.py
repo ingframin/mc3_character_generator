@@ -291,6 +291,47 @@ def career_variants_bauhaus() -> dict:
     return _load("primary_career_variants_bauhaus.json")
 
 
+def career_variants_imperial() -> dict:
+    """Imperial sub-careers: Military (six) and Academic (two)."""
+    return _load("primary_career_variants_imperial.json")
+
+
+def imperial_clans() -> list[dict]:
+    """The Imperial Clan Table (1d20) with each clan's own tables."""
+    return _load("imperial_clans.json")
+
+
+def imperial_clan(name: str | None) -> dict | None:
+    """One clan's entry; a clan that shares another's tables (Smythe) is
+    filled in from the clan it copies."""
+    if not name:
+        return None
+    entry = next((c for c in imperial_clans() if c["clan"] == name), None)
+    if entry is None:
+        return None
+    alias = entry.get("alias_of")
+    if not alias:
+        return entry
+    base = next(c for c in imperial_clans() if c["clan"] == alias)
+    merged = {k: v for k, v in base.items() if k != "roll"}
+    own = {k: v for k, v in entry.items() if k not in ("roll", "alias_of")}
+    merged.update(own)
+    return merged
+
+
+def imperial_education_blocks() -> list[dict]:
+    """The Imperial schools: the twelve schools plus the clan colleges."""
+    return _load("education_imperial.json")
+
+
+def imperial_education_field(name: str | None) -> str | None:
+    """The field of study an Imperial school teaches (Law, Medical, ...)."""
+    for block in imperial_education_blocks():
+        if block.get("description") == name:
+            return block.get("speciality")
+    return None
+
+
 def unemployment_bauhaus() -> dict:
     """Bauhaus Unemployment Table (Student careers + Pilgrim)."""
     return _load("unemployment_bauhaus.json")

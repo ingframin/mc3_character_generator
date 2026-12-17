@@ -8,12 +8,16 @@ from decisions.d3_social_status import D3SocialStatus
 from decisions.d3_mishima_social_status import D3MishimaSocialStatus
 from decisions.d3_capitol_social_status import D3CapitolSocialStatus
 from decisions.d3_bauhaus_social_status import D3BauhausSocialStatus
+from decisions.d3_imperial_clan import D3ImperialClan
 from decisions.d4_environment import D4Environment
+from decisions.d4_imperial_environment import D4ImperialEnvironment
 from decisions.d5_education import D5Education
 from decisions.d5_mishima_education import D5MishimaEducation
 from decisions.d5_capitol_education import D5CapitolEducation
 from decisions.d5_bauhaus_education import D5BauhausEducation
+from decisions.d5_imperial_education import D5ImperialEducation
 from decisions.d6_career import D6Career
+from decisions.d6_imperial_career import D6ImperialCareer
 
 
 #: faction -> Decision class that replaces Decision 3 (social status)
@@ -21,20 +25,26 @@ D3_VARIANTS: dict[str, type] = {
     "Mishima": D3MishimaSocialStatus,
     "Capitol": D3CapitolSocialStatus,
     "Bauhaus": D3BauhausSocialStatus,
+    "Imperial": D3ImperialClan,
 }
 
 #: faction -> Decision class that replaces Decision 4 (environment)
-D4_VARIANTS: dict[str, type] = {}
+D4_VARIANTS: dict[str, type] = {
+    "Imperial": D4ImperialEnvironment,
+}
 
 #: faction -> Decision class that replaces Decision 5 (education)
 D5_VARIANTS: dict[str, type] = {
     "Mishima": D5MishimaEducation,
     "Capitol": D5CapitolEducation,
     "Bauhaus": D5BauhausEducation,
+    "Imperial": D5ImperialEducation,
 }
 
 #: faction -> Decision class that replaces a primary-career phase
-CAREER_VARIANTS: dict[str, type] = {}
+CAREER_VARIANTS: dict[str, type] = {
+    "Imperial": D6ImperialCareer,
+}
 
 
 def d3_for_faction(faction: str | None):

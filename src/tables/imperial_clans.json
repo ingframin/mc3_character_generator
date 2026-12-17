@@ -1,0 +1,3097 @@
+[
+  {
+    "roll": 1,
+    "clan": "Axelthorpe",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "Axelthorpe",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 4,
+        "earnings": 3
+      }
+    ],
+    "attributes": [
+      "Intelligence",
+      "Mental Strength",
+      "Personality"
+    ],
+    "skills": [
+      "Education",
+      "Lifestyle",
+      "Persuade"
+    ],
+    "trappings": [
+      "Belt buckle or tie with the clan emblem",
+      "Membership of an exclusive club on Luna",
+      "Statuette, photograph, or painting of a famous ancestor",
+      "Lifetime subscription to a TV channel package or newspaper"
+    ],
+    "family_business": [
+      "Corporate Executive"
+    ],
+    "assets": 2,
+    "assets_core": 3,
+    "regiment": "Sterlings",
+    "special": "Axelthorpe and Smythe characters may join the Sterlings special forces unit. Due to their financial resources, members of Clan Axelthorpe begin play with two additional assets, or three if they belong to the core family.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "Galway"
+        },
+        {
+          "roll": 2,
+          "education": "Wexford"
+        },
+        {
+          "roll": 3,
+          "education": "Langfrey"
+        },
+        {
+          "roll": 4,
+          "education": "Paxton"
+        },
+        {
+          "roll": 5,
+          "education": "Choose One"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Financial Whiz: You have a knack for numbers and money.",
+        "traits": "Not A People Person",
+        "effects": "You may use your Intelligence rather than your Personality to determine your Influence and starting assets.",
+        "mech": {
+          "trait": "Not A People Person"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Comptography Expert: In your hands, a comptograph can perform wonders.",
+        "traits": "Obsessed With Technology",
+        "effects": "You may re-roll one d20 on any Sciences test made to use comptographs or computers. However, you reduce your Corruption Soak by one.",
+        "mech": {
+          "trait": "Obsessed With Technology",
+          "corruption_soak": -1
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Slender: The Axelthorpes are noted for their waiflike build.",
+        "traits": "Frail Build",
+        "effects": "Reduce your Serious Wounds by one and increase your Critical Wounds by one.",
+        "mech": {
+          "trait": "Frail Build",
+          "wounds_delta": {
+            "serious": -1,
+            "critical": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "roll": 2,
+    "clan": "Bartholomew",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "Bartholomew",
+        "standing": 6,
+        "earnings": 5
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "core": false,
+        "family": "Grendel",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Other Affiliated Family",
+        "standing": 4,
+        "earnings": 3
+      }
+    ],
+    "attributes": [
+      "Awareness",
+      "Intelligence",
+      "Personality"
+    ],
+    "skills": [
+      "Observation",
+      "Persuade",
+      "Mechanics"
+    ],
+    "trappings": [
+      "An heirloom weapon hung over the fireplace",
+      "A globe of Luna made of precious metals",
+      "A statuette, photograph, or painting of a famous ancestor",
+      "A high-quality briefcase",
+      "A recommendation to an exclusive Imperial tailor"
+    ],
+    "family_business": [
+      "Intelligence (operative)"
+    ],
+    "regiment": null,
+    "special": "Reduce the difficulty to enter an ISC Iconic Career by one step. Bartholomew characters attend their own university on Luna, whose colleges cover the normal six specialities as Standard schools plus an Elite Military school.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": 5,
+          "education": "Paxton"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "speciality": "Liberal Arts"
+        },
+        {
+          "roll": 2,
+          "speciality": "Business"
+        },
+        {
+          "roll": 3,
+          "speciality": "Law"
+        },
+        {
+          "roll": 4,
+          "speciality": "Medical"
+        },
+        {
+          "roll": 5,
+          "speciality": "Military"
+        },
+        {
+          "roll": 6,
+          "speciality": "Science"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Sneaky Little Conniver: You always get what you want, but people do not have to like you for it.",
+        "traits": "Ruthless",
+        "effects": "Increase your Social Standing by one, but gain an Enemy in another Clan.",
+        "mech": {
+          "trait": "Ruthless",
+          "imperial_standing": {
+            "delta": 1
+          }
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 3,
+    "clan": "Brannaghan",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "Brannaghan",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Agility",
+      "Physique",
+      "Intelligence"
+    ],
+    "skills": [
+      "Close Combat",
+      "Ranged Weapons",
+      "Treatment"
+    ],
+    "trappings": [
+      "Belt buckle or shoulder pad with clan emblem",
+      "Medical insurance (Restriction 1, Maintenance 3)",
+      "An ancestor’s medical texts (personal library, medical)",
+      "A grandparent’s sword or handgun"
+    ],
+    "family_business": [
+      "Military (basic)"
+    ],
+    "regiment": "Blue Lions",
+    "rune_magic": true,
+    "special": "May join the Blue Lions special forces regiment. Members of Clan Brannaghan may learn Rune Magic.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": 4,
+          "education": "Paxton"
+        },
+        {
+          "roll": 5,
+          "education": "Babbage"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Luna Memorial",
+          "speciality": "Medical"
+        },
+        {
+          "roll": 5,
+          "school": "Choose One"
+        },
+        {
+          "roll": 6,
+          "school": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": [
+          5,
+          6
+        ],
+        "event": "Extraordinary Chemical Resistance: Possibly inherited from your ancestors, you have an exceptional resistance to foreign substances.",
+        "traits": "Drug Resistant",
+        "effects": "You gain two bonus Momentum on all Resistance tests to avoid the effects of poisons, diseases, or drugs. However, when a dose of Coagulant is spent on a Treatment or Medicine test to aid the character, it grants no benefit unless a second dose is spent at the same time.",
+        "mech": {
+          "trait": "Drug Resistant"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 4,
+    "clan": "Drougan",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "core": true,
+        "family": "Drougan",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Strength",
+      "Personality",
+      "Physique"
+    ],
+    "skills": [
+      "Close Combat",
+      "Ranged Weapons",
+      "Resistance"
+    ],
+    "trappings": [
+      "A bottle of exceptional whiskey being saved for a special occasion",
+      "A hip-flask full of decent whiskey",
+      "An ancestor’s sword or pistol",
+      "A belt buckle or shoulder pad with the Clan’s emblem"
+    ],
+    "family_business": [
+      "Military (basic)"
+    ],
+    "regiment": "Wild Roses",
+    "special": "May join the Wild Roses special forces regiment.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "education": "Galway"
+        },
+        {
+          "roll": 3,
+          "education": "IIT"
+        },
+        {
+          "roll": 4,
+          "education": "Paxton"
+        },
+        {
+          "roll": 5,
+          "education": "Stratford"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": [
+          3,
+          4
+        ],
+        "event": "Full of Blarney: You have inherited the fabled Drougan gift for the gab.",
+        "traits": "Talkative",
+        "effects": "You may re-roll one d20 on any Persuade test, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      },
+      {
+        "roll": [
+          5,
+          6
+        ],
+        "event": "Extraordinary Chemical Resistance: Possibly inherited from your ancestors, you have an exceptional resistance to foreign substances.",
+        "traits": "Drug Resistant",
+        "effects": "You gain two bonus Momentum on all Resistance tests to avoid the effects of poisons, diseases, or drugs. However, when a dose of Coagulant is spent on a Treatment or Medicine test to aid the character, it grants no benefit unless a second dose is spent at the same time.",
+        "mech": {
+          "trait": "Drug Resistant"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 5,
+    "clan": "Dunsirn",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "core": true,
+        "family": "Dunsirn",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          13,
+          14
+        ],
+        "core": false,
+        "family": "Kimberly",
+        "standing": 3,
+        "earnings": 2
+      },
+      {
+        "roll": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Other Affiliated Family",
+        "standing": 2,
+        "earnings": 1
+      }
+    ],
+    "attributes": [
+      "Awareness",
+      "Coordination",
+      "Intelligence"
+    ],
+    "skills": [
+      "Education",
+      "Mechanics",
+      "Survival"
+    ],
+    "trappings": [
+      "A collection of maps of the Dunsirn estates",
+      "A gilt-edged notebook of high-quality paper",
+      "A subscription to a major newspaper",
+      "A trophy of some exotic animal from an old hunting trip"
+    ],
+    "family_business": [
+      "Technical (repairman)"
+    ],
+    "regiment": "Hunters",
+    "special": "May join the Hunters special forces regiment.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "education": "Galway"
+        },
+        {
+          "roll": 3,
+          "education": "IIT"
+        },
+        {
+          "roll": 4,
+          "education": "Paxton"
+        },
+        {
+          "roll": 5,
+          "education": "Stratford"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": [
+          4,
+          5,
+          6
+        ],
+        "event": "You Are Of The Land: Your parents taught you a deep and abiding respect for the wilderness, and you have spent much time living in it.",
+        "traits": "Uncomfortable in Cities",
+        "effects": "You may re-roll 1d20 on Athletics, Observation, and Survival tests made in untamed wilderness. However, you increase the difficulty of tests using those skills by one in urban or artificial locations.",
+        "mech": {
+          "trait": "Uncomfortable in Cities"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 6,
+    "clan": "Fergan",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "core": true,
+        "family": "Fergan",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Coordination",
+      "Personality",
+      "Physique"
+    ],
+    "skills": [
+      "Animal Handling",
+      "Pilot",
+      "Survival"
+    ],
+    "trappings": [
+      "A motorcycle",
+      "A guard dog (working animal)",
+      "Old family rifle"
+    ],
+    "family_business": [
+      "Farmer/Frontiersman"
+    ],
+    "regiment": null,
+    "special": "Clan Fergan characters reduce the Restriction and Cost of animals and animal handling equipment by one step.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "education": "Galway"
+        },
+        {
+          "roll": 3,
+          "education": "Paxton"
+        },
+        {
+          "roll": 4,
+          "education": "Stratford"
+        },
+        {
+          "roll": 5,
+          "education": "Choose One"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": [
+          4,
+          5
+        ],
+        "event": "Born at the Wheel: You have been operating motor vehicles since you were big enough to walk.",
+        "traits": "Road Rage",
+        "effects": "You may re-roll 1d20 on Pilot tests to operate ground vehicles, but you also increase the difficulty of Athletics tests by one step.",
+        "mech": {
+          "trait": "Road Rage"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "You Are Of The Land: Your parents taught you a deep and abiding respect for the wilderness, and you have spent much time living in it.",
+        "traits": "Uncomfortable in Cities",
+        "effects": "You may re-roll 1d20 on Athletics, Observation, and Survival tests made in untamed wilderness. However, you increase the difficulty of tests using those skills by one in urban or artificial locations.",
+        "mech": {
+          "trait": "Uncomfortable in Cities"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 7,
+    "clan": "Fieldhausen",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": true,
+        "family": "Fieldhausen",
+        "standing": 4,
+        "earnings": 3
+      }
+    ],
+    "attributes": [
+      "Coordination",
+      "Intelligence",
+      "Mental Strength"
+    ],
+    "skills": [
+      "Mechanics",
+      "Pilot",
+      "Sciences"
+    ],
+    "trappings": [
+      "A portfolio of schematics and engineering designs",
+      "Mechanic’s repair kit",
+      "A collection of letters from a distant relative in Bauhaus",
+      "Belt buckle with the Fieldhausen emblem"
+    ],
+    "family_business": [
+      "Technical (repairman)",
+      "Ship Crew"
+    ],
+    "regiment": null,
+    "enemy": "Bauhaus",
+    "special": "Clan Fieldhausen characters reduce the Cost and Restriction of military vehicles by one step, and gain the Bauhaus corporation as an Enemy. Re-roll any result of Clan Fieldhausen if the game is set in the Dark Symmetry era.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": 3,
+          "education": "Wexford"
+        },
+        {
+          "roll": 4,
+          "education": "Serenity’s"
+        },
+        {
+          "roll": 5,
+          "education": "Stratford"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": [
+          1,
+          2
+        ],
+        "event": "Business Heritage: You come from a long line of entrepreneurs or engineers.",
+        "traits": "Money Makes The Worlds Go Round",
+        "effects": "You gain two assets.",
+        "mech": {
+          "trait": "Money Makes The Worlds Go Round",
+          "assets": 2
+        }
+      },
+      {
+        "roll": [
+          3,
+          4
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Friends in High Places: You have close ties with someone highly placed in the Imperial bureaucracy.",
+        "traits": "Used to the Finer Things",
+        "effects": "Increase your Social Standing by one.",
+        "mech": {
+          "trait": "Used to the Finer Things",
+          "imperial_standing": {
+            "delta": 1
+          }
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Born at the Wheel: You have been operating motor vehicles since you were big enough to walk.",
+        "traits": "Road Rage",
+        "effects": "You may re-roll 1d20 on Pilot tests to operate ground vehicles, but you also increase the difficulty of Athletics tests by one step.",
+        "mech": {
+          "trait": "Road Rage"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 8,
+    "clan": "Finn",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "core": true,
+        "family": "Finn",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Intelligence",
+      "Mental Strength",
+      "Personality"
+    ],
+    "skills": [
+      "Treatment",
+      "Persuade",
+      "Willpower"
+    ],
+    "trappings": [
+      "Belt buckle or shoulder pad with clan emblem",
+      "Medical insurance (Restriction 1, Maintenance 3)",
+      "An ancestor’s medical texts (personal library, medical)"
+    ],
+    "family_business": [
+      "Medical (first responder)"
+    ],
+    "regiment": "Bad Samaritans",
+    "rune_magic": true,
+    "special": "Except for its Bad Samaritans regiment, members of Clan Finn refuse to be involved in the armed forces: they may only take the Military (Clan Regimental Brigade) primary career if Military is rolled or chosen. Members of Clan Finn can learn Rune Magic.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "Galway"
+        },
+        {
+          "roll": 2,
+          "education": "Hampshire"
+        },
+        {
+          "roll": 3,
+          "education": "Mercy"
+        },
+        {
+          "roll": 4,
+          "education": "Serenity’s"
+        },
+        {
+          "roll": 5,
+          "education": "Stratford"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": [
+          1,
+          2,
+          3
+        ],
+        "event": "Medical Heritage: You come from a long line of excellent doctors.",
+        "traits": "A Lover Not A Fighter",
+        "effects": "Gain one bonus Momentum on all Treatment tests attempted. However, pick Close Combat or Ranged Weapons: all tests with that skill, and all Advanced Skills linked to it, increase in difficulty by one step.",
+        "mech": {
+          "trait": "A Lover Not A Fighter"
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "A Born Diplomat: You seem to know just how to make people agree, but your talent for debate makes you ill-prepared when violence is necessary.",
+        "traits": "Slow to Anger, Slow to Action",
+        "effects": "You may re-roll one d20 of any Persuade or Lifestyle test. However, pick Close Combat or Ranged Weapons: all tests with that skill, and all Advanced Skills linked to it, increase in difficulty by one step.",
+        "mech": {
+          "trait": "Slow to Anger, Slow to Action"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 9,
+    "clan": "Gallagher",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "core": false,
+        "family": "Rourke",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Other Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "dark_symmetry_family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "Gallagher",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "core": false,
+        "family": "Rourke",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Other Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Coordination",
+      "Intelligence",
+      "Personality"
+    ],
+    "skills": [
+      "Close Combat",
+      "Mechanics",
+      "Command"
+    ],
+    "trappings": [
+      "An ancestor’s clan claymore",
+      "An old blood-stained Vengeance Company regimental banner",
+      "An extensive listing of the Gallagher family tree",
+      "An old decorative map of Keep Gladius"
+    ],
+    "family_business": [
+      "Technical (repairman)",
+      "Military (basic)"
+    ],
+    "regiment": null,
+    "special": "There is no chance of actually being part of the Gallagher family, as there is only one member of that family remaining (Dark Symmetry era games use the clan’s second family column). Clan Gallagher has no clan special forces of its own.",
+    "education": {
+      "table": [
+        {
+          "roll": 1,
+          "education": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "education": "Galway"
+        },
+        {
+          "roll": 3,
+          "education": "IIT"
+        },
+        {
+          "roll": 4,
+          "education": "Stratford"
+        },
+        {
+          "roll": 5,
+          "education": "Wexford"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Business Heritage: You come from a long line of entrepreneurs.",
+        "traits": "Money Makes The Worlds Go Round",
+        "effects": "You gain two assets.",
+        "mech": {
+          "trait": "Money Makes The Worlds Go Round",
+          "assets": 2
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Natural Brawler: Your knuckles are calloused from a lifetime of punching other people in the face.",
+        "traits": "Quick to Anger",
+        "effects": "You reduce the difficulty of Unarmed Combat tests by one step, to a minimum of D1.",
+        "mech": {
+          "trait": "Quick to Anger"
+        }
+      },
+      {
+        "roll": [
+          5,
+          6
+        ],
+        "event": "Born to the Sword: Your favourite blade is like an extension of your arm.",
+        "traits": "Honour of the Sword",
+        "effects": "After spending a week of practice (no less than four hours a day for a full seven days), nominate a single sword you possess. That sword gains Parry 1 and Vicious 1. These qualities stack with any existing qualities the sword has.",
+        "mech": {
+          "trait": "Honour of the Sword"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 10,
+    "clan": "Kingsfield",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": true,
+        "family": "Kingsfield",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Coordination",
+      "Physique",
+      "Mental Strength"
+    ],
+    "skills": [
+      "Ranged Weapons",
+      "Resistance",
+      "Willpower"
+    ],
+    "trappings": [
+      "A detailed ledger of grudges and vendettas against other clans",
+      "An old Black Hearts dress uniform",
+      "A key to a safety deposit box on Victoria containing old Kingsfield treasures",
+      "A box full of letters from relatives who left Imperial"
+    ],
+    "family_business": [
+      "Intelligence (operative)"
+    ],
+    "regiment": null,
+    "special": "Clan Kingsfield characters increase the Repercussion range of Persuade and Command tests by one when dealing with Imperials from other clans. In the Dark Symmetry Era the Clan’s shame is yet to occur: increase its Social Standing and Earnings.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Sneaky Little Conniver: You always get what you want, but people do not have to like you for it.",
+        "traits": "Ruthless",
+        "effects": "Increase your Social Standing by one, but gain an Enemy in another Clan.",
+        "mech": {
+          "trait": "Ruthless",
+          "imperial_standing": {
+            "delta": 1
+          }
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Humourless: With your family’s history rendered into the subject of satire by everyone else, you have little patience for the mirth of others.",
+        "traits": "Relentlessly Serious",
+        "effects": "You increase the difficulty of Persuade tests by one step made outside of formal situations. However, you gain one more Mental Wound than normal.",
+        "mech": {
+          "trait": "Relentlessly Serious",
+          "extra_mental_wound": 1
+        }
+      }
+    ]
+  },
+  {
+    "roll": 11,
+    "clan": "Loughton",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "core": true,
+        "family": "Loughton",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Coordination",
+      "Intelligence",
+      "Physique"
+    ],
+    "skills": [
+      "Mechanics",
+      "Pilot",
+      "Space"
+    ],
+    "trappings": [
+      "An abridged copy of the Book of Law",
+      "Mechanic’s repair kit",
+      "Statuette of the First Cardinal",
+      "Shoulder pad, beret, or flight helmet with Loughton emblem"
+    ],
+    "family_business": [
+      "Technical (repairman)"
+    ],
+    "regiment": "Rams",
+    "granted_talent": "Tithed",
+    "special": "Due to its strong ties to the Brotherhood, Clan Loughton characters automatically gain the Tithed talent (core book p.249), though the reduction in Earnings Rating is already accounted for. A Loughton who joins the Brotherhood keeps his Social Standing and his place in the clan.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": [
+          4,
+          5
+        ],
+        "event": "Born at the Wheel: You have been operating motor vehicles since you were big enough to walk.",
+        "traits": "Road Rage",
+        "effects": "You may re-roll 1d20 on Pilot tests to operate ground vehicles, but you also increase the difficulty of Athletics tests by one step.",
+        "mech": {
+          "trait": "Road Rage"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Spacefarer: You’ve a knack for operating spacecraft, and have had for as long as you can remember. So fundamental is space travel to your identity that you are dismissive of those who limit themselves to a single world.",
+        "traits": "Dismissive of the Untraveled",
+        "effects": "You may re-roll 1d20 on Space tests, but you also increase the difficulty of Survival tests by one step.",
+        "mech": {
+          "trait": "Dismissive of the Untraveled"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 12,
+    "clan": "MacGuire",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "MacGuire",
+        "standing": 6,
+        "earnings": 5
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Agility",
+      "Strength",
+      "Personality"
+    ],
+    "skills": [
+      "Close Combat",
+      "Lifestyle",
+      "Persuade"
+    ],
+    "trappings": [
+      "An ornamental orrery of the solar system",
+      "The platinum-plated skull of a Nepharite in a sanctified case",
+      "An heirloom clan claymore",
+      "A bottle of ancient liquor"
+    ],
+    "family_business": [
+      "Military (basic)"
+    ],
+    "regiment": null,
+    "special": "Members of Clan MacGuire may always choose the Military (Wolfbairn) primary career when they pick a Military career.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": [
+          1,
+          2
+        ],
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": [
+          5,
+          6
+        ],
+        "event": "Wolfbane Training: You trained at your parents’ knees, continuing a fierce warrior lineage.",
+        "traits": "Merciless",
+        "effects": "You use the next highest row when determining your wounds.",
+        "mech": {
+          "trait": "Merciless",
+          "wounds_row_shift": 1
+        }
+      }
+    ]
+  },
+  {
+    "roll": 13,
+    "clan": "Morgan",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "core": true,
+        "family": "Morgan",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Awareness",
+      "Intelligence",
+      "Mental Strength"
+    ],
+    "skills": [
+      "Mechanics",
+      "Observation",
+      "Insight"
+    ],
+    "trappings": [
+      "An assortment of disassembled electronics (counts as three Parts)",
+      "A deck of playing cards printed with the Clan Morgan emblem",
+      "Declaration of purity signed by an Inquisitor Majoris",
+      "A folder of surveillance reports on a suspected Heretic"
+    ],
+    "family_business": [
+      "Technical (repairman)",
+      "Academic (researcher)"
+    ],
+    "regiment": "Black Berets",
+    "special": "Only members of Clan Morgan can join the Black Berets clan regiment.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Electronics Whiz: You have a knack for building or fixing electronics.",
+        "traits": "Knows Machines Better Than People",
+        "effects": "You may re-roll one d20 on any Mechanics test made to make or repair electronics. However, you reduce your Corruption Soak by one.",
+        "mech": {
+          "trait": "Knows Machines Better Than People",
+          "corruption_soak": -1
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Gambler: You have played games of chance all your life, and you are thus well-versed in matters of risk vs reward.",
+        "traits": "Reckless",
+        "effects": "You may pay one Dark Symmetry point to roll a d6 before attempting any test. On a roll of 1 or 2, you increase your Expertise rank in the skill by the amount rolled. On a 3 to 5, nothing happens. If a Dark Symmetry Icon is generated, then the roll generates one additional Repercussion.",
+        "mech": {
+          "trait": "Reckless"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 14,
+    "clan": "Murdoch",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "core": true,
+        "family": "Murdoch",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Agility",
+      "Physique",
+      "Personality"
+    ],
+    "skills": [
+      "Command",
+      "Lifestyle",
+      "Persuade"
+    ],
+    "trappings": [
+      "Large ornamental book describing the history of Imperial",
+      "Artwork depicting one or more of the Murdoch Serenities",
+      "Membership of an exclusive club",
+      "Walking stick topped with a golden lion rampant",
+      "Heirloom sword or handgun"
+    ],
+    "family_business": [
+      "Corporate Executive"
+    ],
+    "regiment": "Golden Lions",
+    "special": "Clan Murdoch maintains Serenity’s Military College, which has both Standard and Elite forms and follows the normal rules for Military schools of those qualities. Murdoch characters reduce the difficulty of the test to enter the Golden Lion Iconic Career by one.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "Serenity’s Military College"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Serenity’s Military College"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Child Prodigy: Certain perks come with the Murdoch name, such as an exceptional education.",
+        "traits": "Egotistical",
+        "effects": "Pick two skills: you may re-roll 1d20 on any tests involving those skills. Pick a third skill: tests using that skill increase in difficulty by one step.",
+        "mech": {
+          "trait": "Egotistical"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 15,
+    "clan": "Murray",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "core": true,
+        "family": "Murray",
+        "standing": 4,
+        "earnings": 3
+      },
+      {
+        "roll": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "core": false,
+        "family": "Lyon",
+        "standing": 3,
+        "earnings": 2
+      },
+      {
+        "roll": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "core": false,
+        "family": "Atkinson",
+        "standing": 3,
+        "earnings": 2
+      },
+      {
+        "roll": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 2,
+        "earnings": 1
+      }
+    ],
+    "attributes": [
+      "Physique",
+      "Intelligence",
+      "Personality"
+    ],
+    "skills": [
+      "Mechanics",
+      "Resistance",
+      "Sciences"
+    ],
+    "trappings": [
+      "An heirloom rifle or sword",
+      "Shoulder pad or belt buckle with the Clan Murray emblem",
+      "Small cask of high quality ale",
+      "Engraved tankard with the Murray emblem"
+    ],
+    "family_business": [
+      "Technical (repairman)"
+    ],
+    "regiment": "Shamrocks",
+    "special": "Only members of Clan Murray can join the Shamrocks clan regiment.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Wexford"
+        },
+        {
+          "roll": 2,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 3,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 4,
+          "school": "Paxton"
+        },
+        {
+          "roll": 5,
+          "school": "Babbage"
+        },
+        {
+          "roll": 6,
+          "school": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 2,
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 3,
+        "event": "Full of Blarney: You have inherited the fabled Murray gift for the gab.",
+        "traits": "Talkative",
+        "effects": "You may re-roll one d20 on any Persuade test, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      },
+      {
+        "roll": [
+          4,
+          5
+        ],
+        "event": "Luck of the Murrays: Your luck never seems to run out.",
+        "traits": "Reckless",
+        "effects": "Roll when you make a Response Action. If a Dark Symmetry Icon is generated, the action does not count towards your normal limit of one Response Action per turn.",
+        "mech": {
+          "trait": "Reckless"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Extraordinary Chemical Resistance: Possibly inherited from your ancestors, you have an exceptional resistance to foreign substances.",
+        "traits": "Drug Resistant",
+        "effects": "You gain two bonus Momentum on all Resistance tests to avoid the effects of poisons, diseases, or drugs. However, when a dose of Coagulant is spent on a Treatment or Medicine test to aid the character, it grants no benefit unless a second dose is spent at the same time.",
+        "mech": {
+          "trait": "Drug Resistant"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 16,
+    "clan": "O’Loughton",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "O’Loughton",
+        "standing": 3,
+        "earnings": 2
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 2,
+        "earnings": 1
+      }
+    ],
+    "attributes": [
+      "Strength",
+      "Physique",
+      "Personality"
+    ],
+    "skills": [
+      "Persuade",
+      "Survival",
+      "Vacuum"
+    ],
+    "trappings": [
+      "A military-issue wristwatch",
+      "Set of polished military boots",
+      "Old combat knife",
+      "Several sets of military dog tags"
+    ],
+    "family_business": [
+      "Military (basic)"
+    ],
+    "regiment": "Golden Panthers",
+    "special": "Only members of Clan O’Loughton can join the Golden Panthers clan regiment.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2
+          ],
+          "education": "Galway"
+        },
+        {
+          "roll": [
+            3,
+            4
+          ],
+          "education": "New Bristol"
+        },
+        {
+          "roll": 5,
+          "education": "Paxton"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": [
+          1,
+          2,
+          3
+        ],
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Natural Brawler: Your knuckles are calloused from a lifetime of punching other people in the face.",
+        "traits": "Quick to Anger",
+        "effects": "You reduce the difficulty of Unarmed Combat tests by one step, to a minimum of D1.",
+        "mech": {
+          "trait": "Quick to Anger"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 17,
+    "clan": "Oakenfist",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "core": true,
+        "family": "Oakenfist",
+        "standing": 3,
+        "earnings": 2
+      },
+      {
+        "roll": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 2,
+        "earnings": 1
+      }
+    ],
+    "attributes": [
+      "Agility",
+      "Strength",
+      "Coordination"
+    ],
+    "attribute_adjust": {
+      "Strength": 1,
+      "Mental Strength": -1
+    },
+    "skills": [
+      "Athletics",
+      "Close Combat",
+      "Ranged Weapons"
+    ],
+    "trappings": [
+      "A runic protection talisman (no effect)",
+      "Mini-torch",
+      "Old shovel or mining pick",
+      "Passage booked on a spaceship to or from a frontier mining colony"
+    ],
+    "family_business": [
+      "Technical (repairman)",
+      "Ship Crew"
+    ],
+    "regiment": null,
+    "rune_magic": true,
+    "special": "Clan Oakenfist characters reduce their Mental Strength by one, but increase their Strength by one. They can learn Rune Magic.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Weapons Fanatic: You have been obsessed with guns or blades since you were small.",
+        "traits": "Violent",
+        "effects": "Increase either your Ranged or Melee damage bonus by +1.",
+        "mech": {
+          "trait": "Violent"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Your Mind! The incipient madness that plagues your family has started early with you.",
+        "traits": "Not Entirely Sane",
+        "effects": "You have one fewer Mental Wound box than normal.",
+        "mech": {
+          "trait": "Not Entirely Sane",
+          "extra_mental_wound": -1
+        }
+      }
+    ]
+  },
+  {
+    "roll": 18,
+    "clan": "Paladine",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "core": true,
+        "family": "Paladine",
+        "standing": 6,
+        "earnings": 5
+      },
+      {
+        "roll": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 3,
+        "earnings": 2
+      }
+    ],
+    "attributes": [
+      "Awareness",
+      "Intelligence",
+      "Personality"
+    ],
+    "skills": [
+      "Education",
+      "Lifestyle",
+      "Persuade"
+    ],
+    "trappings": [
+      "Icon of the Brotherhood",
+      "The business cards of four different reporters",
+      "Newspaper subscription",
+      "Ornamental map of Victoria",
+      "A picture or video commemorating your grandfather meeting someone important"
+    ],
+    "family_business": [
+      "Media (reporter)",
+      "Corporate Executive"
+    ],
+    "regiment": "Blue Berets",
+    "special": "Only members of Clan Paladine can join the Blue Berets clan regiment. Paladine characters gain one bonus Momentum on Persuade tests when dealing with the Brotherhood.",
+    "education": {
+      "table": [
+        {
+          "roll": [
+            1,
+            2,
+            3
+          ],
+          "education": "Roll on Standard School Column"
+        },
+        {
+          "roll": [
+            4,
+            5
+          ],
+          "education": "Roll on Elite School Column"
+        },
+        {
+          "roll": 6,
+          "education": "Choose One"
+        }
+      ],
+      "standard": [
+        {
+          "roll": 1,
+          "school": "New Bristol"
+        },
+        {
+          "roll": 2,
+          "school": "Galway"
+        },
+        {
+          "roll": 3,
+          "school": "IIT"
+        },
+        {
+          "roll": 4,
+          "school": "Langfrey"
+        },
+        {
+          "roll": 5,
+          "school": "Hampshire"
+        },
+        {
+          "roll": 6,
+          "school": "Mercy"
+        }
+      ],
+      "elite": [
+        {
+          "roll": 1,
+          "school": "Stratford"
+        },
+        {
+          "roll": 2,
+          "school": "Wexford"
+        },
+        {
+          "roll": 3,
+          "school": "Serenity’s"
+        },
+        {
+          "roll": 4,
+          "school": "Cardinal’s"
+        },
+        {
+          "roll": 5,
+          "school": "Paxton"
+        },
+        {
+          "roll": 6,
+          "school": "Babbage"
+        }
+      ]
+    },
+    "adolescent_events": [
+      {
+        "roll": 1,
+        "event": "Military Heritage: You come from a long line of high-ranking military officers.",
+        "traits": "Never Give Up",
+        "effects": "You gain a single favour from a high-ranking member of the Ministry of War.",
+        "mech": {
+          "trait": "Never Give Up"
+        }
+      },
+      {
+        "roll": [
+          2,
+          3
+        ],
+        "event": "Nepotism: Your parents’ influence got you internships as a child and promotions in adult life.",
+        "traits": "Won’t Take No For An Answer",
+        "effects": "Increase your Earnings Rating by one.",
+        "mech": {
+          "trait": "Won’t Take No For An Answer",
+          "earnings": 1
+        }
+      },
+      {
+        "roll": 4,
+        "event": "Sharp Eyes: Your attention to detail is staggering, though you sometimes miss the obvious details when you look too closely.",
+        "traits": "Nosey",
+        "effects": "You may re-roll 1d20 on any Observation test, but increase your Repercussion range on Observation tests by one.",
+        "mech": {
+          "trait": "Nosey"
+        }
+      },
+      {
+        "roll": 5,
+        "event": "An Honest Face: People feel they can trust you.",
+        "traits": "Unthreatening",
+        "effects": "Gain one bonus Momentum on Persuade tests when dealing with those friendly to you, but increase the difficulty of Persuade tests by one step when dealing with those who dislike you.",
+        "mech": {
+          "trait": "Unthreatening"
+        }
+      },
+      {
+        "roll": 6,
+        "event": "Slick Talker: You are a silver-tongued devil, able to convince others of almost anything, but your sly manner makes you ill-suited to wielding authority.",
+        "traits": "Talkative",
+        "effects": "Gain one bonus Momentum on all Persuade tests, but increase the difficulty of Command tests by one step.",
+        "mech": {
+          "trait": "Talkative"
+        }
+      }
+    ]
+  },
+  {
+    "roll": 19,
+    "clan": "Smythe",
+    "alias_of": "Axelthorpe",
+    "family_table": [
+      {
+        "roll": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "core": true,
+        "family": "Smythe",
+        "standing": 5,
+        "earnings": 4
+      },
+      {
+        "roll": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "core": false,
+        "family": "Affiliated Family",
+        "standing": 4,
+        "earnings": 3
+      }
+    ],
+    "special": "Due to their long-standing close business relationship, Clan Smythe uses the same rules and tables as Clan Axelthorpe, changing only the specific names: on a roll of 1-7 on the Family Table the character is from Clan Smythe."
+  },
+  {
+    "roll": 20,
+    "clan": "Choose One"
+  }
+]

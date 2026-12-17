@@ -10,7 +10,8 @@ from dataclasses import dataclass
 import status as status_rules
 import tables
 from errors import DecisionError, not_enough_life_points
-from faction_state import BauhausState, CapitolState, MishimaState
+from faction_state import (BauhausState, CapitolState, ImperialState,
+                           MishimaState)
 
 
 @dataclass
@@ -65,6 +66,7 @@ class Character:
         self.mishima = MishimaState(journal=self.background)
         self.capitol = CapitolState(journal=self.background)
         self.bauhaus = BauhausState()
+        self.imperial = ImperialState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -177,6 +179,11 @@ class Character:
     # ---------- social status ----------
 
     @property
+    def clan(self) -> str | None:
+        """Imperial clan, recorded by Decision 3."""
+        return self.imperial.clan
+
+    @property
     def caste(self) -> str | None:
         """Mishima caste, derived from the social status."""
         return status_rules.caste_of(self.social_status)
@@ -250,7 +257,9 @@ class Character:
             "iconic_career": self.iconic_career,
             "relationship": self.relationship,
             "caste": self.caste,
+            "clan": self.clan,
             **self.mishima.to_dict(),
             **self.capitol.to_dict(),
             **self.bauhaus.to_dict(),
+            **self.imperial.to_dict(),
         }
