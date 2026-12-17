@@ -14,6 +14,7 @@ import derived_stats
 import tables
 from decisions.choices import budget_groups, exclusive_pairs
 from webapp.actions import dispatch
+from webapp.archive_views import bp as archive_bp
 from webapp.forms import read_answers
 from webapp.session import sessions
 
@@ -21,6 +22,9 @@ app = Flask(__name__,
             template_folder=os.path.join(tables.app_dir(), "templates"),
             static_folder=os.path.join(tables.app_dir(), "assets"))
 app.config["DATA_DIR"] = tables.TABLE_DIR
+
+# the character archive (store/search/edit/visualise) lives under /archive
+app.register_blueprint(archive_bp)
 
 # ---------------------------------------------------------------------------
 # Landing page and character generation methods

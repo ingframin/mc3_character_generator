@@ -23,6 +23,8 @@
             
             <button onclick="location.href='{{ url_for('free_character') }}'" type="button"> Free method </button>
 
+            <button onclick="location.href='{{ url_for('archive.list') }}' type="button"> Character archive </button>
+
             {% if config["DESKTOP_MODE"] %}
             <button onclick="location.href='/close'" type="button"> Close application </button>
             {% endif %}

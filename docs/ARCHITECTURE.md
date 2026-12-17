@@ -33,7 +33,7 @@ flowchart TB
         LP["lifepath.py — Lifepath controller<br/>commands, history, undo, serialization"]
         DEC["decisions/ — D1–D8 state machine<br/>one Decision class per step + capability mixins"]
         MODEL["data_model.py — Character<br/>the single source of truth"]
-        SUPPORT["tables.py · dice.py · errors.py · status.py<br/>faction_state.py · talents.py · derived_stats.py"]
+        SUPPORT["tables.py · dice.py · errors.py · status.py<br/>faction_state.py · talents.py · derived_stats.py<br/>archive.py — SQLite character archive"]
         PDF["pdf_sheet.py — PDF export (xhtml2pdf + jinja2)"]
     end
 
@@ -72,9 +72,10 @@ graph LR
     data_model["data_model.py"] --> errors & tables & status & faction_state
     decisions["decisions/"] --> data_model & tables & dice & errors & status & talents
     lifepath["lifepath.py"] --> data_model & decisions & errors
-    webapp["webapp/"] --> lifepath & decisions & derived_stats & tables & pdf_sheet
+    webapp["webapp/"] --> lifepath & decisions & derived_stats & tables & pdf_sheet & archive
     gui["gui/"] --> lifepath & decisions & derived_stats & pdf_sheet
     derived_stats["derived_stats.py"] --> tables & data_model
+    archive["archive.py"] --> tables & errors
     pdf_sheet["pdf_sheet.py"] --> tables & derived_stats
     classDef leaf fill:#d9a441,color:#1b1b1b
 ```
@@ -302,6 +303,21 @@ and renders the same generic queries; `gui/choices.py` renders the choice specs.
 Both frontends have a `--selftest` mode that plays a whole character without
 opening a window (used to verify the frozen .exe).
 
+## The character archive
+
+`archive.py` persists finished (or in-progress) characters into a SQLite
+database in the dedicated `archive/` folder (`archive.db`, created on first
+use; gitignored). One row per character in `characters`, skills and talents in
+child tables, and the full `Lifepath.to_dict()` export in `characters.json`
+so any archived character can be rebuilt exactly with `Lifepath.from_dict`
+("Load into editor"). The searchable columns mirror the JSON so listing never
+parses JSON; `update()` writes edits back into both. The web frontend exposes
+the store as the `/archive` blueprint (`webapp/archive_views.py`): list +
+search (`GET /archive/`), save from the sheet (`GET /archive/save`), detail
+with edit form (`/archive/<id>`), delete/load/export (POST/GET), and CSS bar
+charts of the whole archive (`GET /archive/stats`). The schema and example
+queries are documented in [ARCHIVE.md](ARCHIVE.md).
+
 ## Event tables: text plus machine-readable effects
 
 Faction event tables in `src/tables/*.json` carry both human-readable text and
@@ -326,6 +342,7 @@ in `EFFECTS` plus the key in the JSON row.
 | `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text. |
 | `derived_stats.py` | Sheet-time derivation: damage bonuses, wound tracks, influence, assets, Fame — from the finished `Character`. |
 | `pdf_sheet.py` | Renders `templates/sheet_pdf.html` with jinja2 and converts with xhtml2pdf; works without Flask (both frontends use it). |
+| `archive.py` | SQLite archive of generated characters (stdlib `sqlite3`, no new dependency): store, search, edit, delete, statistics. The database lives in the dedicated `archive/` folder next to the app data; schema documented in [ARCHIVE.md](ARCHIVE.md). Engine-side, no UI imports. The web frontend exposes it as the `/archive` blueprint (`webapp/archive_views.py`). |
 
 ## Conventions
 

@@ -183,3 +183,15 @@ The character sheet PDF is generated from our own HTML template
 needed: everything the program requires is in this repository. The layout is
 an original design inspired by the official sheet, to avoid distributing
 Modiphius' copyrighted material.
+
+## Character archive
+Generated characters can be stored in a local SQLite database (stdlib `sqlite3`,
+no extra dependency) and kept across sessions: on the character sheet use
+**Archive this character**, and open **Character archive** from the home page
+to browse, search (name, faction, skills, talents, tags, notes...), edit the
+descriptive fields, load a character back into the editor, export it as JSON,
+delete it, and view statistics charts of the whole archive. The archive lives
+in a dedicated `archive/` folder next to the app data (`src/archive/archive.db`
+in a source checkout, beside the .exe in the frozen build) and is gitignored.
+The full database schema is documented in
+[docs/ARCHIVE.md](docs/ARCHIVE.md).

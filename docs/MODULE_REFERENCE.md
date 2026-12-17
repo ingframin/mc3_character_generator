@@ -19,6 +19,7 @@ src/
 ├── status.py · faction_state.py              status ladders · per-faction state
 ├── talents.py · derived_stats.py            talent trees · sheet-time derived stats
 ├── pdf_sheet.py                             PDF export
+├── archive.py                               SQLite character archive (docs/ARCHIVE.md)
 ├── tables/*.json                            all rule tables (data, not code)
 ├── templates/*.html · assets/*              UI only (jinja2 + htmx + css)
 └── build_exe.py (repo root)                 cx_Freeze build of the desktop app
@@ -125,6 +126,23 @@ variant files are `<base>_<faction>.json`.
   bonuses, wound tracks, mental wounds, assets, Fame, Criminal Record.
   **Private:** none.
 
+### `src/archive.py` — the SQLite character archive
+
+Engine-side store (no UI imports); database in the dedicated `archive/`
+folder (`ARCHIVE_DIR`, `DB_PATH` = `archive/archive.db` under
+`tables.app_dir()`); full schema in [ARCHIVE.md](ARCHIVE.md). One row per
+character in `characters`, skills/talents in child tables, full
+`Lifepath.to_dict()` export in `characters.json`.
+
+- **Public:** `ARCHIVE_DIR`, `DB_PATH`, `SCHEMA_VERSION`, `SCHEMA`,
+  `EDITABLE_TEXT`, `EDITABLE_INT`, `EDITABLE_FIELDS`, `MIRRORED_IN_JSON`,
+  `connect()`, `save(lifepath, name, tags, notes) -> id`,
+  `list_characters(search, faction)`, `get(character_id)`,
+  `faction_filter()`, `update(character_id, fields)`,
+  `delete(character_id)`, `apply_archive_columns(character, row)`,
+  `stats()`.
+- **Private:** `_now()`, `_like(value)` (LIKE escaping).
+
 ## `src/decisions/` — the D1–D8 state machine
 
 Package contract in `decisions/__init__.py`. Public per module:
@@ -168,10 +186,13 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `actions.py` | handlers `roll/option/reroll/extra/test/apply`, `HANDLERS`, `dispatch(lifepath, action, form)` | — |
 | `forms.py` | `choices_for(decision, character, form)`, `attribute_values(character, form)`, `read_answers(decision, character, form)` | — |
 | `session.py` | `SessionStore` (`current` property, `start(life_points, point_buy)`, `reset()`), singleton `sessions` | `_lifepath` |
+| `archive_views.py` | blueprint `bp` (`url_prefix="/archive"`, registered on the app in `app.py`); routes `list` (`GET /archive/`), `save` (`GET /archive/save`), `stats` (`GET /archive/stats`), `detail` (`GET /archive/<cid>`), `edit` (`POST /archive/<cid>/edit`), `delete` (`POST .../delete`), `load` (`POST .../load`), `export_json` (`GET .../export`) | `_archived_lifepath(row)` |
 
 Templates (`src/templates/`): `home.html`, `start_attributes.html`,
 `decision.html`, `character.html`, `sidebar.html`, `sheet_pdf.html`,
-`copyright.html`; assets `htmx.min.js` (vendored), `style.css`, logos.
+`copyright.html`, `archive.html` (list/search), `archive_detail.html`
+(view/edit), `archive_stats.html` (charts); assets `htmx.min.js` (vendored),
+`style.css`, logos.
 
 ## `src/gui/` — tkinter frontend
 

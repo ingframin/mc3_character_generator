@@ -18,6 +18,8 @@
                 {% if done %} | <b>Character complete.</b>{% else %} | <b>Character still in progress.</b>{% endif %}
                 | <a href="{{ url_for('sheet_pdf') }}" hx-boost="false">Download PDF</a>
                 | <a href="{{ url_for('export') }}" hx-boost="false">Export as JSON</a>
+                | <a href="{{ url_for('archive.save') }}">Archive this character</a>
+                | <a href="{{ url_for('archive.list') }}">Character archive</a>
             </p>
 
             <h2>Overview</h2>
