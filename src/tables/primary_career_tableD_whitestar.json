@@ -1,0 +1,74 @@
+[
+ {
+   "roll": 1,
+   "career": "Governance (Corporate Executive)",
+   "core": "Corporate Executive",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 2,
+   "career": "Governance (Corporate Executive)",
+   "core": "Corporate Executive",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 3,
+   "career": "Ship Crew",
+   "core": "Ship Crew",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 4,
+   "career": "Ship Crew",
+   "core": "Ship Crew",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 5,
+   "career": "Intelligence (operative)",
+   "core": "Intelligence (operative)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 6,
+   "career": "Intelligence (operative)",
+   "core": "Intelligence (operative)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ }
+]

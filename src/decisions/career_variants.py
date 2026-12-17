@@ -3,7 +3,27 @@
 import tables
 
 from dice import d6
+from errors import DecisionError
 from .career_tables import match_career_key, roll_in_table
+
+COLUMNS = ("A", "B", "C", "D")
+
+
+def _core_career(name: str) -> dict:
+    """The core-book career a Whitestar sub-table points at: the Whitestar
+    columns carry the Federation's own career names, not the core ones."""
+    wanted = name.lower()
+    for column in COLUMNS:
+        for row in tables.career_table(None, column):
+            if row["career"].lower() == wanted:
+                return dict(row)
+    raise DecisionError(f"No core career named {name}")
+
+
+def _whitestar_blocks(variants: dict) -> dict:
+    """Sub-career blocks; a "core" entry is filled in from the core table."""
+    return {name: _core_career(name) if block == "core" else block
+            for name, block in variants.items()}
 
 
 class CareerVariants:
@@ -73,8 +93,35 @@ class CareerVariants:
             resolved["sub_name"] = srow["variant"]
             resolved["officer_rule"] = bool(entry.get("officer_rule"))
 
+    @staticmethod
+    def _whitestar(character, resolved: dict):
+        row = resolved.get("data") or {}
+        if row.get("core"):
+            core = _core_career(row["core"])
+            resolved["data"] = {**core, "career": row["career"]}
+        career = resolved.get("career")
+        if not career:
+            return
+        variants = tables.career_variants_whitestar()
+        key = match_career_key(variants, career)
+        if not key:
+            return
+        entry = variants[key]
+        sub_roll = d6()
+        srow = roll_in_table(entry["table"], sub_roll)
+        blocks = _whitestar_blocks(entry["variants"])
+        resolved["sub_variants"] = blocks
+        resolved["sub_roll"] = sub_roll
+        resolved["sub_name"] = srow["variant"]
+        resolved["officer_rule"] = bool(entry.get("officer_rule"))
+        block = blocks.get(srow["variant"])
+        if isinstance(block, dict):
+            # the family heading carries no stat block of its own
+            resolved["data"] = {**block, "career": career}
+
     _HANDLERS = {
         "Mishima": _mishima,
         "Capitol": _capitol,
         "Bauhaus": _bauhaus,
+        "Whitestar": _whitestar,
     }

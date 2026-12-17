@@ -196,6 +196,26 @@ def _equipment(character, mech: dict) -> None:
         character.add_equipment(item)
 
 
+def _fcc(character, mech: dict) -> None:
+    """Federation Commendations for Contribution (Whitestar)."""
+    character.whitestar.add_commendations(mech["fcc"])
+
+
+def _chronicle_points(character, mech: dict) -> None:
+    character.chronicle_points += mech["chronicle_points"]
+    character.log(f"Chronicle points {mech['chronicle_points']:+d} "
+                  f"(now {character.chronicle_points})")
+
+
+def _whitestar_criminal_record(character, mech: dict) -> None:
+    character.whitestar.gain_criminal_record()
+
+
+def _whitestar_fired(character, mech: dict) -> None:
+    character.whitestar.record_firing(
+        character.careers[-1] if character.careers else None)
+
+
 #: every event effect, in the order the events list them
 EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("lp"), _life_points),
@@ -221,6 +241,10 @@ EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("reserves"), _reserves),
     Effect(_truthy("assets"), _assets),
     Effect(_truthy("equipment"), _equipment),
+    Effect(_truthy("fcc"), _fcc),
+    Effect(_truthy("chronicle_points"), _chronicle_points),
+    Effect(_truthy("whitestar_criminal_record"), _whitestar_criminal_record),
+    Effect(_truthy("whitestar_fired"), _whitestar_fired),
 )
 
 

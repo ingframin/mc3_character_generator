@@ -271,6 +271,15 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             character.capitol.add_fame(career["fame"])
         if career.get("expunge_criminal_record"):
             character.capitol.expunge_criminal_record()
+        if character.faction == "Whitestar":
+            # moving into an Iconic Career earns one Federation Commendation
+            character.whitestar.add_commendations(
+                1, f"moved into the Iconic Career {career['career']}")
+            if career.get("corruption_soak"):
+                character.capitol.corruption_soak_delta += \
+                    career["corruption_soak"]
+                character.log(f"Corruption Soak "
+                              f"{career['corruption_soak']:+d}")
 
     @staticmethod
     def _apply_career_record(character, career: dict, result: dict):

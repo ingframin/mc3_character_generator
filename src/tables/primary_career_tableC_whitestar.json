@@ -1,0 +1,74 @@
+[
+ {
+   "roll": 1,
+   "career": "Preservation (Medical – First Responder)",
+   "core": "Medical (first responder)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 2,
+   "career": "Preservation (Medical – First Responder)",
+   "core": "Medical (first responder)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 3,
+   "career": "Renewal (Academic – Researcher)",
+   "core": "Academic (researcher)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 4,
+   "career": "Renewal (Academic – Researcher)",
+   "core": "Academic (researcher)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 5,
+   "career": "Preservation (Media)",
+   "core": "Media (reporter)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 6,
+   "career": "Preservation (Media)",
+   "core": "Media (reporter)",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ }
+]

@@ -12,6 +12,7 @@ import tables
 from errors import DecisionError, not_enough_life_points
 from faction_state import BauhausState, CapitolState, MishimaState
 from faction_state import CybertronicState
+from faction_state import WhitestarState
 
 
 @dataclass
@@ -67,6 +68,7 @@ class Character:
         self.capitol = CapitolState(journal=self.background)
         self.bauhaus = BauhausState()
         self.cybertronic = CybertronicState()
+        self.whitestar = WhitestarState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -256,4 +258,5 @@ class Character:
             **self.capitol.to_dict(),
             **self.bauhaus.to_dict(),
             **self.cybertronic.to_dict(),
+            **self.whitestar.to_dict(),
         }

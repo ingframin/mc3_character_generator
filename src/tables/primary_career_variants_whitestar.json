@@ -1,0 +1,675 @@
+{
+  "Organisation": {
+    "table": [
+      {
+        "roll": [
+          1,
+          2
+        ],
+        "variant": "Corporate Worker"
+      },
+      {
+        "roll": 3,
+        "variant": "Administrator"
+      },
+      {
+        "roll": 4,
+        "variant": "Allotment Minister"
+      },
+      {
+        "roll": 5,
+        "variant": "Facilities Divisor"
+      },
+      {
+        "roll": 6,
+        "variant": "Commissioner"
+      }
+    ],
+    "variants": {
+      "Corporate Worker": "core",
+      "Administrator": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 3,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Education",
+          "Lifestyle",
+          "Observation"
+        ],
+        "elective skills": [
+          "Linguistics",
+          "Resistance",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Education",
+          "Lifestyle",
+          "Observation",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Functional regional clothing"
+        ],
+        "earnings": 2
+      },
+      "Allotment Minister": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": [
+          "Education",
+          "Observation",
+          "Persuade"
+        ],
+        "elective skills": [
+          "Command",
+          "Lifestyle",
+          "Resistance"
+        ],
+        "signature skill": [
+          "Education",
+          "Observation",
+          "Persuade",
+          "Resistance"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Functional regional clothing",
+          "black notebook and pen"
+        ],
+        "earnings": 2
+      },
+      "Facilities Divisor": {
+        "note": "no attribute row printed in the book; attribute bonuses are zero",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 0,
+          "Awareness": 0,
+          "Coordination": 0,
+          "Intelligence": 0,
+          "Mental Strength": 0,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Acrobatics",
+          "Education",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Lifestyle",
+          "Persuade",
+          "Resistance"
+        ],
+        "signature skill": [
+          "Acrobatics",
+          "Education",
+          "Persuade",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Functional regional clothing",
+          "painkillers"
+        ],
+        "earnings": 2
+      },
+      "Commissioner": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 0,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 3
+        },
+        "mandatory skills": [
+          "Command",
+          "Education",
+          "Observation"
+        ],
+        "elective skills": [
+          "Insight",
+          "Persuade",
+          "Resistance"
+        ],
+        "signature skill": [
+          "Command",
+          "Education",
+          "Observation",
+          "Persuade"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Functional regional clothing"
+        ],
+        "earnings": 2
+      }
+    }
+  },
+  "Renewal (Technical)": {
+    "table": [
+      {
+        "roll": [
+          1,
+          2
+        ],
+        "variant": "Technical (Repairman)"
+      },
+      {
+        "roll": 3,
+        "variant": "Factory Worker"
+      },
+      {
+        "roll": 4,
+        "variant": "Patchwork Mekhanik"
+      },
+      {
+        "roll": 5,
+        "variant": "Kuznets"
+      },
+      {
+        "roll": 6,
+        "variant": "Inzhener"
+      }
+    ],
+    "variants": {
+      "Technical (Repairman)": "core",
+      "Factory Worker": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Lifestyle",
+          "Mechanics",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Observation",
+          "Pilot",
+          "Resistance"
+        ],
+        "signature skill": [
+          "Lifestyle",
+          "Mechanics",
+          "Pilot",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Basic tool kit",
+          "hard-wearing work uniform"
+        ],
+        "earnings": 1
+      },
+      "Patchwork Mekhanik": {
+        "note": "no attribute row printed in the book; attribute bonuses are zero",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 0,
+          "Awareness": 0,
+          "Coordination": 0,
+          "Intelligence": 0,
+          "Mental Strength": 0,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Education",
+          "Mechanics",
+          "Observation"
+        ],
+        "elective skills": [
+          "Pilot",
+          "Resistance",
+          "Sciences"
+        ],
+        "signature skill": [
+          "Education",
+          "Mechanics",
+          "Observation",
+          "Pilot"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Survival Kit (any one environment)",
+          "mini-torch",
+          "advanced repair kit"
+        ],
+        "earnings": 1
+      },
+      "Kuznets": {
+        "attribs": {
+          "Strength": 3,
+          "Physique": 2,
+          "Agility": 0,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Athletics",
+          "Mechanics",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Education",
+          "Observation",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Athletics",
+          "Mechanics",
+          "Resistance",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Blacksmith's hammer (cudgel)",
+          "hard-wearing work uniform and apron",
+          "blast visor"
+        ],
+        "earnings": 1
+      },
+      "Inzhener": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 1,
+          "Personality": 2
+        },
+        "mandatory skills": [
+          "Education",
+          "Mechanics",
+          "Sciences"
+        ],
+        "elective skills": [
+          "Observation",
+          "Persuade",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Education",
+          "Mechanics",
+          "Persuade",
+          "Sciences"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Hard-wearing work uniform",
+          "workshop"
+        ],
+        "earnings": 2
+      }
+    }
+  },
+  "Gathering": {
+    "table": [
+      {
+        "roll": [
+          1,
+          2,
+          3
+        ],
+        "variant": "Farmer/Frontiersman"
+      },
+      {
+        "roll": 4,
+        "variant": "Okhotnik"
+      },
+      {
+        "roll": 5,
+        "variant": "Razvedchik"
+      },
+      {
+        "roll": 6,
+        "variant": "Pilot"
+      }
+    ],
+    "variants": {
+      "Farmer/Frontiersman": "core",
+      "Okhotnik": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 0,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Observation",
+          "Ranged Weapons",
+          "Survival"
+        ],
+        "elective skills": [
+          "Athletics",
+          "Animal Handling",
+          "Resistance"
+        ],
+        "signature skill": [
+          "Animal Handling",
+          "Observation",
+          "Ranged Weapons",
+          "Survival"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Okhotnik 778 sniper rifle",
+          "survival kit (choose one environment)"
+        ],
+        "earnings": 1
+      },
+      "Razvedchik": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 1,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Athletics",
+          "Observation",
+          "Survival"
+        ],
+        "elective skills": [
+          "Ranged Weapons",
+          "Resistance",
+          "Stealth"
+        ],
+        "signature skill": [
+          "Athletics",
+          "Observation",
+          "Stealth",
+          "Survival"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Iron Hand autopistol",
+          "survival kit (choose one environment)",
+          "binoculars",
+          "Pioneer's Saw-Back"
+        ],
+        "earnings": 1
+      },
+      "Pilot": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Mechanics",
+          "Pilot",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Gunnery",
+          "Space",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Mechanics",
+          "Pilot",
+          "Resistance",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Enviro-suit",
+          "survival kit (choose one environment)"
+        ],
+        "earnings": 2
+      }
+    }
+  },
+  "Preservation (Military)": {
+    "officer_rule": true,
+    "table": [
+      {
+        "roll": [
+          1,
+          2,
+          3
+        ],
+        "variant": "Militia Regular"
+      },
+      {
+        "roll": 4,
+        "variant": "Militia Officer"
+      },
+      {
+        "roll": 5,
+        "variant": "Streltsy Gorodskiye"
+      },
+      {
+        "roll": 6,
+        "variant": "Streltsy Vyborniye"
+      }
+    ],
+    "variants": {
+      "Militia Regular": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": [
+          "Athletics",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Close Combat",
+          "Survival",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Athletics",
+          "Close Combat",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Bulletproof vest",
+          "medium military shoulder pads",
+          "combat helmet",
+          "Zhivotnoye infantry weapon"
+        ],
+        "earnings": 2
+      },
+      "Militia Officer": {
+        "note": "no attribute row printed in the book; attribute bonuses are zero",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 0,
+          "Awareness": 0,
+          "Coordination": 0,
+          "Intelligence": 0,
+          "Mental Strength": 0,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Command",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Persuade",
+          "Survival",
+          "Willpower"
+        ],
+        "signature skill": [
+          "Command",
+          "Persuade",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Bulletproof vest",
+          "medium military shoulder pads",
+          "combat helmet",
+          "Iron Hand autopistol"
+        ],
+        "earnings": 2
+      },
+      "Streltsy Gorodskiye": {
+        "note": "two attribute rows are printed for this career; the first is used here and the second (Strength 2, Physique 2, Agility 1, Awareness 1, Coordination 2, Intelligence 0, Mental Strength 2, Personality 1) is the extraction duplicate",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Close Combat",
+          "Ranged Weapons",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Gunnery",
+          "Heavy Weapons",
+          "Resistance"
+        ],
+        "officer elective skills": [
+          "Command",
+          "Observation",
+          "Persuade"
+        ],
+        "signature skill": [
+          "Close Combat",
+          "Ranged Weapons",
+          "Resistance",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "WF-01 Streltsy armour",
+          "Zhivotnoye infantry weapon"
+        ],
+        "earnings": 2
+      },
+      "Streltsy Vyborniye": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 0,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 1,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Ranged Weapons",
+          "Resistance",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Athletics",
+          "Close Combat",
+          "Survival"
+        ],
+        "officer elective skills": [
+          "Command",
+          "Insight",
+          "Persuade"
+        ],
+        "signature skill": [
+          "Ranged Weapons",
+          "Resistance",
+          "Willpower"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "WF-01 Streltsy armour",
+          "Zhivotnoye infantry weapon"
+        ],
+        "earnings": 2
+      }
+    }
+  }
+}

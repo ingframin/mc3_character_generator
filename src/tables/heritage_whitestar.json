@@ -1,0 +1,38 @@
+[
+  {
+    "roll": 1,
+    "Heritage Hotspot": "Western Europe",
+    "Orbital / Minor Heritage Location": "Asteroid Belt",
+    "Core Bunker": "Nova Zembla – Petropol"
+  },
+  {
+    "roll": 2,
+    "Heritage Hotspot": "Western Europe",
+    "Orbital / Minor Heritage Location": "Asteroid Belt",
+    "Core Bunker": "Nova Zembla – Belokamen"
+  },
+  {
+    "roll": 3,
+    "Heritage Hotspot": "Scandinavia",
+    "Orbital / Minor Heritage Location": "Luna Monitoring Station",
+    "Core Bunker": "Novozvedza"
+  },
+  {
+    "roll": 4,
+    "Heritage Hotspot": "Scandinavia",
+    "Orbital / Minor Heritage Location": "Luna Monitoring Station",
+    "Core Bunker": "Urgamal"
+  },
+  {
+    "roll": 5,
+    "Heritage Hotspot": "Urals",
+    "Orbital / Minor Heritage Location": "Reclamation Vessel",
+    "Core Bunker": "Vostmor"
+  },
+  {
+    "roll": 6,
+    "Heritage Hotspot": "Urals",
+    "Orbital / Minor Heritage Location": "Reclamation Vessel",
+    "Core Bunker": "Zlogora"
+  }
+]

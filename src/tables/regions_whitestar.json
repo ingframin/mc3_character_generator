@@ -1,0 +1,177 @@
+[
+  {
+    "region": "Whitestar Bunker – Luna City",
+    "Attribute Bonus": ["Mental Strength", "Personality"],
+    "skills": ["Education", "Thievery"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "black market connections within the Bunker"},
+    "items": [
+      "A portfolio of schematics and engineering designs",
+      "several tattered tabloid magazines from various corporations",
+      "a collection of letters from a distant relative on Earth",
+      "a jar of sticky confectionaries"
+    ]
+  },
+  {
+    "region": "Motherland",
+    "Attribute Bonus": ["Mental Strength", "Physique"],
+    "skills": ["Athletics", "Survival"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "A rough map detailing an underground route that connects several Strongholds",
+      "a basic survival kit for travel underground",
+      "an ancestor's recipe book of various mushroom dishes"
+    ]
+  },
+  {
+    "region": "Central Europe",
+    "Attribute Bonus": ["Intelligence", "Physique"],
+    "skills": ["Mechanics", "Survival"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "an item of technology or production facility that has not yet been disclosed to Whitestar"},
+    "items": [
+      "A charred and barely legible map of pre-Exodus Europe",
+      "a basic survival kit for travel through the Wastelands",
+      "a chipped statuette of a pre-Exodus cult icon"
+    ]
+  },
+  {
+    "region": "Western Europe",
+    "Attribute Bonus": ["Physique", "Strength"],
+    "skills": ["Survival", "Willpower"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "Whitestar handgun",
+      "passage booked on an underground transport circuit to Kosmograd",
+      "a pock-marked respirator"
+    ]
+  },
+  {
+    "region": "Scandinavia",
+    "Attribute Bonus": ["Awareness", "Physique"],
+    "skills": ["Survival", "Treatment"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "Whitestar handgun",
+      "a basic medical kit with hypothermia treatment medicine",
+      "a military compass"
+    ]
+  },
+  {
+    "region": "Urals",
+    "Attribute Bonus": ["Agility", "Physique"],
+    "skills": ["Observation", "Survival"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "a black market in items illegally recovered from the rad zones"},
+    "items": [
+      "A basic set of climbing gear",
+      "battered textbooks that are a heritage of your family's ancestry",
+      "a Whitestar handgun"
+    ]
+  },
+  {
+    "region": "Luna Monitoring Station",
+    "Attribute Bonus": ["Agility", "Personality"],
+    "skills": ["Mechanics", "Pilot"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "Your dad's old wrench (cudgel)",
+      "a shiny belt buckle imprinted with an old version of another faction's logo",
+      "travel pass to Earth aboard a Whitestar transport",
+      "a chipped miniature telescope"
+    ]
+  },
+  {
+    "region": "Asteroid Belt",
+    "Attribute Bonus": ["Coordination", "Intelligence"],
+    "skills": ["Resistance", "Sciences"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "an item of technology or production facility that has not yet been disclosed to Whitestar"},
+    "items": [
+      "A cabin class ticket to Luna – fifty percent paid",
+      "a globe of the asteroid made from semi-precious metals",
+      "a colonial survival kit",
+      "a single handheld short wave radio with an expired battery"
+    ]
+  },
+  {
+    "region": "Reclamation Vessel",
+    "Attribute Bonus": ["Awareness", "Personality"],
+    "skills": ["Education", "Persuade"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "Black Market connections that deal in contraband and unsanctioned goods"},
+    "items": [
+      "A piece of battered pre-Fall tech that no longer functions",
+      "several letters from a minor acquaintance made within another faction",
+      "a well-worn vacuum suit"
+    ]
+  },
+  {
+    "region": "Nova Zembla – Petropol",
+    "Attribute Bonus": ["Mental Strength", "Personality"],
+    "skills": ["Lifestyle", "Thievery"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "Black Market connections that deal in contraband and unsanctioned goods"},
+    "items": [
+      "A badge or pin proclaiming loyalty to a metro faction",
+      "a notched and worn heirloom machete",
+      "a basic medkit"
+    ]
+  },
+  {
+    "region": "Nova Zembla – Belokamen",
+    "Attribute Bonus": ["Intelligence", "Physique"],
+    "skills": ["Education", "Lifestyle"],
+    "earnings": {"die": 20, "dark_symmetry_icon": true,
+                 "cause": "criminal activity that supposedly should not exist inside the white halls"},
+    "items": [
+      "A badge or pin connecting you to one of the many committees or bureaus",
+      "a minor religious artefact recovered from the Cathedral of Dormition",
+      "a protective suit that is proof against light acid storms"
+    ]
+  },
+  {
+    "region": "Novozvedza",
+    "Attribute Bonus": ["Coordination", "Physique"],
+    "skills": ["Pilot", "Survival"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "A well-used grappling hook and rope",
+      "heirloom pilot goggles",
+      "a basic survival kit"
+    ]
+  },
+  {
+    "region": "Urgamal",
+    "Attribute Bonus": ["Strength", "Personality"],
+    "skills": ["Mechanics", "Persuade"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "An expired traders pass",
+      "a much-thumbed photograph of a visiting corporate celebrity",
+      "a basic mechanic's toolbox"
+    ]
+  },
+  {
+    "region": "Vostmor",
+    "Attribute Bonus": ["Agility", "Physique"],
+    "skills": ["Acrobatics", "Survival"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "An old, pre-Exodus naval chart",
+      "a flare gun with two Reloads",
+      "an engraved telescope heirloom"
+    ]
+  },
+  {
+    "region": "Zlogora",
+    "Attribute Bonus": ["Intelligence", "Physique"],
+    "skills": ["Education", "Medicine"],
+    "earnings": {"die": 6, "increase": [4, 5, 6]},
+    "items": [
+      "A letter from the Tsarina inviting an ancestor to an honorary dinner",
+      "the uniform of a Streltsy officer bequeathed by a relative",
+      "a favour owed by an important member of staff within Mertruka Base"
+    ]
+  }
+]

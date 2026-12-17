@@ -69,11 +69,24 @@ CYBERTRONIC_STATUS_RANK: dict[str, int] = {
     "TIFF, SWI": 1,
 }
 
+# Whitestar replaces the core status table with its own 2d6 statuses. Social
+# standing reflects community contribution: the ladder runs from those who
+# gather and renew up to those who govern and counsel.
+WHITESTAR_STATUS_RANK: dict[str, int] = {
+    "Those Who Gather": 0,
+    "Those Who Renew": 1,
+    "Those Who Preserve": 2,
+    "Those Who Organise": 3,
+    "Those Who Govern": 4,
+    "Those Who Counsel": 5,
+}
+
 _FACTION_RANKS: dict[str, dict[str, int]] = {
     "Mishima": MISHIMA_STATUS_RANK,
     "Capitol": CAPITOL_STATUS_RANK,
     "Bauhaus": BAUHAUS_STATUS_RANK,
     "Cybertronic": CYBERTRONIC_STATUS_RANK,
+    "Whitestar": WHITESTAR_STATUS_RANK,
 }
 
 #: every status name of every faction, for "Status" prerequisites
@@ -81,6 +94,7 @@ ALL_STATUS_RANK: dict[str, int] = {
     **STATUS_RANK, **MISHIMA_STATUS_RANK,
     **CAPITOL_STATUS_RANK, **BAUHAUS_STATUS_RANK,
     **CYBERTRONIC_STATUS_RANK,
+    **WHITESTAR_STATUS_RANK,
 }
 
 
