@@ -4,6 +4,7 @@ import tables
 
 from dice import d6, d20
 
+from . import heretic
 from .event_mech import resolve_mech_random
 from .career_variants import CareerVariants
 
@@ -36,4 +37,5 @@ class CareerRoller:
             out["event_mech"] = resolve_mech_random(mech, resolved)
         if character.faction == "Mishima":
             out["persecution_roll"] = d20()
+        out.update(heretic.career_events(character))
         return out

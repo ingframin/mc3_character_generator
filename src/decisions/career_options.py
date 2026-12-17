@@ -1,5 +1,6 @@
 """Option lists for the primary career decision."""
 
+from . import heretic
 from .career_tables import career_rows, free_career_names
 from .career_rules import BauhausEmployment
 
@@ -71,6 +72,7 @@ class CareerOptions:
             character, excluded=(lambda name: name == "Unemployed")
             if had_unemp else None,
             dishonour_pricing=False)
+        out = heretic.career_options(character, out)
         return out
 
     @staticmethod
@@ -88,6 +90,7 @@ class CareerOptions:
             out.append({"id": "free|Military (basic)",
                         "label": "Military (basic) (free: Reservist)",
                         "lp": 0, "action": "pick"})
+        out = heretic.career_options(character, out)
         return out
 
     def _standard_options(self, character) -> list[dict]:
@@ -111,4 +114,5 @@ class CareerOptions:
                     out.append({"id": f"free|{name}",
                                  "label": f"{name} (free career from education)",
                                  "lp": 0, "action": "pick"})
+        out = heretic.career_options(character, out)
         return out

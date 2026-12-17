@@ -110,6 +110,8 @@ RULES: tuple[Rule, ...] = (
          lambda character, prereq: True),
     Rule(_equals("Brotherhood only", "Brotherhood"), _faction_is),
     Rule(_equals(*FACTIONS), _faction_is),
+    # the Dark Soul book: a Heretic is an affiliation, not a birth faction
+    Rule(_equals("Heretic"), _faction_is),
     Rule(_equals("Mystic talent"), _is_mystic),
     # Mishima faction prerequisites (caste / Mishima status ladder)
     Rule(_equals("Any Samurai", "Samurai"),

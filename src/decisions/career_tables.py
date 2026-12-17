@@ -27,6 +27,8 @@ def career_row(career_name: str, faction: str | None = None) -> tuple[str, dict]
         for row in career_rows(column, faction):
             if career_name in row["career"] or row["career"] == career_name:
                 return column, row
+    if career_name in tables.heretic_careers():
+        return "-", tables.heretic_careers()[career_name]
     raise DecisionError(f"Unknown career: {career_name}")
 
 
