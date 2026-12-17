@@ -310,6 +310,23 @@ label.inline {
     margin: 12px 0;
 }
 
+/* Decisions offering many picks (Decision 2, 5, the career tables) have
+   labels of very different lengths: lay the buttons out as a uniform grid
+   instead of ragged inline buttons. The template adds the class whenever
+   a step offers more than six options. */
+.actions.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+
+.actions.options-grid button {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
 /* ---------- tables ---------- */
 
 table.result,

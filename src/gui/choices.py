@@ -9,7 +9,8 @@ them.
 import tkinter as tk
 from tkinter import ttk
 
-from decisions.choices import budget_groups, exclusive_pairs
+from decisions.choices import (budget_groups, exclusive_pairs,
+                               show_if_conditions)
 from gui.theme import theme_listbox
 
 
@@ -27,6 +28,11 @@ class ChoicePanel:
         #: spec pairs whose answers must differ, and the budget clamps
         self._exclusive: list[tuple[str, str]] = []
         self._clamps: list = []
+        #: spec name -> row frame, and the spec names in render order
+        self._rows: dict[str, object] = {}
+        self._order: list[str] = []
+        #: (spec name, condition) of the picks shown only for some answers
+        self._show_if: list[tuple[str, dict]] = []
 
     # -- rendering -------------------------------------------------------
 
@@ -37,11 +43,15 @@ class ChoicePanel:
         if budget_total is not None:
             for group_specs in budget_groups(specs).values():
                 self._wire_budget(group_specs, budget_total)
+        self._wire_show_if(specs)
+        self._update_visibility()
 
     def _render_spec(self, spec: dict):
         kind, name = spec["kind"], spec["name"]
         row = ttk.Frame(self.frame, style="Panel.TFrame")
         row.pack(fill="x", pady=2)
+        self._rows[name] = row
+        self._order.append(name)
         ttk.Label(row, text=spec["label"], style="Panel.TLabel",
                   wraplength=560).pack(anchor="w")
         if kind == "select":
@@ -149,6 +159,7 @@ class ChoicePanel:
                 self.sync_pair(first, second)
         for clamp in self._clamps:
             clamp()
+        self._update_visibility()
         self.on_change()
 
     # -- input constraints ------------------------------------------------
@@ -208,6 +219,58 @@ class ChoicePanel:
         if current not in values and values:
             widget.set(values[0])
         self.on_change()
+
+    # -- conditional picks (show_if) ----------------------------------------
+
+    def _wire_show_if(self, specs: list[dict]):
+        """Show a pick only while another answer has a given value."""
+        for name, condition in show_if_conditions(specs):
+            if name not in self._rows:
+                continue
+            self._show_if.append((name, condition))
+            for controller in condition:
+                if controller in self.widgets:
+                    self.widgets[controller][1].bind(
+                        "<<ComboboxSelected>>",
+                        lambda event: self._on_controller_change(), add="+")
+
+    def _on_controller_change(self):
+        self._update_visibility()
+        self.on_change()
+
+    def _update_visibility(self):
+        """Pack the conditional rows whose condition holds, in spec order."""
+        for name, _condition in self._show_if:
+            row = self._rows.get(name)
+            if row is not None and row.winfo_manager():
+                row.pack_forget()
+        for name, condition in self._show_if:
+            row = self._rows.get(name)
+            if row is None:
+                continue
+            visible = all(
+                controller in self.widgets
+                and self.widgets[controller][1].get() == expected
+                for controller, expected in condition.items())
+            if not visible:
+                continue
+            before = self._next_packed_row(name)
+            if before is not None:
+                row.pack(before=before, fill="x", pady=2)
+            else:
+                row.pack(fill="x", pady=2)
+
+    def _next_packed_row(self, name: str):
+        """The next row after `name` (in spec order) that is currently packed."""
+        try:
+            index = self._order.index(name)
+        except ValueError:
+            return None
+        for other in self._order[index + 1:]:
+            row = self._rows.get(other)
+            if row is not None and row.winfo_manager():
+                return row
+        return None
 
     def _number(self, name: str) -> int:
         try:

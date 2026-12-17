@@ -73,3 +73,14 @@ def budget_groups(specs: list[dict]) -> dict[str, list[dict]]:
         if group:
             groups.setdefault(group, []).append(spec)
     return groups
+
+
+def show_if_conditions(specs: list[dict]) -> list[tuple[str, dict]]:
+    """Specs shown only while another answer has a given value, in spec order.
+
+    A spec declares it with "show_if": {"<other spec>": "<value>"} (Decision 8:
+    the attribute picks depend on the chosen increase mode). The interfaces
+    hide the spec until the condition holds, so only the answers the chosen
+    mode needs are visible and required."""
+    return [(spec["name"], spec["show_if"]) for spec in specs
+            if spec.get("show_if")]

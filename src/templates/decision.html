@@ -56,7 +56,7 @@
                 </div>
                 {% endif %}
                 <h2>Or spend Life points</h2>
-                <form method="POST" class="actions">
+                <form method="POST" class="actions{% if options | length > 6 %} options-grid{% endif %}">
                     <input type="hidden" name="action" value="option">
                     {% for opt in options %}
                     <button type="submit" name="option_id" value="{{ opt.id }}"
@@ -97,7 +97,7 @@
             <form method="POST" class="choices-form" data-rules='{{ form_rules | tojson }}'>
                 <input type="hidden" name="action" value="{{ form_action }}">
                 {% for spec in choices %}
-                <div class="choice">
+                <div class="choice"{% if spec.show_if %} data-show-if='{{ spec.show_if | tojson }}'{% endif %}>
                     <label><b>{{ spec.label }}</b></label><br>
                     {% if spec.kind == 'select' %}
                     <select name="{{ spec.name }}" data-required="1">
@@ -147,11 +147,26 @@
                 return el ? (parseInt(el.value, 10) || 0) : 0;
             }
 
+            // ---- conditional picks (show_if): only the answers the chosen
+            // mode needs are visible and required ----
+            function updateVisibility() {
+                form.querySelectorAll("[data-show-if]").forEach(function (div) {
+                    var cond = JSON.parse(div.dataset.showIf || "{}");
+                    var visible = Object.keys(cond).every(function (name) {
+                        var el = form.querySelector('[name="' + name + '"]');
+                        return el && el.value === cond[name];
+                    });
+                    div.hidden = !visible;
+                });
+            }
+
             // ---- submit gating: no wrong or incomplete submissions ----
             function gate() {
                 if (!submitBtn) return;
                 var ok = true;
                 form.querySelectorAll("select[data-required]").forEach(function (sel) {
+                    var holder = sel.closest("[data-show-if]");
+                    if (holder && holder.hidden) return;
                     if (!sel.value) ok = false;
                 });
                 form.querySelectorAll("input[type=checkbox][data-count]").forEach(function (cb) {
@@ -161,7 +176,10 @@
                 submitBtn.disabled = !ok;
             }
             form.querySelectorAll("select").forEach(function (sel) {
-                sel.addEventListener("change", gate);
+                sel.addEventListener("change", function () {
+                    updateVisibility();
+                    gate();
+                });
             });
 
             // ---- exact-count checkbox groups ----
@@ -261,6 +279,7 @@
                 cb.addEventListener("change", function () { updateBudget(); gate(); });
             });
 
+            updateVisibility();
             updateBudget();
             gate();
         })();

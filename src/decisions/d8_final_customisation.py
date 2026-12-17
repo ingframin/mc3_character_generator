@@ -50,17 +50,21 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
     @staticmethod
     def _attribute_specs(character) -> list[dict]:
         names = list(character.attributes)
+        one, two = "one attribute +2", "two attributes +1 each"
         return [
             {"name": "attr_mode", "label": "Attribute increases",
              "kind": "select", "count": 1,
-             "options": ["one attribute +2", "two attributes +1 each"]},
+             "options": [one, two]},
             {"name": "attr_one", "label": "Attribute to increase by 2",
-             "kind": "select", "count": 1, "options": names},
+             "kind": "select", "count": 1, "options": names,
+             "show_if": {"attr_mode": one}},
             {"name": "attr_two_a", "label": "First attribute to increase by 1",
              "kind": "select", "count": 1, "options": names,
-             "distinct_from": "attr_two_b"},
+             "distinct_from": "attr_two_b",
+             "show_if": {"attr_mode": two}},
             {"name": "attr_two_b", "label": "Second attribute to increase by 1",
-             "kind": "select", "count": 1, "options": names},
+             "kind": "select", "count": 1, "options": names,
+             "show_if": {"attr_mode": two}},
         ]
 
     @staticmethod
