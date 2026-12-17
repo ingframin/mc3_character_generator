@@ -233,6 +233,15 @@ button[disabled] {
     margin: 12px 0;
 }
 
+.notice {
+    background-color: var(--surface-2);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+
 /* ---------- forms ---------- */
 
 input,

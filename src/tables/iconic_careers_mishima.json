@@ -56,9 +56,9 @@
     "prerequisites": ["Mishima", "Any Commoner", "Education Expertise 2", "Lifestyle Expertise 1"],
     "difficulty": 2,
     "mandatory skills": ["Education", "Lifestyle", "Persuade"],
-    "elective skills": ["Mechanics", "Science", "Education"],
-    "signature skill": ["Education", "Lifestyle", "Mechanics", "Science"],
-    "talents": "Two talents from Education, Lifestyle, Mechanics, or Science",
+    "elective skills": ["Mechanics", "Sciences", "Education"],
+    "signature skill": ["Education", "Lifestyle", "Mechanics", "Sciences"],
+    "talents": "Two talents from Education, Lifestyle, Mechanics, or Sciences",
     "earnings": 5,
     "equipment": ["Symbol of office", "Ten Assets"],
     "special": "Regarded as having a higher social status than any other commoner."

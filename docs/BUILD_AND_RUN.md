@@ -135,6 +135,15 @@ selftest OK: Selftest Character, faction Freelancer, age 21, ...
 Anything else in the output (a traceback, `AssertionError`) means something
 is broken: fix it before building the .exe.
 
+There is also a unit-test suite (stdlib `unittest`, no extra packages) under
+`tests/` — `tests/test_iconic_career.py` covers joining an Iconic Career end
+to end, including the message shown when the entry test fails. Run it from the
+repository root with:
+
+```text
+> .venv\Scripts\python -m unittest discover -s tests -v
+```
+
 ## Building the Windows executable
 
 From the repository root, with the virtual environment installed:

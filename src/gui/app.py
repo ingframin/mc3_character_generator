@@ -25,9 +25,11 @@ class LifepathGUI:
 
         self.lp: Lifepath | None = None
         self.error: str | None = None
+        self.notice: str | None = None
         self.panel: ChoicePanel | None = None
         self.attr_spins: dict[str, ttk.Spinbox] = {}
         self.error_label: ttk.Label | None = None
+        self.notice_label: ttk.Label | None = None
         self.apply_btn: ttk.Button | None = None
 
         self._build_frame()
@@ -71,14 +73,22 @@ class LifepathGUI:
     def set_error(self, message: str | None):
         self.error = message
 
+    def set_notice(self, message: str | None):
+        self.notice = message
+
     def _make_error_label(self, parent):
-        """Persistent error banner: updated in place so a failed action never
+        """Persistent status banners: updated in place so a failed action never
         rebuilds (and resets) the rest of the form."""
         style = "Error.TLabel" if self.error else "TLabel"
         self.error_label = ttk.Label(parent, text=self.error or "",
                                      style=style, wraplength=600)
         self.error_label.pack(anchor="w",
                               pady=(0, 6) if self.error else 0)
+        notice_style = "Notice.TLabel" if self.notice else "TLabel"
+        self.notice_label = ttk.Label(parent, text=self.notice or "",
+                                      style=notice_style, wraplength=600)
+        self.notice_label.pack(anchor="w",
+                               pady=(0, 6) if self.notice else 0)
 
     def _show_error(self, message: str):
         """Show an error without rebuilding the form."""
@@ -90,6 +100,7 @@ class LifepathGUI:
 
     def _attempt(self, command) -> bool:
         """Run a lifepath command; a rule violation is shown, not raised."""
+        self.set_notice(None)
         try:
             command()
         except (DecisionError, ValueError) as exc:
@@ -113,6 +124,7 @@ class LifepathGUI:
         self.panel = None
         self.apply_btn = None
         self.error_label = None
+        self.notice_label = None
         try:
             self._render_step()
         except (DecisionError, ValueError) as exc:
@@ -188,11 +200,13 @@ class LifepathGUI:
     def do_start(self, life_points: int, point_buy: bool):
         self.lp = Lifepath(life_points=life_points, point_buy=point_buy)
         self.set_error(None)
+        self.set_notice(None)
         self.refresh()
 
     def do_new(self):
         self.lp = None
         self.set_error(None)
+        self.set_notice(None)
         self.refresh()
 
     # ---------- Decision 1: attributes -------------------------------------
@@ -364,7 +378,11 @@ class LifepathGUI:
         self._attempt(lambda: self.lp.run_extra_action(extra["id"]))
 
     def do_test(self):
-        self._attempt(lambda: self.lp.run_entry_test(self._answers()))
+        def run():
+            self.lp.run_entry_test(self._answers())
+            # a failed test advances to the hub; surface why on the new page
+            self.set_notice(self.lp.pop_notice())
+        self._attempt(run)
 
     def do_apply(self):
         def apply():
@@ -378,6 +396,7 @@ class LifepathGUI:
             return
         self.lp.undo()
         self.set_error(None)
+        self.set_notice(None)
         self.refresh()
 
     # ---------- finished character screen -------------------------------------

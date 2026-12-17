@@ -13,7 +13,7 @@
       "Accountant": {
         "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 3, "Mental Strength": 2, "Personality": 1},
         "mandatory skills": ["Education", "Lifestyle", "Persuade"],
-        "elective skills": ["Observation", "Science", "Lifestyle"],
+        "elective skills": ["Observation", "Sciences", "Lifestyle"],
         "signature skill": ["Education", "Lifestyle", "Observation", "Persuade"],
         "talents": ["Select one talent from Mandatory Skills"],
         "equipment": ["Expensive business suit", "comptograph", "five assets"],

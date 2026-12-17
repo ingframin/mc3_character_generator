@@ -16,7 +16,7 @@ from contextlib import contextmanager
 
 from data_model import Character
 from decisions.base import Decision
-from decisions.d7_iconic_fail import D7IconicFail
+from decisions.d7_iconic_fail import D7IconicFail, fail_notice
 from decisions.registry import FIRST_STEP, build, next_key
 from errors import DecisionError, not_enough_life_points
 
@@ -27,6 +27,7 @@ class Lifepath:
         self.point_buy = point_buy
         self.character = Character(life_points, point_buy)
         self.history: list[dict] = []
+        self.notice: str | None = None
         self.current: Decision | None = build(FIRST_STEP, self.character, life_points)
         self.done = False
 
@@ -84,8 +85,19 @@ class Lifepath:
         with self._lp_rollback(decision):
             test = decision.run_test(self.character, choices)
         if not test["passed"]:
-            self.commit_iconic_fail()
+            result = {"lp_spent": decision.pending_lp, "test": test}
+            if decision.result:
+                result["career"] = decision.result.get("career")
+            self.commit_iconic_fail(result)
+            self.notice = fail_notice(result)
         return test
+
+    def pop_notice(self) -> str | None:
+        """The pending player-facing notice (e.g. a failed entry test),
+        cleared by reading it."""
+        notice = self.notice
+        self.notice = None
+        return notice
 
     def apply_current(self, choices: dict, values: dict | None = None):
         """Confirm the current step with the player's answers and advance."""
@@ -103,11 +115,12 @@ class Lifepath:
         self.history.append({"key": decision.key, "input": data})
         self._advance()
 
-    def commit_iconic_fail(self):
+    def commit_iconic_fail(self, result: dict | None = None):
         """Record Life points lost on a failed iconic entry test."""
         decision = self._decision()
-        data = {"result": {"lp_spent": decision.pending_lp}, "choices": {},
-                "lp_spent": 0}
+        if result is None:
+            result = {"lp_spent": decision.pending_lp}
+        data = {"result": result, "choices": {}, "lp_spent": 0}
         D7IconicFail().apply(self.character, data)
         self.history.append({"key": "iconic_fail", "input": data})
         self._advance()

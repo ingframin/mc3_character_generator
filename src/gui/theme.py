@@ -76,6 +76,9 @@ def apply_theme(root: tk.Tk):
     style.configure("Error.TLabel", background=t["danger_bg"],
                     foreground=t["danger"], borderwidth=1,
                     relief="solid", padding=(10, 6))
+    style.configure("Notice.TLabel", background=t["surface2"],
+                    foreground=t["accent"], borderwidth=1,
+                    relief="solid", padding=(10, 6))
 
     style.configure("TSpinbox", fieldbackground=t["surface2"],
                     background=t["surface2"], foreground=t["text"],

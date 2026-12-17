@@ -23,6 +23,7 @@
                 | <a href="{{ url_for('undo') }}">Undo last step</a>
             </p>
             {% if error %}<div class="error">{{ error }}</div>{% endif %}
+            {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
 
             {% if result %}
             <h2>Result</h2>

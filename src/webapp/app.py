@@ -126,6 +126,9 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
         "choices": choices,
         "test_info": (decision.result or {}).get("test"),
         "error": error or (failure[0] if failure else ""),
+        # a notice (e.g. a failed entry test) survives the redirect that
+        # follows it, and is shown once
+        "notice": lifepath.pop_notice(),
         "form_action": "test" if under_test else "apply",
         "done": lifepath.done,
         "age": character.age,
