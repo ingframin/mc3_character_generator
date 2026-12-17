@@ -1,0 +1,289 @@
+{
+  "Military": {
+    "table": [
+      {
+        "roll": 1,
+        "variant": "Military (Basic)"
+      },
+      {
+        "roll": 2,
+        "variant": "Military (Trencher)"
+      },
+      {
+        "roll": 3,
+        "variant": "Military (Reservist)"
+      },
+      {
+        "roll": 4,
+        "variant": "Military (Wolfbairn)"
+      },
+      {
+        "roll": 5,
+        "variant": "Military (Grey Ghost)"
+      },
+      {
+        "roll": 6,
+        "variant": "Military (Clan Regimental Brigade)"
+      }
+    ],
+    "variants": {
+      "Military (Basic)": "core",
+      "Military (Trencher)": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 3,
+          "Agility": 1,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": [
+          "Resistance",
+          "Ranged Weapons",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Close Combat",
+          "Heavy Weapons",
+          "Survival"
+        ],
+        "signature skill": [
+          "Resistance",
+          "Ranged Weapons",
+          "Willpower",
+          "Survival"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Mk. I Light Personal Protection Suit",
+          "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle",
+          "bayonet",
+          "gas mask",
+          "fear suppressant drugs (three doses)"
+        ],
+        "earnings": 1,
+        "note": "Officially the Imperial Line Infantry."
+      },
+      "Military (Reservist)": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 2,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Persuade",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Athletics",
+          "Close Combat",
+          "Lifestyle"
+        ],
+        "signature skill": [
+          "Athletics",
+          "Close Combat",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Ballistic nylon military uniform",
+          "Lyon & Atkinson Mk. 43 ‘Intruder’ assault rifle",
+          "pair of medium military shoulder pads"
+        ],
+        "earnings": 1,
+        "note": "Part-time service, such as the Local Defence Forces."
+      },
+      "Military (Wolfbairn)": {
+        "attribs": {
+          "Strength": 3,
+          "Physique": 2,
+          "Agility": 2,
+          "Awareness": 1,
+          "Coordination": 1,
+          "Intelligence": 0,
+          "Mental Strength": 1,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Athletics",
+          "Close Combat",
+          "Stealth"
+        ],
+        "elective skills": [
+          "Acrobatics",
+          "Observation",
+          "Ranged Weapons"
+        ],
+        "signature skill": [
+          "Acrobatics",
+          "Athletics",
+          "Close Combat",
+          "Stealth"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Mk. I Light Personal Protection Suit",
+          "Lyon & Atkinson PSA Mk. XIV ‘Aggressor’ handgun",
+          "Punisher shortsword",
+          "wolfpelt cloak"
+        ],
+        "earnings": 2,
+        "wolfbairn": true,
+        "special": "A character who has taken the Wolfbairn career is forevermore a member of the Wolf Packs: he may enter the Wolfbane Commando Iconic Career, and has broken all ties with his clan and family."
+      },
+      "Military (Grey Ghost)": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 0,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Mechanics",
+          "Ranged Weapons",
+          "Stealth"
+        ],
+        "elective skills": [
+          "Acrobatics",
+          "Close Combat",
+          "Persuade"
+        ],
+        "signature skill": [
+          "Mechanics",
+          "Ranged Weapons",
+          "Stealth",
+          "Acrobatics"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Ballistic nylon clothing and light military shoulder pads",
+          "Lyon & Atkinson Mk XIV ‘Aggressor’ handgun",
+          "Fieldhausen Arms SR Mk XII ‘Assailant’ sniper rifle",
+          "climbing gear",
+          "advanced repair kit"
+        ],
+        "earnings": 3,
+        "note": "Urban warfare and combat engineering specialists."
+      },
+      "Military (Clan Regimental Brigade)": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 2,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 0,
+          "Personality": 1
+        },
+        "mandatory skills": [
+          "Close Combat",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "elective skills": [
+          "Acrobatics",
+          "Athletics",
+          "Survival"
+        ],
+        "signature skill": [
+          "Athletics",
+          "Close Combat",
+          "Ranged Weapons",
+          "Resistance"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Ballistic nylon military uniform",
+          "Lyon & Atkinson SMG Mk. III ‘Interceptor’",
+          "pair of medium military shoulder pads"
+        ],
+        "earnings": 2,
+        "special": "You may re-roll any d20s that do not generate a success when attempting to enter a special forces Iconic Career."
+      }
+    }
+  },
+  "Academic": {
+    "table": [
+      {
+        "roll": [
+          1,
+          2,
+          3
+        ],
+        "variant": "Academic (Researcher)"
+      },
+      {
+        "roll": [
+          4,
+          5,
+          6
+        ],
+        "variant": "Academic (Solicitor)"
+      }
+    ],
+    "variants": {
+      "Academic (Researcher)": "core",
+      "Academic (Solicitor)": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 0,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": [
+          "Education",
+          "Persuade",
+          "Willpower"
+        ],
+        "elective skills": [
+          "Education",
+          "Lifestyle",
+          "Linguistics"
+        ],
+        "signature skill": [
+          "Education",
+          "Persuade",
+          "Willpower",
+          "Lifestyle"
+        ],
+        "talents": [
+          "Select one talent from Mandatory Skills"
+        ],
+        "equipment": [
+          "Expensive business suit",
+          "personal library (Education)"
+        ],
+        "earnings": 3,
+        "special": "The bulk of the practising legal profession; standing in court is reserved for barristers."
+      }
+    }
+  }
+}

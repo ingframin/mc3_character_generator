@@ -384,3 +384,38 @@ class CartelState:
             "cartel_assets_spent": self.assets_spent,
             "cartel_maintenance": self.monthly_maintenance(),
         }
+
+
+@dataclass
+class ImperialState:
+    """Imperial: clan and family, its regiment and the clan's special rules."""
+
+    clan: str | None = None
+    family: str | None = None
+    core_family: bool = False
+    clan_regiment: str | None = None  # clan special forces unit, if any
+    criminal_record: bool = False     # not the Capitol record: no Fame to lose
+    rune_magic: bool = False          # clan may learn Rune Magic
+    journal: list[str] = field(default_factory=list, repr=False)
+
+    def set_clan(self, clan: str, family: str, core: bool) -> None:
+        self.clan = clan
+        self.family = family
+        self.core_family = core
+        self.journal.append(
+            f"Clan {clan}, {family}{' (core family)' if core else ''}")
+
+    def add_criminal_record(self) -> None:
+        if not self.criminal_record:
+            self.criminal_record = True
+            self.journal.append("Gained a Criminal Record")
+
+    def to_dict(self) -> dict:
+        return {
+            "clan": self.clan,
+            "family": self.family,
+            "core_family": self.core_family,
+            "clan_regiment": self.clan_regiment,
+            "criminal_record": self.criminal_record,
+            "rune_magic": self.rune_magic,
+        }

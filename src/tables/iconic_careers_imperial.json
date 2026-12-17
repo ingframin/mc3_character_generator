@@ -1,0 +1,759 @@
+[
+  {
+    "career": "Barrister",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Law education",
+      "Education Expertise 2",
+      "Persuade Expertise 2"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Education",
+      "Observation",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Insight",
+      "Lifestyle",
+      "Linguistics"
+    ],
+    "signature skill": [
+      "Education",
+      "Observation",
+      "Insight",
+      "Persuade"
+    ],
+    "talents": "Two talents from Education, Observation, Persuade, Insight, or Lifestyle",
+    "earnings": 4,
+    "equipment": [
+      "Formal robes",
+      "high-quality formal clothing"
+    ],
+    "special": "A barrister may prosecute or defend a client at trial within Imperial territories."
+  },
+  {
+    "career": "Civil Servant",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Education Expertise 2",
+      "Lifestyle Expertise 1"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Observation"
+    ],
+    "elective skills": [
+      "Command",
+      "Education",
+      "Persuade"
+    ],
+    "signature skill": [
+      "Education",
+      "Lifestyle",
+      "Observation"
+    ],
+    "talents": "One talent from Education, Lifestyle, or Observation",
+    "earnings": 3,
+    "equipment": [
+      "High-quality formal clothing"
+    ],
+    "special": "When attempting to hire a retainer or assistant, reduce the difficulty of the Lifestyle test by one."
+  },
+  {
+    "career": "Stormtrencher",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Close Combat",
+      "Ranged Weapons",
+      "Survival"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Resistance",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Close Combat",
+      "Ranged Weapons",
+      "Survival"
+    ],
+    "talents": "Two talents from Acrobatics, Close Combat, Ranged Weapons, or Survival",
+    "earnings": 2,
+    "equipment": [
+      "Mk. II Medium Combat Armour",
+      "Bartholomew & Grendel Mk. XIV ‘Mandible’ shotgun",
+      "Jet-Chute"
+    ],
+    "special": "The Ministry of War’s shock infantry: veterans trained to breach enemy fortifications and defensive lines."
+  },
+  {
+    "career": "College Physician",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Medical education",
+      "Medical Primary Career",
+      "Medicine Expertise 2"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Education",
+      "Medicine",
+      "Treatment"
+    ],
+    "elective skills": [
+      "Persuade",
+      "Psychotherapy",
+      "Sciences"
+    ],
+    "signature skill": [
+      "Medicine",
+      "Psychotherapy",
+      "Sciences",
+      "Treatment"
+    ],
+    "talents": "Two talents from Medicine, Psychotherapy, or Treatment",
+    "earnings": 5,
+    "equipment": [
+      "Paramedic medkit",
+      "tailored lab coat",
+      "access to an academic library (Medicine)"
+    ],
+    "special": "A Fellow of the Serene College of Physicians (FSCP); members may append MSCP to their name."
+  },
+  {
+    "career": "Entrepreneur",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Business education",
+      "Lifestyle Expertise 2"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Willpower",
+      "Mechanics",
+      "Pilot",
+      "Linguistics",
+      "Command",
+      "Thievery",
+      "Stealth",
+      "Insight",
+      "Observation",
+      "Medicine",
+      "Psychotherapy",
+      "Mysticism",
+      "Ranged Weapons",
+      "Resistance",
+      "Space",
+      "Survival",
+      "Close Combat"
+    ],
+    "signature skill": [
+      "Education",
+      "Lifestyle"
+    ],
+    "talents": "One talent from any tree",
+    "earnings": 3,
+    "equipment": [
+      "Twenty assets",
+      "expensive formal clothing"
+    ],
+    "special": "Elective skills are those of your school; the school electives of all twelve Imperial schools are offered here."
+  },
+  {
+    "career": "Free Trader",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Pilot Expertise 1",
+      "Space Expertise 1"
+    ],
+    "difficulty": 3,
+    "mandatory skills": [
+      "Lifestyle",
+      "Space",
+      "Vacuum"
+    ],
+    "elective skills": [
+      "Survival",
+      "Persuade",
+      "Pilot"
+    ],
+    "signature skill": [
+      "Lifestyle",
+      "Space",
+      "Persuade",
+      "Vacuum"
+    ],
+    "talents": "One talent from Lifestyle, Space, or Vacuum",
+    "earnings": 3,
+    "equipment": [
+      "Loughton Lyonesse spaceship",
+      "vac suit",
+      "trader’s licence"
+    ],
+    "special": "Free traders ply the routes between Imperial settlements in the Asteroid Belt and the inner planets."
+  },
+  {
+    "career": "ISC Special Agent",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Police or Intelligence career",
+      "Observation Expertise 2"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Observation",
+      "Stealth",
+      "Thievery"
+    ],
+    "elective skills": [
+      "Close Combat",
+      "Insight",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Observation",
+      "Close Combat",
+      "Stealth",
+      "Thievery"
+    ],
+    "talents": "Two talents from Close Combat, Observation, Stealth, or Thievery",
+    "earnings": 3,
+    "equipment": [
+      "Sword-Cane",
+      "corporate-quality nondescript business suit",
+      "notebook",
+      "briefcase",
+      "Mk. I Light Personal Protection Suit"
+    ],
+    "special": "An agent of the Imperial Security Command. Clan Bartholomew characters reduce the difficulty of this entry test by one."
+  },
+  {
+    "career": "Navvy",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Mechanics Expertise 1",
+      "Survival Expertise 1"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Athletics",
+      "Mechanics",
+      "Close Combat"
+    ],
+    "elective skills": [
+      "Survival",
+      "Unarmed Combat",
+      "Vacuum"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Mechanics",
+      "Survival",
+      "Vacuum"
+    ],
+    "talents": "One talent from Mechanics, Survival, Unarmed Combat, or Vacuum",
+    "earnings": 2,
+    "equipment": [
+      "Vac suit",
+      "Advanced repair kit"
+    ],
+    "special": "Organised work-crews of skilled labourers, recruited for new industrial projects across Imperial territory."
+  },
+  {
+    "career": "Yard Detective (Suit)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Police Primary Career"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Education",
+      "Observation",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Insight",
+      "Stealth",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Education",
+      "Observation",
+      "Persuade",
+      "Willpower"
+    ],
+    "talents": "One talent from Observation, Persuade, or Willpower",
+    "earnings": 3,
+    "equipment": [
+      "Lockley Armaments .45 ‘Serenity’ pistol",
+      "corporate-quality suit",
+      "ballistic nylon trenchcoat",
+      "light civilian shoulder pads",
+      "cell phone"
+    ],
+    "special": "‘Suits’ are unassuming, persuasive investigators who resort to violence only when no other option exists."
+  },
+  {
+    "career": "Yard Detective (Brute)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Police Primary Career"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Close Combat",
+      "Unarmed Combat",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Observation",
+      "Ranged Weapons",
+      "Thievery"
+    ],
+    "signature skill": [
+      "Education",
+      "Observation",
+      "Persuade",
+      "Stealth"
+    ],
+    "talents": "One talent from Observation, Persuade, or Stealth",
+    "earnings": 3,
+    "equipment": [
+      "Bartholomew & Grendel Mk. IX ‘Diemansland’ shotgun",
+      "bulletproof vest",
+      "heavy civilian shoulder pads",
+      "brass knuckles",
+      "non-Imperial pistol (illegal)"
+    ],
+    "special": "Brutes are big, tough policemen, more effective through intimidation than investigation."
+  },
+  {
+    "career": "Wolfbane Commando",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Wolfbairn Primary Career"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Athletics",
+      "Close Combat",
+      "Stealth"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Observation",
+      "Ranged Weapons"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Athletics",
+      "Close Combat",
+      "Stealth"
+    ],
+    "talents": "One talent from Acrobatics, Close Combat, Observation, or Stealth",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson PSA Mk. XIV ‘Aggressor’ pistol",
+      "Clansman claymore"
+    ],
+    "special": "A Wolfbairn who has marked himself out amongst his pack mates receives his final initiation and a rune-etched claymore."
+  },
+  {
+    "career": "Clan Special Forces (Bad Samaritans)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Finn"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Athletics",
+      "Close Combat",
+      "Willpower"
+    ],
+    "elective skills": [
+      "Resistance",
+      "Stealth",
+      "Treatment"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Close Combat",
+      "Stealth",
+      "Willpower"
+    ],
+    "talents": "Two talents from Athletics, Close Combat, Stealth, or Willpower",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Clan Claymore",
+      "Lyon & Atkinson PSA Mk. XIV ‘Aggressor’ pistol"
+    ],
+    "special": "The Bad Samaritans are Clan Finn’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Black Berets)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Morgan"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Close Combat",
+      "Stealth",
+      "Willpower"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Ranged Weapons",
+      "Mysticism"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Close Combat",
+      "Stealth",
+      "Willpower"
+    ],
+    "talents": "Two talents from Acrobatics, Close Combat, Stealth, or Willpower",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson SMG Mk. III ‘Interceptor’",
+      "Chainsword"
+    ],
+    "special": "The Black Berets are Clan Morgan’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Blue Berets)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Paladine"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Close Combat",
+      "Ranged Weapons",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Command",
+      "Treatment"
+    ],
+    "signature skill": [
+      "Close Combat",
+      "Command",
+      "Ranged Weapons",
+      "Treatment"
+    ],
+    "talents": "Two talents from Close Combat, Command, Ranged Weapons, or Treatment",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle",
+      "Ornate dress uniform"
+    ],
+    "special": "The Blue Berets are Clan Paladine’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Blue Lions)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Brannaghan"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Acrobatics",
+      "Athletics",
+      "Close Combat"
+    ],
+    "elective skills": [
+      "Ranged Weapons",
+      "Resistance",
+      "Treatment"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Close Combat",
+      "Resistance",
+      "Treatment"
+    ],
+    "talents": "Two talents from Acrobatics, Close Combat, Resistance, or Treatment",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Punisher shortsword",
+      "Lyon & Atkinson PSA Mk. XIV ‘Aggressor’ pistol",
+      "Paramedic medkit"
+    ],
+    "special": "The Blue Lions are Clan Brannaghan’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Golden Lions)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Murdoch"
+    ],
+    "difficulty": 1,
+    "mandatory skills": [
+      "Athletics",
+      "Close Combat",
+      "Unarmed Combat"
+    ],
+    "elective skills": [
+      "Resistance",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Close Combat",
+      "Willpower",
+      "Unarmed Combat"
+    ],
+    "talents": "Two talents from Athletics, Close Combat, Willpower, or Unarmed Combat",
+    "earnings": 3,
+    "equipment": [
+      "Mk. IV ‘Felis Pattern’ Combat Proximity Armour",
+      "Lion Claws",
+      "Lyon & Atkinson Mk. XIII ‘Plasma Enrager’ personal defence weapon"
+    ],
+    "special": "The Golden Lions are Clan Murdoch’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Golden Panthers)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan O’Loughton"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Acrobatics",
+      "Ranged Weapons",
+      "Survival"
+    ],
+    "elective skills": [
+      "Athletics",
+      "Close Combat",
+      "Pilot"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Close Combat",
+      "Ranged Weapons",
+      "Survival"
+    ],
+    "talents": "Two talents from Acrobatics, Close Combat, Ranged Weapons, or Survival",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Jet chute",
+      "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle",
+      "Punisher shortsword"
+    ],
+    "special": "The Golden Panthers are Clan O’Loughton’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Hunters)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Dunsirn"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Observation",
+      "Ranged Weapons",
+      "Stealth"
+    ],
+    "elective skills": [
+      "Athletics",
+      "Close Combat",
+      "Survival"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Observation",
+      "Ranged Weapons",
+      "Stealth"
+    ],
+    "talents": "Two talents from Athletics, Observation, Ranged Weapons, or Stealth",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle",
+      "Punisher shortsword"
+    ],
+    "special": "The Hunters are Clan Dunsirn’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Rams)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Loughton"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Athletics",
+      "Close Combat",
+      "Pilot"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Ranged Weapons",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Close Combat",
+      "Pilot",
+      "Ranged Weapons"
+    ],
+    "talents": "Two talents from Athletics, Close Combat, Pilot, or Ranged Weapons",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Chainsword",
+      "Lyon & Atkinson PSA Mk XIV ‘Aggressor’ pistol"
+    ],
+    "special": "The Rams are Clan Loughton’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Shamrocks)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Murray"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Acrobatics",
+      "Close Combat",
+      "Ranged Weapons"
+    ],
+    "elective skills": [
+      "Athletics",
+      "Resistance",
+      "Willpower"
+    ],
+    "signature skill": [
+      "Acrobatics",
+      "Athletics",
+      "Close Combat",
+      "Ranged Weapons"
+    ],
+    "talents": "Two talents from Acrobatics, Athletics, Close Combat, or Ranged Weapons",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle",
+      "Punisher shortsword"
+    ],
+    "special": "The Shamrocks are Clan Murray’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Sterlings)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Axelthorpe or Smythe"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Close Combat",
+      "Ranged Weapons",
+      "Observation"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Athletics",
+      "Resistance"
+    ],
+    "signature skill": [
+      "Observation",
+      "Close Combat",
+      "Ranged Weapons",
+      "Athletics"
+    ],
+    "talents": "Two talents from Observation, Close Combat, Ranged Weapons, or Athletics",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Bartholomew & Grendel Mk. XIV ‘Mandible’ shotgun"
+    ],
+    "special": "The Sterlings are Clan Axelthorpe/Smythe’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  },
+  {
+    "career": "Clan Special Forces (Wild Roses)",
+    "faction": "Imperial",
+    "prerequisites": [
+      "Imperial",
+      "Military Primary Career",
+      "Clan Drougan"
+    ],
+    "difficulty": 2,
+    "mandatory skills": [
+      "Athletics",
+      "Ranged Weapons",
+      "Survival"
+    ],
+    "elective skills": [
+      "Acrobatics",
+      "Close Combat",
+      "Resistance"
+    ],
+    "signature skill": [
+      "Athletics",
+      "Ranged Weapons",
+      "Survival",
+      "Resistance"
+    ],
+    "talents": "Two talents from Athletics, Ranged Weapons, Survival, or Resistance",
+    "earnings": 3,
+    "equipment": [
+      "Mk. III Heavy Combat Armour",
+      "Lyon & Atkinson Mk. XIb ‘Invader’ battle rifle"
+    ],
+    "special": "The Wild Roses are Clan Drougan’s own special forces regiment. Some clans reduce the difficulty of entering their regiment: Murdoch characters reduce the Golden Lions’ difficulty by one."
+  }
+]

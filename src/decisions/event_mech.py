@@ -13,6 +13,7 @@ is the order the effects are applied in.
 """
 from typing import Callable, NamedTuple
 
+import tables
 from dice import d6, d20
 
 
@@ -331,6 +332,47 @@ def _heretic_gift_lost(character, mech: dict) -> None:
     character.log(f"Punishment: the Dark Gift {name or 'owed'} is stripped")
 
 
+def _imperial_standing(character, mech: dict) -> None:
+    """Imperial Social Standing: the clan family's rating, 0 to 6."""
+    change = mech["imperial_standing"]
+    if "set" in change:
+        rank = change["set"]
+    else:
+        rank = character.status_rank() + change.get("delta", 0)
+        minimum = change.get("min", 0)
+        core_min = change.get("core_min")
+        if core_min is not None and character.imperial.core_family:
+            minimum = core_min
+        rank = max(rank, minimum)
+    character.set_status(f"Social Standing {max(0, min(6, rank))}")
+
+
+def _imperial_switched_at_birth(character, mech: dict) -> None:
+    """Switched at Birth: swap the clan's core and affiliated families."""
+    entry = tables.imperial_clan(character.imperial.clan)
+    if not entry:
+        return
+    rows = entry["family_table"]
+    core = next((r for r in rows if r["core"]), None)
+    affiliated = next((r for r in rows if not r["core"]), None)
+    row = affiliated if character.imperial.core_family else core
+    if row is None:
+        return
+    character.imperial.family = row["family"]
+    character.imperial.core_family = bool(row["core"])
+    character.set_status(f"Social Standing {row['standing']}")
+    character.earnings_rating = row["earnings"]
+    character.log(f"Switched at Birth: raised as {row['family']} "
+                  f"(Social Standing {row['standing']}, Earnings Rating "
+                  f"{row['earnings']})")
+
+
+def _imperial_criminal_record(character, mech: dict) -> None:
+    """An Imperial Criminal Record (core book p.49): no Fame to lose."""
+    character.imperial.add_criminal_record()
+    character.log("Gained a Criminal Record (core book p.49)")
+
+
 #: every event effect, in the order the events list them
 EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("lp"), _life_points),
@@ -375,6 +417,9 @@ EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("heretic_psychopathy"), _heretic_psychopathy),
     Effect(_truthy("heretic_rank"), _heretic_rank),
     Effect(_truthy("heretic_gift_lost"), _heretic_gift_lost),
+    Effect(_truthy("imperial_standing"), _imperial_standing),
+    Effect(_truthy("imperial_switched_at_birth"), _imperial_switched_at_birth),
+    Effect(_truthy("imperial_criminal_record"), _imperial_criminal_record),
 )
 
 

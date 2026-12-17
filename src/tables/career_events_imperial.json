@@ -1,0 +1,299 @@
+[
+  {
+    "roll": 2,
+    "event": "Traitor: You or your family are known traitors of the Imperial corporation. Why were you declared traitors?",
+    "effects": "Gain a Trait: Poor Reputation.",
+    "mech": {
+      "trait": "Poor Reputation"
+    }
+  },
+  {
+    "roll": 3,
+    "event": "Mining Accident: You were badly injured in a cave-in on a nameless Imperial mining asteroid, but narrowly survived with just a scar.",
+    "effects": "Gain a Trait: Ugly Old Scar.",
+    "mech": {
+      "trait": "Ugly Old Scar"
+    }
+  },
+  {
+    "roll": 4,
+    "event": "Suspected of Heresy: The Brotherhood has you marked as a potential Heretic, but has never been able to prove it.",
+    "effects": "Gain a Trait: Inquisitorial Scrutiny.",
+    "mech": {
+      "trait": "Inquisitorial Scrutiny"
+    }
+  },
+  {
+    "roll": 5,
+    "event": "Major Clan Enemy: You have earned the enmity of one of the major clans. It has sworn vengeance on you as a matter of honour.",
+    "effects": "You gain an enemy from one of the major clans. Roll on the Clan Table to determine which clan the enemy comes from; re-roll any results of your own clan."
+  },
+  {
+    "roll": 6,
+    "event": "Insulted the Serenity: A social faux pas made the papers – you publicly snubbed the Serenity.",
+    "effects": "Reduce your Social Standing by one.",
+    "mech": {
+      "imperial_standing": {
+        "delta": -1
+      }
+    }
+  },
+  {
+    "roll": 7,
+    "event": "Imperial Entanglements: ISC-6 Internal Revision pulled your life apart, believing you to be a double agent.",
+    "effects": "Reduce your Earnings Rating by one.",
+    "mech": {
+      "earnings": -1
+    }
+  },
+  {
+    "roll": 8,
+    "event": "A question of legitimacy: Your birth was the subject of a scandal, and the information has escaped.",
+    "effects": "Reduce your Social Standing by one, but gain an ally in the Core Family of your own clan (an old friend still loyal to you).",
+    "mech": {
+      "imperial_standing": {
+        "delta": -1
+      }
+    }
+  },
+  {
+    "roll": 9,
+    "event": "Fired: You lost your job.",
+    "effects": "You are Fired.",
+    "mech": {
+      "fired": true
+    }
+  },
+  {
+    "roll": 10,
+    "event": "Manslaughter: You killed a friendly – an ally or a bystander – but the Court of Inquiry cleared you.",
+    "effects": "Gain a Trait: Haunted by a Mistake.",
+    "mech": {
+      "trait": "Haunted by a Mistake"
+    }
+  },
+  {
+    "roll": 11,
+    "event": "Wounded in the Line of Duty: You were badly wounded and spent several months recuperating.",
+    "effects": "Reduce your Serious Wounds by one.",
+    "mech": {
+      "wounds_delta": {
+        "serious": -1
+      }
+    }
+  },
+  {
+    "roll": 12,
+    "event": "Black outs: You are prone to blackouts of up to 24 hours, with no knowledge of what you did.",
+    "effects": "Reduce your Corruption Soak by one.",
+    "mech": {
+      "corruption_soak": -1
+    }
+  },
+  {
+    "roll": 13,
+    "event": "Demoted: You were demoted, whether for a wrong call or for politics.",
+    "effects": "Reduce your Social Standing and Earnings Rating by one.",
+    "mech": {
+      "imperial_standing": {
+        "delta": -1
+      },
+      "earnings": -1
+    }
+  },
+  {
+    "roll": 14,
+    "event": "Miner’s Lung: Too much time around mines has left you with a distinctive cough.",
+    "effects": "Increase the Repercussion Range of Athletics tests by one step."
+  },
+  {
+    "roll": 15,
+    "event": "Angered a Minor Clan: You have earned the ire of a minor clan (Bruce, Hidalgo etc).",
+    "effects": "Gain an enemy in a minor clan."
+  },
+  {
+    "roll": 16,
+    "event": "Run afoul of the DLA: You revealed a terrorist cell of the DLA and were publicly commended.",
+    "effects": "Increase your Social Standing by one, but gain an enemy in the DLA.",
+    "mech": {
+      "imperial_standing": {
+        "delta": 1
+      }
+    }
+  },
+  {
+    "roll": 17,
+    "event": "Only survivor of a crash: Your transport went down and you are considered a jinx.",
+    "effects": "Gain a Trait: Ill-Omened.",
+    "mech": {
+      "trait": "Ill-Omened"
+    }
+  },
+  {
+    "roll": 18,
+    "event": "You suspect your boss of heresy: He is powerful and connected.",
+    "effects": "You have a pile of evidence priceless to the right people. If you hand it over, the tip is worth twenty assets, but you are Fired and gain your former boss as an enemy."
+  },
+  {
+    "roll": 19,
+    "event": "Shadowed: Someone is following you. The continual paranoia is exhausting.",
+    "effects": "You may re-roll one d20 on Observation tests made to determine Surprise at the beginning of combat."
+  },
+  {
+    "roll": 20,
+    "event": "Blackballed by society: Society gives you the cold shoulder.",
+    "effects": "Reduce your Social Standing by one, but your questionable acts increase your Earnings Rating by one.",
+    "mech": {
+      "imperial_standing": {
+        "delta": -1
+      },
+      "earnings": 1
+    }
+  },
+  {
+    "roll": 21,
+    "event": "Inherited an apartment in Fukido: Great views, and far above what you could afford.",
+    "effects": "Gain a large apartment in an exclusive apartment complex in Fukido.",
+    "mech": {
+      "equipment": [
+        "A large apartment in an exclusive apartment complex in Fukido"
+      ]
+    }
+  },
+  {
+    "roll": 22,
+    "event": "Friend of a Minor Clan: You earned the gratitude of an entire minor clan (Bruce, Hidalgo, etc).",
+    "effects": "You gain an ally in a minor clan."
+  },
+  {
+    "roll": 23,
+    "event": "Honourable: You have a reputation as a person of honour, whose oaths are trusted and whose word is respected.",
+    "effects": "Increase your Social Standing by one.",
+    "mech": {
+      "imperial_standing": {
+        "delta": 1
+      }
+    }
+  },
+  {
+    "roll": 24,
+    "event": "Promoted: You were promoted and commended.",
+    "effects": "Increase your Earnings Rating by one.",
+    "mech": {
+      "earnings": 1
+    }
+  },
+  {
+    "roll": 25,
+    "event": "Grendel Connection: You have a personal connection to Grendel Armaments.",
+    "effects": "Reduce the Restriction Rating of any Bartholomew & Grendel weapon by one."
+  },
+  {
+    "roll": 26,
+    "event": "ISC Contacts: You have contacts within the ISC and some security clearance.",
+    "effects": "You have an Ally in ISC, within a department chosen by the GM."
+  },
+  {
+    "roll": 27,
+    "event": "Hero of the Hour: You defeated a hijacking attempt you cannot remember. Now you are a hero.",
+    "effects": "Increase your Social Standing by one, but gain an enemy: the one person who knows what really happened.",
+    "mech": {
+      "imperial_standing": {
+        "delta": 1
+      }
+    }
+  },
+  {
+    "roll": 28,
+    "event": "Discretion: Your discretion saved the reputation of several high-ranking nobles.",
+    "effects": "Roll 2d6 and pick the highest: you gain that many favours from members of major clans. Roll on the Clan Table for each favour to determine its source."
+  },
+  {
+    "roll": 29,
+    "event": "Friend in Major Clan: A good friend of yours is a minor noble in one of the major clans.",
+    "effects": "You have an ally in a major clan. Roll on the Clan Table to determine where the ally is from."
+  },
+  {
+    "roll": 30,
+    "event": "Imperial Propaganda Star: You were chosen as the face of Imperial for a recent campaign. Now you are famous.",
+    "effects": "You are famous and likely to be noticed in the street. Gain 1 bonus Momentum on Persuade tests, but increase the difficulty of Stealth tests to disguise yourself."
+  },
+  {
+    "roll": 31,
+    "event": "Part owner of a spaceship: You hold a minor stake in the ownership of a ship.",
+    "effects": "You have access to a spaceship – a Loughton Lancelot. It may not always be available, but if it is, it can be made ready for a voyage in four hours.",
+    "mech": {
+      "equipment": [
+        "Loughton Lancelot spaceship (minor share)"
+      ]
+    }
+  },
+  {
+    "roll": 32,
+    "event": "Lucky Find: You found a rare or unique item that had been lost.",
+    "effects": "You have a single item worth fifteen assets.",
+    "mech": {
+      "equipment": [
+        "A single rare or unique item worth fifteen assets"
+      ]
+    }
+  },
+  {
+    "roll": 33,
+    "event": "Inheritor: An unknown relative left everything to you.",
+    "effects": "Increase your Earnings Rating by one, and gain five assets.",
+    "mech": {
+      "earnings": 1,
+      "assets": 5
+    }
+  },
+  {
+    "roll": 34,
+    "event": "Imperial Patronage: A major clan noble has become your patron and mentor.",
+    "effects": "You gain an ally in a major clan (roll on the Clan Table to determine which)."
+  },
+  {
+    "roll": 35,
+    "event": "Political Marriage: You married well and are established as aristocracy.",
+    "effects": "Choose or randomly determine another major clan. Increase your Social Standing to that of the clan’s core family, and gain an ally in that family."
+  },
+  {
+    "roll": 36,
+    "event": "Voice of the First Cardinal: You hear the voice of the First Cardinal guiding you.",
+    "effects": "You may spend a Chronicle point to ask the GM a single question about the immediate threats present in a scene. The GM must answer honestly, though he may still be cryptic."
+  },
+  {
+    "roll": 37,
+    "event": "Friend of the Blood Berets: You are an honorary member, and you have the tattoo to prove it.",
+    "effects": "Gain a high-ranking Blood Beret officer as an ally."
+  },
+  {
+    "roll": 38,
+    "event": "Your own asteroid: Somehow you have acquired your own private asteroid in the Asteroid Belt, fully equipped with life support.",
+    "effects": "You now own an estate in the Asteroid Belt, about ten hours’ voyage from Victoria.",
+    "mech": {
+      "equipment": [
+        "An estate in the Asteroid Belt, ten hours’ voyage from Victoria"
+      ]
+    }
+  },
+  {
+    "roll": 39,
+    "event": "Honour of the Clansmen: You single-handedly defeated a Dark Legion attack, and were made an honorary Wolfbane (unless already one).",
+    "effects": "You gain a single favour from Sean Gallagher, which can be anything, but can only be called upon once."
+  },
+  {
+    "roll": 40,
+    "event": "Order of the Serene Cross: The highest medal awarded to Imperial Citizens, with the title of Marquis and an estate on Victoria.",
+    "effects": "Increase your Social Standing to 6, increase your Earnings Rating by one, and gain a luxurious estate on Victoria. You also gain 1d6+1 enemies in other clans (envious rivals).",
+    "mech": {
+      "imperial_standing": {
+        "set": 6
+      },
+      "earnings": 1,
+      "equipment": [
+        "A luxurious estate on Victoria"
+      ]
+    }
+  }
+]

@@ -1,0 +1,479 @@
+[
+  {
+    "description": "Galway",
+    "speciality": "Liberal Arts",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 1,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 0,
+      "Personality": 2
+    },
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Observation",
+      "Athletics",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Willpower",
+      "Mechanics",
+      "Pilot"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills"
+    ],
+    "Free career": [
+      "Unemployed",
+      "Corporate worker",
+      "Technical (repairman)",
+      "Farmer/Frontiersman"
+    ],
+    "equipment": [
+      "One suit of corporate quality clothing"
+    ],
+    "note": "Required by law to accept any Imperial citizen who wishes to enrol; the largest student body of any Imperial school."
+  },
+  {
+    "description": "Stratford",
+    "speciality": "Liberal Arts",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 1,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 0,
+      "Personality": 3
+    },
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Observation",
+      "Persuade",
+      "Insight"
+    ],
+    "elective skills": [
+      "Linguistics",
+      "Mechanics",
+      "Pilot"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills"
+    ],
+    "Free career": [
+      "Medical (first responder)",
+      "Academic (researcher)",
+      "Media (reporter)"
+    ],
+    "equipment": [
+      "Media kit"
+    ],
+    "note": "The oldest of all Imperial schools; the humanities and the performing arts are favoured."
+  },
+  {
+    "description": "Langfrey",
+    "speciality": "Business",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 1,
+      "Personality": 2
+    },
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Observation",
+      "Willpower",
+      "Persuade"
+    ],
+    "elective skills": [
+      "Command",
+      "Thievery",
+      "Stealth"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills or Command"
+    ],
+    "Free career": [
+      "Corporate worker"
+    ],
+    "equipment": [
+      "Good quality smart business attire"
+    ],
+    "note": "Located on Luna; one of the few Imperial schools that accepts foreign students, and only very rarely."
+  },
+  {
+    "description": "Wexford",
+    "speciality": "Business",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 3,
+      "Mental Strength": 1,
+      "Personality": 2
+    },
+    "mandatory skills": [
+      "Education",
+      "Lifestyle",
+      "Willpower",
+      "Persuade",
+      "Command"
+    ],
+    "elective skills": [
+      "Insight",
+      "Linguistics",
+      "Observation"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills or Observation"
+    ],
+    "Free career": [
+      "Corporate Executive"
+    ],
+    "equipment": [
+      "One set of corporate quality business attire",
+      "one set of fashionable clothing"
+    ],
+    "note": "Grew out of Stratford University; the foremost school of finance and economics."
+  },
+  {
+    "description": "Hampshire",
+    "speciality": "Law",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 1,
+      "Personality": 2
+    },
+    "mandatory skills": [
+      "Education",
+      "Observation",
+      "Insight",
+      "Persuade",
+      "Thievery"
+    ],
+    "elective skills": [
+      "Lifestyle",
+      "Linguistics",
+      "Command"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills"
+    ],
+    "Free career": [
+      "Corporate worker",
+      "Academic (researcher)"
+    ],
+    "equipment": [
+      "One set of corporate-quality clothing"
+    ],
+    "note": "Focussed primarily on internal and clan law."
+  },
+  {
+    "description": "Serenity’s",
+    "speciality": "Law",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 1,
+      "Personality": 3
+    },
+    "mandatory skills": [
+      "Education",
+      "Persuade",
+      "Willpower",
+      "Insight",
+      "Observation"
+    ],
+    "elective skills": [
+      "Lifestyle",
+      "Command",
+      "Linguistics"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills or Lifestyle"
+    ],
+    "Free career": [
+      "Academic (researcher)",
+      "Corporate Executive"
+    ],
+    "equipment": [
+      "One set of corporate quality business attire",
+      "one set of fashionable clothing"
+    ],
+    "note": "Founded by Michael Murdoch, Imperial’s first High Serene Leader; graduates often work for the Cartel or as intercorporate liaisons."
+  },
+  {
+    "description": "Mercy",
+    "speciality": "Medical",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 1,
+      "Physique": 1,
+      "Agility": 0,
+      "Awareness": 1,
+      "Coordination": 1,
+      "Intelligence": 2,
+      "Mental Strength": 1,
+      "Personality": 2
+    },
+    "mandatory skills": [
+      "Education",
+      "Treatment",
+      "Persuade",
+      "Observation",
+      "Willpower"
+    ],
+    "elective skills": [
+      "Medicine",
+      "Psychotherapy",
+      "Insight"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills"
+    ],
+    "Free career": [
+      "Medical (first responder)"
+    ],
+    "equipment": [
+      "Basic medkit"
+    ],
+    "note": "Run by Clan Finn for countless generations; its founder was Martha Finn."
+  },
+  {
+    "description": "Cardinal’s",
+    "speciality": "Medical",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 0,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 1,
+      "Intelligence": 3,
+      "Mental Strength": 2,
+      "Personality": 1
+    },
+    "mandatory skills": [
+      "Education",
+      "Sciences",
+      "Treatment",
+      "Observation",
+      "Willpower"
+    ],
+    "elective skills": [
+      "Medicine",
+      "Psychotherapy",
+      "Mysticism"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills or Medicine"
+    ],
+    "Free career": [
+      "Academic (researcher)",
+      "Medical (first responder)"
+    ],
+    "equipment": [
+      "Advanced medkit or laboratory, personal"
+    ],
+    "note": "Established by Cardinal Toth Alexander VIII; a Brotherhood edict grants it limited access to information about the Dark Legion."
+  },
+  {
+    "description": "New Bristol",
+    "speciality": "Military",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 2,
+      "Physique": 2,
+      "Agility": 1,
+      "Awareness": 0,
+      "Coordination": 1,
+      "Intelligence": 0,
+      "Mental Strength": 2,
+      "Personality": 1
+    },
+    "mandatory skills": [
+      "Education",
+      "Close Combat",
+      "Observation",
+      "Acrobatics",
+      "Athletics"
+    ],
+    "elective skills": [
+      "Ranged Weapons",
+      "Willpower",
+      "Resistance"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills or Ranged Weapons"
+    ],
+    "Free career": [
+      "Military (basic)"
+    ],
+    "equipment": [
+      "Pair of light military shoulder pads",
+      "one corporate quality dress military uniform"
+    ],
+    "note": "The primary defence school of the Ministry of War."
+  },
+  {
+    "description": "Paxton",
+    "speciality": "Military",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 2,
+      "Physique": 1,
+      "Agility": 1,
+      "Awareness": 0,
+      "Coordination": 2,
+      "Intelligence": 0,
+      "Mental Strength": 1,
+      "Personality": 3
+    },
+    "mandatory skills": [
+      "Athletics",
+      "Education",
+      "Observation",
+      "Persuade",
+      "Willpower"
+    ],
+    "elective skills": [
+      "Close Combat",
+      "Command",
+      "Ranged Weapons"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory or Elective Skills"
+    ],
+    "Free career": [
+      "Military (basic)"
+    ],
+    "equipment": [
+      "Pair of light military shoulder pads",
+      "one military dress uniform",
+      "Lyon & Atkinson PSA Mk. XIV ‘Aggressor’ handgun"
+    ],
+    "note": "A school for the elite: almost every Imperial special forces member and many officers train there."
+  },
+  {
+    "description": "IIT",
+    "speciality": "Science",
+    "quality": "Standard",
+    "attribs": {
+      "Strength": 1,
+      "Physique": 1,
+      "Agility": 0,
+      "Awareness": 1,
+      "Coordination": 2,
+      "Intelligence": 3,
+      "Mental Strength": 0,
+      "Personality": 1
+    },
+    "mandatory skills": [
+      "Education",
+      "Mechanics",
+      "Sciences",
+      "Lifestyle",
+      "Observation"
+    ],
+    "elective skills": [
+      "Space",
+      "Pilot",
+      "Survival"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills, Pilot or Space"
+    ],
+    "Free career": [
+      "Ship Crew",
+      "Technical (repairman)"
+    ],
+    "equipment": [
+      "Basic scientific kit or basic tool kit"
+    ],
+    "note": "The Imperial Institute of Technology: engineers and practical scientists."
+  },
+  {
+    "description": "Babbage",
+    "speciality": "Science",
+    "quality": "Elite",
+    "attribs": {
+      "Strength": 0,
+      "Physique": 1,
+      "Agility": 1,
+      "Awareness": 2,
+      "Coordination": 2,
+      "Intelligence": 3,
+      "Mental Strength": 1,
+      "Personality": 0
+    },
+    "mandatory skills": [
+      "Education",
+      "Observation",
+      "Mechanics",
+      "Sciences",
+      "Treatment"
+    ],
+    "elective skills": [
+      "Space",
+      "Linguistics",
+      "Pilot"
+    ],
+    "talents": [
+      "Select one talent from any of your Mandatory Skills"
+    ],
+    "Free career": [
+      "Academic (researcher)",
+      "Technical (repairman)"
+    ],
+    "equipment": [
+      "Mechanics tool kit or laboratory, personal"
+    ],
+    "note": "A scientific retreat deep in the asteroid belt; isolationist."
+  },
+  {
+    "description": "Luna Memorial",
+    "speciality": "Medical",
+    "same_as": {
+      "Standard": "Mercy",
+      "Elite": "Cardinal’s"
+    },
+    "note": "Named only in Clan Brannaghan’s school table; it provides the Standard Medical education."
+  },
+  {
+    "description": "Serenity’s Military College",
+    "speciality": "Military",
+    "same_as": {
+      "Standard": "New Bristol",
+      "Elite": "Paxton"
+    },
+    "note": "Clan Murdoch’s own military school, in Standard and Elite forms that follow the normal rules for Military schools of those qualities."
+  }
+]

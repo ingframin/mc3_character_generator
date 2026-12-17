@@ -12,7 +12,7 @@ import tables
 from errors import DecisionError, not_enough_life_points
 from faction_state import (BauhausState, BrotherhoodState, CapitolState,
                            CartelState, CybertronicState, HereticState,
-                           MishimaState, WhitestarState)
+                           ImperialState, MishimaState, WhitestarState)
 
 
 @dataclass
@@ -72,6 +72,7 @@ class Character:
         self.brotherhood = BrotherhoodState(journal=self.background)
         self.heretic = HereticState(journal=self.background)
         self.cartel = CartelState(journal=self.background)
+        self.imperial = ImperialState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -184,6 +185,11 @@ class Character:
     # ---------- social status ----------
 
     @property
+    def clan(self) -> str | None:
+        """Imperial clan, recorded by Decision 3."""
+        return self.imperial.clan
+
+    @property
     def caste(self) -> str | None:
         """Mishima caste, derived from the social status."""
         return status_rules.caste_of(self.social_status)
@@ -263,6 +269,7 @@ class Character:
             "iconic_career": self.iconic_career,
             "relationship": self.relationship,
             "caste": self.caste,
+            "clan": self.clan,
             **self.mishima.to_dict(),
             **self.capitol.to_dict(),
             **self.bauhaus.to_dict(),
@@ -271,4 +278,5 @@ class Character:
             **self.brotherhood.to_dict(),
             **self.heretic.to_dict(),
             **self.cartel.to_dict(),
+            **self.imperial.to_dict(),
         }

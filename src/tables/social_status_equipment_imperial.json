@@ -1,0 +1,56 @@
+[
+  {
+    "status": "Social Standing 1",
+    "Apparel": "Basic, threadbare, and dirty clothing",
+    "Rented Lodgins": {
+      "Urban": "A single room with no view in a dilapidated tenement in the worst part of the city",
+      "Rural": "A crumbling single-room shack or hovel",
+      "Asteroid": "A bunk and a footlocker in a worker’s dormitory"
+    }
+  },
+  {
+    "status": "Social Standing 2",
+    "Apparel": "Basic, patched, and mended second-hand clothing",
+    "Rented Lodgins": {
+      "Urban": "A single room with no view in an overcrowded employee boarding house",
+      "Rural": "A room in a shared house in a town or village",
+      "Asteroid": "A cabin shared with a worker on a different shift"
+    }
+  },
+  {
+    "status": "Social Standing 3",
+    "Apparel": "Basic, well-worn clothing, some of which is new",
+    "Rented Lodgins": {
+      "Urban": "A small suburban apartment in a quiet part of the city",
+      "Rural": "A small house in a worker’s housing estate",
+      "Asteroid": "A private cabin"
+    }
+  },
+  {
+    "status": "Social Standing 4",
+    "Apparel": "A modest wardrobe of respectable clothing",
+    "Rented Lodgins": {
+      "Urban": "A small apartment in the centre of a city",
+      "Rural": "A small farm, complete with a two-storey farmhouse",
+      "Asteroid": "A cabin suite, centred around a large stateroom"
+    }
+  },
+  {
+    "status": "Social Standing 5",
+    "Apparel": "A large wardrobe of stylish, fashionable clothing",
+    "Rented Lodgins": {
+      "Urban": "A large apartment in an exclusive tenement in the centre of a city",
+      "Rural": "A modest estate, complete with farmland",
+      "Asteroid": "An estate on a small private asteroid near to the clan’s home"
+    }
+  },
+  {
+    "status": "Social Standing 6",
+    "Apparel": "An extensive wardrobe of bespoke, ultra-fashionable clothing",
+    "Rented Lodgins": {
+      "Urban": "A lavish apartment in the most exclusive complex in the most expensive part of a city",
+      "Rural": "A large, palatial estate",
+      "Asteroid": "An estate on a large private asteroid near to the clan’s home"
+    }
+  }
+]

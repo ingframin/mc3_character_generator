@@ -24,6 +24,10 @@ _EXPERTISE = re.compile(r"Expertise\s*([0-9]+)")
 _CYBERTRONIC_COLUMN = re.compile(
     r"^(?:(LAJ|ETP|ABC|FEF|ARD|EPD|CRI|EDA|MCR|IES|APH) )?"
     r"(AEM|RDM|SWI)(?: (VAC|TIFF))?(?: only)?$")
+_CLAN = re.compile(r"^Clan (.+)$")
+_EDUCATION_FIELD = re.compile(r"^(Law|Medical|Business|Military|Science|"
+                              r"Liberal Arts) education$")
+_CAREER_NAME = re.compile(r"^(.+?) (?:Primary )?[Cc]areer$")
 
 
 class Rule(NamedTuple):
@@ -39,6 +43,10 @@ def _equals(*patterns: str) -> Callable[[str], bool]:
 
 def _contains(text: str) -> Callable[[str], bool]:
     return lambda prereq: text in prereq
+
+
+def _matches(pattern) -> Callable[[str], bool]:
+    return lambda prereq: bool(pattern.match(prereq))
 
 
 # ---------------------------------------------------------------------------
@@ -133,6 +141,32 @@ def _persuade_rank(character, prereq: str) -> bool:
     return character.skill("Persuade").expertise >= rank
 
 
+def _clan_member(character, prereq: str) -> bool:
+    """'Clan Sterlings' (or 'Clan Axelthorpe or Smythe'): the Imperial clan
+    recorded by Decision 3."""
+    names = [n.strip() for n in _CLAN.match(prereq).group(1).split(" or ")]
+    return character.clan in names
+
+
+def _education_field(character, prereq: str) -> bool:
+    """'<field> education': the school of Decision 5 teaches that field."""
+    field = _EDUCATION_FIELD.match(prereq).group(1)
+    return tables.imperial_education_field(character.education) == field
+
+
+def _named_career(character, prereq: str) -> bool:
+    """'<career> career' and '<career> Primary Career' forms."""
+    names = [n.strip() for n in
+             _CAREER_NAME.match(prereq).group(1).split(" or ")]
+    return any(_career_is(career, name) for career in character.careers
+               for name in names)
+
+
+def _career_is(career: str, name: str) -> bool:
+    return (career.lower().startswith(name.lower())
+            or name.lower() in career.lower())
+
+
 RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("GM's Permission"),
          lambda character, prereq: True),
@@ -166,6 +200,10 @@ RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("Any of "), _any_of),
     Rule(_contains("Status"), _status_at_least),
     Rule(lambda prereq: "military education" in prereq.lower(), _military_education),
+    # faction book forms: Imperial clan, school and career names
+    Rule(_matches(_CLAN), _clan_member),
+    Rule(_matches(_EDUCATION_FIELD), _education_field),
+    Rule(_matches(_CAREER_NAME), _named_career),
     Rule(lambda prereq: any(s in prereq for s in tables.skill_names()), _skill_rank),
     Rule(lambda prereq: bool(_CYBERTRONIC_COLUMN.match(prereq)),
          _cybertronic_column),

@@ -30,8 +30,9 @@ def _whitestar_blocks(variants: dict) -> dict:
 class CareerVariants:
     """Mishima swaps in caste-dependent career blocks; Capitol and Bauhaus
     roll the 1d6 sub-career table for expanded careers; Bauhaus also has
-    an Unemployment Table. Random parts are rolled here and stored in
-    `resolved` so replay stays deterministic."""
+    an Unemployment Table; Imperial expands Military and Academic the same
+    way. Random parts are rolled here and stored in `resolved` so replay
+    stays deterministic."""
 
     @classmethod
     def resolve(cls, character, resolved: dict):
@@ -161,10 +162,32 @@ class CareerVariants:
                 break
         return rerolled
 
+    @staticmethod
+    def _imperial(character, resolved: dict):
+        variants = tables.career_variants_imperial()
+        career = resolved.get("career")
+        if not career:
+            return
+        key = match_career_key(variants, career)
+        if not key:
+            return
+        entry = variants[key]
+        sub_roll = d6()
+        srow = roll_in_table(entry["table"], sub_roll)
+        resolved["sub_variants"] = entry["variants"]
+        resolved["sub_roll"] = sub_roll
+        resolved["sub_name"] = srow["variant"]
+        if key == "Military" and character.imperial.clan == "Finn":
+            # Clan Finn may only serve in its own regimental brigade
+            name = "Military (Clan Regimental Brigade)"
+            resolved["sub_name"] = name
+            resolved["sub_variants"] = {name: entry["variants"][name]}
+
     _HANDLERS = {
         "Mishima": _mishima,
         "Capitol": _capitol,
         "Bauhaus": _bauhaus,
+        "Imperial": _imperial,
         "Whitestar": _whitestar,
         "Brotherhood": _brotherhood,
     }
