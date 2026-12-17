@@ -87,10 +87,19 @@ class Character:
     # ---------- skills ----------
 
     def skill(self, name: str) -> Skill:
+        """Read a skill. A valid but untrained skill reads as a transient
+        0/0 Skill: reading never adds an entry, so what `skills` contains
+        depends only on training and a replay reproduces it exactly."""
+        if name in self.skills:
+            return self.skills[name]
+        if name not in tables.skill_names():
+            raise DecisionError(f"Unknown skill: {name}")
+        return Skill(name)
+
+    def _store_skill(self, name: str) -> Skill:
+        """The stored entry of a skill, creating it on first training."""
         if name not in self.skills:
-            if name not in tables.skill_names():
-                raise DecisionError(f"Unknown skill: {name}")
-            self.skills[name] = Skill(name)
+            self.skills[name] = self.skill(name)  # validates the name
         return self.skills[name]
 
     def _cap(self, skill: Skill) -> int:
@@ -100,7 +109,7 @@ class Character:
         """Award ranks of training. The first rank in a skill always goes to
         Expertise; later ranks go to Expertise or Focus (per `assign`) up to
         the training caps (3, or 5 for Signature Skills). Returns ranks applied."""
-        skill = self.skill(name)
+        skill = self._store_skill(name)
         applied = 0
         for _ in range(ranks):
             cap = self._cap(skill)
@@ -120,7 +129,7 @@ class Character:
 
     def bump_skill_from_zero(self, name: str, target: str = "E"):
         """Increase a skill from Focus 0 to Focus 1 or Expertise 0 to Expertise 1."""
-        skill = self.skill(name)
+        skill = self._store_skill(name)
         if target == "F":
             if skill.focus != 0:
                 raise DecisionError(f"{name}: Focus is not 0")
@@ -134,7 +143,7 @@ class Character:
         return [s for s in self.skills.values() if s.signature]
 
     def nominate_signature(self, name: str) -> None:
-        skill = self.skill(name)
+        skill = self._store_skill(name)
         if skill.signature:
             raise DecisionError(f"{name} is already a Signature Skill")
         if skill.expertise < 1:

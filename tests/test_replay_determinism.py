@@ -1,8 +1,16 @@
-"""Tests for the Dark Gift menus.
+"""Regression tests for replay determinism.
 
-The Dark Gift a Heretic names is picked from a menu whose options come
-from the gift tables (core rulebook ch. 16 and Dark Soul ch. 06), so a
-recorded choice validates on replay whatever the live session read.
+The archive rebuilds a character by replaying its recorded history onto a
+fresh Character (Lifepath.from_dict), so a record must apply to the same
+result no matter what the live session read in between. These tests pin the
+two rules that broken that invariant:
+
+- reading a skill (Character.skill) must not create an entry — page renders
+  and prerequisite checks read skills constantly, and entries created by
+  reads made spec options depend on read history;
+- a Decision 8 record whose Life-point skill conversions name a skill the
+  character did not have yet must apply and re-apply identically (the book
+  allows converting a Life point to a new skill).
 
 Run from the repository root with the project virtualenv:
 
@@ -17,6 +25,76 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "src"))
 
 from data_model import Character
+from decisions.d8_final_customisation import D8FinalCustomisation
+from errors import DecisionError
+
+
+class TestSkillReadsArePure(unittest.TestCase):
+    def test_reading_an_untrained_skill_creates_no_entry(self):
+        ch = Character(5)
+        ch.skill("Ranged Weapons")
+        self.assertNotIn("Ranged Weapons", ch.skills)
+        self.assertEqual(ch.skill("Ranged Weapons").expertise, 0)
+
+    def test_reading_an_unknown_skill_is_refused(self):
+        ch = Character(5)
+        with self.assertRaises(DecisionError):
+            ch.skill("Not A Skill")
+
+    def test_training_stores_the_entry(self):
+        ch = Character(5)
+        ch.train_skill("Ranged Weapons", 1)
+        self.assertEqual(ch.skills["Ranged Weapons"].expertise, 1)
+        ch.bump_skill_from_zero("Mysticism", "F")
+        self.assertEqual(ch.skills["Mysticism"].focus, 1)
+
+    def test_computing_choices_does_not_mutate_the_character(self):
+        # the Bauhaus Promotion specs read every skill; that must not add
+        # entries (it used to, making the lp_skills options depend on how
+        # often the page had been rendered)
+        ch = Character(12)
+        ch.faction = "Bauhaus"
+        ch.bauhaus.promotions = 3
+        dec = D8FinalCustomisation()
+        before = set(ch.skills)
+        dec.choices(ch)
+        dec.choices(ch)
+        self.assertEqual(set(ch.skills), before)
+
+
+class TestD8RecordReplays(unittest.TestCase):
+    """A d8 input must apply to the same result on a fresh character —
+    that is exactly what the archive's replay does."""
+
+    def _d8_input(self, ch: Character) -> dict:
+        dec = D8FinalCustomisation()
+        specs = {s["name"]: s for s in dec.choices(ch)}
+        choices = {
+            "attr_mode": "one attribute +2",
+            "attr_one": "Strength",
+            "skill_1": "Gunnery", "skill_1_target": "Expertise",
+            "skill_2": "Resistance", "skill_2_target": "Focus",
+            # a skill the character does not have: the book allows converting
+            # a Life point to a new skill
+            "lp_skills": ["Ranged Weapons"],
+            "character_name": "Test", "traits": "",
+        }
+        if specs["talent"]["options"]:
+            choices["talent"] = specs["talent"]["options"][0]
+        return {"result": {}, "choices": choices, "lp_spent": 0}
+
+    def test_lp_conversion_of_a_new_skill_applies_and_replays(self):
+        data = None
+        results = []
+        for _ in range(2):  # live apply, then the replay onto a fresh character
+            ch = Character(12)
+            ch.train_skill("Stealth", 1)
+            if data is None:
+                data = self._d8_input(ch)
+            D8FinalCustomisation().apply(ch, data)
+            results.append(ch.to_dict())
+        self.assertEqual(results[0]["skills"], results[1]["skills"])
+        self.assertEqual(results[0]["skills"]["Ranged Weapons"]["expertise"], 1)
 
 
 class TestHereticGiftMenus(unittest.TestCase):

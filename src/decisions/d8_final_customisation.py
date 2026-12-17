@@ -113,7 +113,12 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
             {"name": "lp_skills",
              "label": "Life points to skill increases (one distinct skill each)",
              "kind": "multi", "count": None,
-             "options": sorted(character.skills), "budget": "lp"},
+             # the book allows converting a Life point to a skill increase,
+             # including skills the character does not have yet ("Further
+             # Life points maybe converted to assets or new Skills", core
+             # rulebook, Decision 8), so every skill is offered; listing them
+             # from the table also keeps recorded choices replayable
+             "options": sorted(tables.skill_names()), "budget": "lp"},
         ]
 
     def _promotion_specs(self, character) -> list[dict]:
