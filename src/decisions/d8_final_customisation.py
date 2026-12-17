@@ -5,6 +5,7 @@ import tables
 from dice import d20
 from errors import DecisionError
 from .base import Decision, ExtraActions, PresentsChoices
+from .brotherhood import art_talent_option, refuse_assets
 
 
 # =====================================================================
@@ -85,7 +86,8 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
         trained = sorted(character.skills)
         return [{"name": "talent", "label": "One talent for any of your skills",
                  "kind": "select", "count": 1,
-                 "options": self._talent_options(character, trained)}]
+                 "options": art_talent_option(
+                     character, self._talent_options(character, trained))}]
 
     def _life_point_specs(self, character) -> list[dict]:
         """Life point conversions, standard method only."""
@@ -208,6 +210,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
         available = character.life_points
         chronicle = self._int(choices, "lp_cp", min(2, available))
         assets = self._int(choices, "lp_assets", available - chronicle)
+        refuse_assets(character, assets)
         skills = self._multi(choices, specs["lp_skills"], exact=False)
         if chronicle + assets + len(skills) > available:
             raise DecisionError("Not enough Life points left for conversions")

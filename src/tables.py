@@ -296,6 +296,11 @@ def unemployment_bauhaus() -> dict:
     return _load("unemployment_bauhaus.json")
 
 
+def career_variants_brotherhood() -> dict:
+    """Brotherhood career substitutions and the Disciple/Qualifier blocks."""
+    return _load("primary_career_variants_brotherhood.json")
+
+
 # ---------------------------------------------------------------------------
 # Decision 7: iconic careers
 # ---------------------------------------------------------------------------

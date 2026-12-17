@@ -10,7 +10,8 @@ from dataclasses import dataclass
 import status as status_rules
 import tables
 from errors import DecisionError, not_enough_life_points
-from faction_state import BauhausState, CapitolState, MishimaState
+from faction_state import (BauhausState, BrotherhoodState, CapitolState,
+                           MishimaState)
 
 
 @dataclass
@@ -65,6 +66,7 @@ class Character:
         self.mishima = MishimaState(journal=self.background)
         self.capitol = CapitolState(journal=self.background)
         self.bauhaus = BauhausState()
+        self.brotherhood = BrotherhoodState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -253,4 +255,5 @@ class Character:
             **self.mishima.to_dict(),
             **self.capitol.to_dict(),
             **self.bauhaus.to_dict(),
+            **self.brotherhood.to_dict(),
         }

@@ -113,3 +113,39 @@ class BauhausState:
             "promotions": self.promotions,
             "fired_careers": list(self.fired_careers),
         }
+
+
+@dataclass
+class BrotherhoodState:
+    """Brotherhood: rank, Directorate, vows and training in the Art.
+
+    The Brotherhood is joined, not born into, so this state exists for every
+    character and only has content once he has taken the Book of Law.
+    """
+
+    rank: str | None = None           # Apprentice or Lay-Brother
+    sect: str | None = None           # Directorate the contact/ally is in
+    vows: list[str] = field(default_factory=list)
+    art_trained: bool = False         # the Mystic talent of an Apprentice
+    aspect_locked: bool = False       # a single Aspect of the Art, from now on
+    may_buy_mystic: bool = False      # a career event allows the Mystic talent
+    art_forbidden: bool = False       # Art-Resistant: no Art powers, ever
+    art_power_discount: bool = False  # Art powers cost half the experience
+    journal: list[str] = field(default_factory=list, repr=False)
+
+    def take_vow(self, vow: str) -> None:
+        if vow not in self.vows:
+            self.vows.append(vow)
+            self.journal.append(f"Vow: {vow}")
+
+    def to_dict(self) -> dict:
+        return {
+            "rank": self.rank,
+            "sect": self.sect,
+            "vows": list(self.vows),
+            "art_trained": self.art_trained,
+            "aspect_locked": self.aspect_locked,
+            "may_buy_mystic": self.may_buy_mystic,
+            "art_forbidden": self.art_forbidden,
+            "art_power_discount": self.art_power_discount,
+        }

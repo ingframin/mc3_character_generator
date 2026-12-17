@@ -6,6 +6,8 @@ from errors import DecisionError
 from .career_tables import COLUMNS
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .brotherhood import (apply_apprentice, apprentice_actions,
+                          run_apprentice)
 
 
 # =====================================================================
@@ -108,6 +110,13 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         if mech:
             self.result["adolescent_mech"] = resolve_mech_random(mech, self.result)
 
+    def extra_actions(self, character) -> list[dict]:
+        """Brotherhood chapter 07: an Apprentice joins the Brotherhood."""
+        return apprentice_actions(self, character)
+
+    def run_extra(self, character, extra_id: str):
+        run_apprentice(self, character, extra_id)
+
     def _talent_text(self, data: dict) -> str:
         return talents.as_text(data["talents"])
 
@@ -175,6 +184,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
                       f"Traits: {result['adolescent_traits']}. "
                       f"Effects: {result['adolescent_effects']}")
         self._apply_adolescent_side_effects(character, result, choices, specs)
+        apply_apprentice(character, result)
 
     def _apply_adolescent_side_effects(self, character, result, choices, specs):
         """Faction event mech (Mishima persecution, Capitol fame/records...)."""
