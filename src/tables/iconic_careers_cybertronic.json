@@ -1,0 +1,226 @@
+[
+  {
+    "career": "Enhanced Chasseur",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "MCR TIFF only"],
+    "difficulty": 3,
+    "mandatory skills": ["Observation", "Ranged Weapons", "Resistance"],
+    "elective skills": ["Athletics", "Heavy Weapons", "Mechanics"],
+    "signature skill": ["Heavy Weapons", "Observation", "Ranged Weapons", "Resistance"],
+    "talents": "Two talents from Heavy Weapons, Observation, Ranged Weapons, or Resistance",
+    "earnings": 3,
+    "equipment": [
+      "CAW2000 SMG",
+      "IA3000 integrated armour suite with IAS3100 blink generator",
+      "skeletal reinforcement",
+      "mitochondrial infusion",
+      "synth-blood transfusion"
+    ],
+    "special": "Elite strike and reconnaissance troops; the enhancement programme augments the most promising Chasseurs."
+  },
+  {
+    "career": "Spokesperson",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "AEM TIFF",
+      "Education Expertise 1",
+      "Persuade Expertise 2"
+    ],
+    "difficulty": 3,
+    "mandatory skills": ["Command", "Education", "Persuade"],
+    "elective skills": ["Linguistics", "Persuade", "Willpower"],
+    "signature skill": ["Command", "Education", "Linguistics", "Persuade"],
+    "talents": "Three talents from Command, Education, Linguistics, or Persuade",
+    "earnings": 5,
+    "equipment": [
+      "Emotives control system",
+      "media kit",
+      "bespoke fashionable clothing"
+    ]
+  },
+  {
+    "career": "Experimental Psychologist",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "Persuade Expertise 1", "Sciences Expertise 2"],
+    "difficulty": 2,
+    "mandatory skills": ["Persuade", "Sciences", "Treatment"],
+    "elective skills": ["Psychotherapy", "Sciences", "Command"],
+    "signature skill": ["Command", "Persuade", "Psychotherapy", "Sciences"],
+    "talents": "Two talents from Persuade, Psychotherapy, or Sciences",
+    "earnings": 3,
+    "equipment": ["DIANA System"]
+  },
+  {
+    "career": "Reaver",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "SWI only",
+      "Close Combat Expertise 1",
+      "Ranged Weapons Expertise 1"
+    ],
+    "difficulty": 2,
+    "mandatory skills": ["Close Combat", "Ranged Weapons", "Willpower"],
+    "elective skills": ["Heavy Weapons", "Mysticism", "Unarmed Combat"],
+    "signature skill": ["Heavy Weapons", "Mysticism", "Unarmed Combat", "Willpower"],
+    "talents": "One talent from Willpower or Mysticism, one talent from Heavy Weapons or Unarmed Combat",
+    "earnings": 3,
+    "equipment": [
+      "SSW4100 LMG",
+      "IA3000 integrated armour suite with IAS3400 metaphysical disruptor"
+    ],
+    "special": "Reaver characters gain the Brotherhood as an enemy."
+  },
+  {
+    "career": "The Silent",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "SWI only", "Ranged Weapons Expertise 1"],
+    "difficulty": 2,
+    "mandatory skills": ["Pilot", "Ranged Weapons", "Unarmed Combat"],
+    "elective skills": ["Close Combat", "Willpower", "Stealth"],
+    "signature skill": ["Pilot", "Ranged Weapons", "Stealth", "Unarmed Combat"],
+    "talents": "One talent from Pilot, Ranged Weapons, Stealth, or Unarmed Combat",
+    "earnings": 3,
+    "equipment": [
+      "AR3000 assault rifle",
+      "CSA200 power fist",
+      "IA3000 integrated armour suite with IAS3200 anti-gravity harness",
+      "skeletal reinforcement",
+      "sonic dampeners"
+    ]
+  },
+  {
+    "career": "Shock Trooper",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "SWI only", "Ranged Weapons Expertise 1"],
+    "difficulty": 2,
+    "mandatory skills": ["Acrobatics", "Pilot", "Ranged Weapons"],
+    "elective skills": ["Close Combat", "Resistance", "Survival"],
+    "signature skill": ["Acrobatics", "Pilot", "Ranged Weapons", "Resistance"],
+    "talents": "One talent from Acrobatics, Pilot, Ranged Weapons, or Resistance",
+    "earnings": 4,
+    "equipment": [
+      "SA-SG7200 Shotgun",
+      "3x G450 Gas Grenades",
+      "IA3000 integrated armour suite with IAS3200 anti-gravity harness",
+      "artificial lungs"
+    ]
+  },
+  {
+    "career": "AI Programmer",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "RDM only", "Sciences Expertise 2"],
+    "difficulty": 2,
+    "mandatory skills": ["Mechanics", "Psychotherapy", "Sciences"],
+    "elective skills": ["Education", "Linguistics", "Treatment"],
+    "signature skill": ["Education", "Mechanics", "Psychotherapy", "Sciences"],
+    "talents": "Two talents from Education, Mechanics, Psychotherapy, Sciences",
+    "earnings": 4,
+    "equipment": ["DIANA system", "personal computer", "AI programming suite"]
+  },
+  {
+    "career": "Technoseer",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "AEM only",
+      "Observation Expertise 2",
+      "Sciences Expertise 2"
+    ],
+    "difficulty": 2,
+    "mandatory skills": ["Observation", "Sciences", "Willpower"],
+    "elective skills": ["Lifestyle", "Mysticism", "Insight"],
+    "signature skill": ["Insight", "Mysticism", "Observation", "Sciences"],
+    "talents": "Two talents from Insight, Mysticism, Observation, or Sciences",
+    "earnings": 4,
+    "equipment": [
+      "Compubrain",
+      "DIANA system",
+      "EYE-Tronic",
+      "Sonicator Receptor System"
+    ]
+  },
+  {
+    "career": "Arbiter",
+    "faction": "Cybertronic",
+    "prerequisites": ["Cybertronic", "AEM only", "Education Expertise 2"],
+    "difficulty": 2,
+    "mandatory skills": ["Education", "Linguistics", "Persuade"],
+    "elective skills": ["Command", "Observation", "Sciences"],
+    "signature skill": ["Command", "Education", "Linguistics", "Persuade"],
+    "talents": "Two talents from Command, Education, Linguistics, or Persuade",
+    "earnings": 5,
+    "equipment": ["DIANA system", "two personal libraries (Education, Linguistics)"]
+  },
+  {
+    "career": "Subreality Star",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "AEM TIFF",
+      "Observation Expertise 1",
+      "Persuade Expertise 1",
+      "Sciences Expertise 1"
+    ],
+    "difficulty": 2,
+    "mandatory skills": ["Observation", "Persuade", "Sciences"],
+    "elective skills": ["Insight", "Lifestyle", "Willpower"],
+    "signature skill": ["Insight", "Observation", "Persuade", "Sciences"],
+    "talents": "Two talents from Insight, Observation, Persuade, Sciences",
+    "earnings": 4,
+    "equipment": [
+      "Three uses of 'Whisper' attack software",
+      "greater node upgrade",
+      "Firewall 2",
+      "Shield 1"
+    ]
+  },
+  {
+    "career": "Mirrorman",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "SWI only",
+      "Close Combat Expertise 2",
+      "Stealth Expertise 1"
+    ],
+    "difficulty": 3,
+    "mandatory skills": ["Acrobatics", "Close Combat", "Stealth"],
+    "elective skills": ["Athletics", "Ranged Weapons", "Willpower"],
+    "signature skill": ["Acrobatics", "Athletics", "Close Combat", "Stealth"],
+    "talents": "Two talents from Acrobatics, Athletics, Close Combat, or Stealth",
+    "earnings": 4,
+    "equipment": [
+      "P1000 pistol",
+      "CSA400 Sword",
+      "IA3000 integrated armour suite with IAS3300 Mirrorshard camouflage system",
+      "EYE-Tronic with telescopic and night vision capabilities",
+      "DIANA system",
+      "mitochondrial infusion",
+      "neurokinetic repeaters",
+      "tronic-reflexes"
+    ]
+  },
+  {
+    "career": "Cybersurgeon",
+    "faction": "Cybertronic",
+    "prerequisites": [
+      "Cybertronic",
+      "RDM only",
+      "Treatment Expertise 1",
+      "Sciences Expertise 2"
+    ],
+    "difficulty": 2,
+    "mandatory skills": ["Medicine", "Sciences", "Treatment"],
+    "elective skills": ["Mechanics", "Medicine", "Psychotherapy"],
+    "signature skill": ["Mechanics", "Medicine", "Sciences", "Treatment"],
+    "talents": "Two talents from Mechanics, Medicine, Sciences, or Treatment",
+    "earnings": 4,
+    "equipment": [
+      "Experimental waldo (suit-mounted)",
+      "basic automed (suit-mounted)",
+      "SARaH system"
+    ]
+  }
+]

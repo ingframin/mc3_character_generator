@@ -233,6 +233,11 @@ def education_mishima_table(caste: str) -> list[dict]:
     return _load("education_mishima_tables.json").get(caste, [])
 
 
+def education_cybertronic_table(pillar: str) -> list[dict]:
+    """The Cybertronic Education Table (1d6), by Pillar (AEM/RDM/SWI)."""
+    return _load("education_cybertronic.json").get(pillar, [])
+
+
 # ---------------------------------------------------------------------------
 # Event tables (factions with their own tables replace the core ones)
 # ---------------------------------------------------------------------------
@@ -244,6 +249,16 @@ def adolescent_events() -> list[dict]:
 def adolescent_event_for(faction: str | None, roll: int) -> dict:
     rows = _load_variant("adolescent_events", faction) or adolescent_events()
     return _lookup(rows, roll)
+
+
+def adolescent_event_tiff(roll: int) -> dict:
+    """The Cybertronic TIFF Adolescent Event Table (2d20, rows 2-40).
+
+    It is keyed to the employee type rather than to the faction, so it is not
+    a `adolescent_events_<faction>.json` variant: VACs roll the core table.
+    """
+    return _lookup(_load("adolescent_events_cybertronic_tiff.json"), roll,
+                   "TIFF adolescent event")
 
 
 def career_events() -> list[dict]:
@@ -289,6 +304,15 @@ def career_variants_capitol() -> dict:
 def career_variants_bauhaus() -> dict:
     """Bauhaus sub-careers: Technical, Rural, Military."""
     return _load("primary_career_variants_bauhaus.json")
+
+
+def career_variants_cybertronic() -> dict:
+    """Cybertronic's Primary Career Table: Pillar (AEM/RDM/SWI) -> d6 rows.
+
+    Each row is a Division with the two careers of that Division, one for VACs
+    and one for TIFFs.
+    """
+    return _load("primary_career_variants_cybertronic.json")
 
 
 def unemployment_bauhaus() -> dict:

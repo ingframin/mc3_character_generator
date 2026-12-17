@@ -21,6 +21,9 @@ FACTIONS = ("Mishima", "Capitol", "Bauhaus", "Imperial", "Cybertronic", "Whitest
 _SAMURAI_TIER = re.compile(r"Samurai \((Low|High) Shareholder\)")
 _FAME = re.compile(r"Fame (\d+)\+")
 _EXPERTISE = re.compile(r"Expertise\s*([0-9]+)")
+_CYBERTRONIC_COLUMN = re.compile(
+    r"^(?:(LAJ|ETP|ABC|FEF|ARD|EPD|CRI|EDA|MCR|IES|APH) )?"
+    r"(AEM|RDM|SWI)(?: (VAC|TIFF))?(?: only)?$")
 
 
 class Rule(NamedTuple):
@@ -105,6 +108,24 @@ def _skill_rank(character, prereq: str) -> bool:
     return any(character.skill(s).expertise >= rank for s in found)
 
 
+def _cybertronic_column(character, prereq: str) -> bool:
+    """Cybertronic prerequisites name a Pillar and employee type ("AEM TIFF"),
+    a Pillar alone ("SWI only") or a Division's career ("MCR TIFF only").
+    Only Cybertronic characters have a Pillar, so for anyone else this rule
+    decides nothing and the prerequisite is left to the permissive default."""
+    if character.faction != "Cybertronic" or not character.cybertronic.pillar:
+        return True
+    match = _CYBERTRONIC_COLUMN.match(prereq)
+    division, pillar, employee_type = match.groups()
+    state = character.cybertronic
+    if division:
+        return f"{division} {employee_type or state.employee_type}" \
+            in character.careers
+    if state.pillar != pillar:
+        return False
+    return employee_type is None or state.employee_type == employee_type
+
+
 RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("GM's Permission"),
          lambda character, prereq: True),
@@ -137,6 +158,8 @@ RULES: tuple[Rule, ...] = (
     Rule(_contains("Status"), _status_at_least),
     Rule(lambda prereq: "military education" in prereq.lower(), _military_education),
     Rule(lambda prereq: any(s in prereq for s in tables.skill_names()), _skill_rank),
+    Rule(lambda prereq: bool(_CYBERTRONIC_COLUMN.match(prereq)),
+         _cybertronic_column),
 )
 
 

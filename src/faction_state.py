@@ -113,3 +113,37 @@ class BauhausState:
             "promotions": self.promotions,
             "fired_careers": list(self.fired_careers),
         }
+
+
+@dataclass
+class CybertronicState:
+    """Cybertronic: Pillar, employee type and the XLR8 issue.
+
+    Decision 3 replaces the social status with a Pillar (AEM, RDM or SWI) and
+    an employee type: a VAC (Volunteer Associate Citizen) or a TIFF
+    (Transferred In). Both drive the education and career tables, so they are
+    kept here rather than read back from the status text.
+
+    Cuirassiers (thinking-machine cores) are playable only with the GM's
+    express approval and are not on the chapter's random tables, so a
+    character only becomes one when the GM says so; Neoclones are ordinary
+    TIFF characters whose factory-default Pillar, Environment, Education and
+    Career are pre-chosen (any TIFF may turn out to be one).
+    """
+
+    pillar: str | None = None           # AEM, RDM or SWI
+    employee_type: str | None = None    # VAC or TIFF
+    starting_earnings: int = 0          # Earnings Rating set by Decision 3
+    xlr8: str | None = None             # Mark 1 (VAC) or Mark 2 (TIFF)
+    cuirassier: bool = False            # GM approval only
+    neoclone: str | None = None         # model name, if the GM says so
+
+    def to_dict(self) -> dict:
+        return {
+            "pillar": self.pillar,
+            "employee_type": self.employee_type,
+            "starting_earnings": self.starting_earnings,
+            "xlr8": self.xlr8,
+            "cuirassier": self.cuirassier,
+            "neoclone": self.neoclone,
+        }
