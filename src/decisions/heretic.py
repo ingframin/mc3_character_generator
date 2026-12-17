@@ -380,7 +380,7 @@ def apply_phase_event(character, result: dict) -> None:
 # Choice specs and career options
 # ---------------------------------------------------------------------------
 
-def choice_specs(result: dict | None, specs: list[dict]) -> list[dict]:
+def choice_specs(character, result: dict | None, specs: list[dict]) -> list[dict]:
     """Adjust a step's choice specs for a Heretic phase: the cult's extra
     Elective skills, the Gift that replaces an exchanged Talent, and the Gift
     the new Heretic names."""
@@ -394,7 +394,7 @@ def choice_specs(result: dict | None, specs: list[dict]) -> list[dict]:
         if spec["name"] == "talent" and result.get("talent_traded"):
             continue
         out.append(spec)
-    return out + gift_specs(result)
+    return out + gift_specs(character, result)
 
 
 def widen(spec: dict, cult: dict) -> dict:
@@ -407,19 +407,25 @@ def widen(spec: dict, cult: dict) -> dict:
     return {**spec, "options": options}
 
 
-def gift_specs(result: dict) -> list[dict]:
+def gift_specs(character, result: dict) -> list[dict]:
     """The specs that name the Dark Gifts a phase grants."""
     out = []
     if result.get("heretic_cult"):
         out.append({"name": "heretic_gift",
-                    "label": "Dark Gift from the Dark Symmetry patterns "
-                             "(name one)",
-                    "kind": "text", "count": 1, "options": []})
+                    "label": "Dark Gift from the Dark Symmetry patterns",
+                    "kind": "select", "count": 1,
+                    "options": tables.dark_gifts()})
     if result.get("talent_traded"):
+        # the exchange allows the general list or the Patron Apostle's
+        # Pattern (Dark Soul: "either from the Dark Symmetry or from his
+        # Patron Apostle's Pattern")
+        options = (tables.dark_gifts()
+                   + tables.dark_gift_pattern(character.heretic.cult))
         out.append({"name": "talent_gift",
                     "label": "Dark Gift from the exchanged Talent (Dark "
                              "Symmetry or the Patron Apostle's Pattern)",
-                    "kind": "text", "count": 1, "options": []})
+                    "kind": "select", "count": 1,
+                    "options": options})
     return out
 
 

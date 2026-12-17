@@ -434,6 +434,21 @@ def heretic_cults() -> list[dict]:
     return _load("heretic_cults.json")
 
 
+def dark_gifts() -> list[str]:
+    """The general Dark Symmetry Gifts available to all Heretics (core
+    rulebook ch. 16 and Dark Soul ch. 06): the list a starting Heretic's
+    first Gift comes from, not the Patron Apostle's own Pattern."""
+    return [gift["name"] for gift in _load("dark_gifts.json")]
+
+
+def dark_gift_pattern(apostle: str | None) -> list[str]:
+    """The Dark Gifts of one Patron Apostle's Pattern (core rulebook ch. 16
+    and Dark Soul ch. 06); empty for an unknown or missing Apostle."""
+    if not apostle:
+        return []
+    return list(_load("dark_gift_patterns.json").get(apostle, []))
+
+
 def heretic_ranks() -> list[dict]:
     """Heretic Ranks 1 to 11+ with their requirements and benefits."""
     return _load("heretic_ranks.json")

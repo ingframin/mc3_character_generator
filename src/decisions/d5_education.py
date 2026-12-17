@@ -143,7 +143,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
                   "options": data["elective skills"]}]
         if "Mystic" in self._talent_text(data):
             # Brotherhood Apprenticeship: the Mystic talent is automatic
-            return heretic.choice_specs(self.result, specs)
+            return heretic.choice_specs(character, self.result, specs)
         eligible = self._talent_options(character, self._eligible_talent_skills(character, data))
         if eligible:
             specs.append({"name": "talent", "label": "Select one talent",
@@ -158,7 +158,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             specs.append({"name": "mutant_talent",
                           "label": "Mutant talent (top of a talent tree)",
                           "kind": "select", "count": 1, "options": tops})
-        return heretic.choice_specs(self.result, specs)
+        return heretic.choice_specs(character, self.result, specs)
 
     def apply(self, character, data: dict):
         character.spend_lp(data.get("lp_spent", 0), self.title)

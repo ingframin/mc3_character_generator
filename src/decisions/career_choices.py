@@ -31,7 +31,7 @@ class CareerChoiceSpecs:
                  + self._elective_specs(character, row)
                  + self._talent_spec(character, row)
                  + self._signature_specs(character, row))
-        return heretic.choice_specs(self.result, specs)
+        return heretic.choice_specs(character, self.result, specs)
 
     def _sub_career_spec(self) -> list[dict]:
         if not self.result.get("sub_variants"):
