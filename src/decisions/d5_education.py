@@ -44,7 +44,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
 
     def _roll_adolescent(self, character) -> tuple[int, dict]:
         roll = d20() + d20()
-        return roll, tables.adolescent_event_for(character.faction, roll)
+        return roll, tables.adolescent_event_for(character.event_faction, roll)
 
     def _with_events(self, resolved: dict, character) -> dict:
         ado_roll, ado = self._roll_adolescent(character)

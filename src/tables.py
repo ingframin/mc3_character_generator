@@ -263,9 +263,18 @@ def primary_careers(column: str) -> list[dict]:
     return _load(f"primary_career_table{column}.json")
 
 
-def career_table_capitol() -> list[dict]:
-    """Capitol Column A override (adds the Athlete career on roll 5)."""
-    return _load("primary_career_tableA_capitol.json")
+def career_table(faction: str | None, column: str) -> list[dict]:
+    """A career column as the character's faction sees it.
+
+    A faction source book may replace a column (Capitol replaces Column A to
+    add the Athlete career); the replacement is a
+    primary_career_table<column>_<faction>.json file.
+    """
+    if faction:
+        name = f"primary_career_table{column}_{faction.lower()}.json"
+        if os.path.exists(os.path.join(TABLE_DIR, name)):
+            return _load(name)
+    return primary_careers(column)
 
 
 def career_variants_mishima() -> dict:

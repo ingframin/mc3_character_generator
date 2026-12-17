@@ -50,6 +50,7 @@ class Character:
         self.earnings_rating = 0
         self.social_status: str | None = None
         self.faction: str | None = None
+        self.affiliation: str | None = None
         self.heritage: str | None = None
         self.education: str | None = None
         self.environment: str | None = None
@@ -192,6 +193,16 @@ class Character:
             self.log(f"Social status changed: {self.social_status} -> {status}")
         self.social_status = status
 
+    @property
+    def event_faction(self) -> str | None:
+        """The faction whose event tables this character rolls on.
+
+        A character born into one corporation may join another faction's
+        organisation in later life (the Brotherhood, the Cartel, a Heretic
+        cult); its source book then replaces the general event tables.
+        """
+        return self.affiliation or self.faction
+
     def shift_status(self, steps: int, log: bool = True):
         """Move up/down the Mishima status ladder of the current caste."""
         ladder = status_rules.mishima_ladder_for(self.social_status)
@@ -229,6 +240,7 @@ class Character:
             "earnings_rating": self.earnings_rating,
             "social_status": self.social_status,
             "faction": self.faction,
+            "affiliation": self.affiliation,
             "heritage": self.heritage,
             "education": self.education,
             "environment": self.environment,

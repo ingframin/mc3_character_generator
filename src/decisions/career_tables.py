@@ -9,15 +9,16 @@ from errors import DecisionError
 
 COLUMNS = "ABCD"
 
-#: the meta rows of column A, which point at other columns instead of a career
-_META_ROWS = ("Pick result from Column A", "Roll on Column B")
+
+def is_meta_row(row: dict) -> bool:
+    """A row that points at another row or column instead of naming a career."""
+    career = row["career"].lower()
+    return career.startswith("pick result from") or career.startswith("roll on column")
 
 
 def career_rows(column: str, faction: str | None = None) -> list[dict]:
-    """A career table column; Capitol replaces Column A."""
-    if faction == "Capitol" and column == "A":
-        return tables.career_table_capitol()
-    return tables.primary_careers(column)
+    """A career table column as the character's faction sees it."""
+    return tables.career_table(faction, column)
 
 
 def career_row(career_name: str, faction: str | None = None) -> tuple[str, dict]:
@@ -47,7 +48,7 @@ def free_career_names(entry) -> list[str]:
         if name.lower().startswith("any from primary career table"):
             for column in ("A", "B"):
                 for row in tables.primary_careers(column):
-                    if row["career"] not in _META_ROWS and row["career"] not in out:
+                    if not is_meta_row(row) and row["career"] not in out:
                         out.append(row["career"])
         elif name not in out:
             out.append(name)
@@ -77,18 +78,22 @@ def match_career_key(variants: dict, career: str) -> str | None:
 
 
 def roll_column(column: str, faction: str | None = None) -> dict:
-    """Roll 1d6 on a career column, resolving column A's meta rows."""
+    """Roll 1d6 on a career column, following its meta rows."""
     roll = d6()
-    if column == "A":
-        if roll == 5 and faction != "Capitol":  # "Pick result from Column A"
-            return roll_column_restricted("A", (1, 2, 3, 4), faction)
-        if roll == 6:  # "Roll on Column B"
-            return roll_column("B", faction)
-    row = row_for_roll(career_rows(column, faction), roll, f"career on Column {column}")
-    return {"column": column, "roll": roll, "career": row["career"], "data": row}
+    row = row_for_roll(career_rows(column, faction), roll,
+                       f"career on Column {column}")
+    if not is_meta_row(row):
+        return {"column": column, "roll": roll, "career": row["career"],
+                "data": row}
+    target = row["career"].rsplit(" ", 1)[-1].upper()  # "Column B" -> "B"
+    if target in COLUMNS and target != column:
+        return roll_column(target, faction)
+    return roll_column_restricted(column, faction)
 
 
-def roll_column_restricted(column: str, allowed: tuple, faction: str | None = None) -> dict:
-    roll = allowed[d6() % len(allowed)]
-    row = row_for_roll(career_rows(column, faction), roll, f"career on Column {column}")
-    return {"column": column, "roll": roll, "career": row["career"], "data": row}
+def roll_column_restricted(column: str, faction: str | None = None) -> dict:
+    """A meta row's own roll: pick another, non-meta row of the same column."""
+    rows = [r for r in career_rows(column, faction) if not is_meta_row(r)]
+    row = rows[d6() % len(rows)]
+    return {"column": column, "roll": row["roll"], "career": row["career"],
+            "data": row}

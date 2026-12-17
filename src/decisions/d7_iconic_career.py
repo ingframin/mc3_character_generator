@@ -21,10 +21,12 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
 
     def options(self, character) -> list[dict]:
         out = []
+        faction_key = (character.faction or "").lower()
         for c in tables.iconic_careers():
             prereqs = c["prerequisites"]
-            if character.faction == "Bauhaus" and c.get("bauhaus_prerequisites"):
-                prereqs = c["bauhaus_prerequisites"]
+            faction_prereqs = c.get(f"{faction_key}_prerequisites") if faction_key else None
+            if faction_prereqs:
+                prereqs = faction_prereqs
             if all(prereq_met(character, p) for p in prereqs):
                 out.append({"id": c["career"], "label": c["career"],
                             "lp": 0, "action": "pick",
@@ -140,7 +142,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
     def _roll_career_event(self, character):
         """The career event of a passed entry test (pre-resolved for replay)."""
         event_roll = d20() + d20()
-        event = tables.career_event_for(event_roll, character.faction)
+        event = tables.career_event_for(event_roll, character.event_faction)
         self.result["age_years"] = d6() + 1
         self.result["event_roll"] = event_roll
         self.result["event"] = event["event"]

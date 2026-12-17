@@ -28,7 +28,7 @@ class CareerRoller:
         parts against `resolved` (age dice). Shared by the roll and the
         event re-roll."""
         ev_roll = d20() + d20()
-        ev = tables.career_event_for(ev_roll, character.faction)
+        ev = tables.career_event_for(ev_roll, character.event_faction)
         out = {"event_roll": ev_roll, "event": ev["event"],
                "event_effects": ev["effects"]}
         mech = ev.get("mech") or {}

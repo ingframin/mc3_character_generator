@@ -15,7 +15,8 @@ import tables
 from status import ALL_STATUS_RANK, MISHIMA_STATUS_RANK
 
 #: a faction book prerequisite that names a faction directly
-FACTIONS = ("Mishima", "Capitol", "Bauhaus", "Imperial", "Cybertronic", "Whitestar")
+FACTIONS = ("Mishima", "Capitol", "Bauhaus", "Imperial", "Cybertronic", "Whitestar",
+            "Brotherhood", "Cartel", "Dark Soul")
 
 _SAMURAI_TIER = re.compile(r"Samurai \((Low|High) Shareholder\)")
 _FAME = re.compile(r"Fame (\d+)\+")
@@ -42,7 +43,8 @@ def _contains(text: str) -> Callable[[str], bool]:
 # ---------------------------------------------------------------------------
 
 def _faction_is(character, prereq: str) -> bool:
-    return character.faction == prereq
+    """Born into the faction, or (for the organisation books) joined it."""
+    return prereq in (character.faction, character.affiliation)
 
 
 def _is_mystic(character, prereq: str) -> bool:
@@ -106,8 +108,7 @@ def _skill_rank(character, prereq: str) -> bool:
 RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: prereq.startswith("GM's Permission"),
          lambda character, prereq: True),
-    Rule(_equals("Brotherhood only", "Brotherhood"),
-         lambda character, prereq: character.faction == "Brotherhood"),
+    Rule(_equals("Brotherhood only", "Brotherhood"), _faction_is),
     Rule(_equals(*FACTIONS), _faction_is),
     Rule(_equals("Mystic talent"), _is_mystic),
     # Mishima faction prerequisites (caste / Mishima status ladder)
