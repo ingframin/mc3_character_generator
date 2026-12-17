@@ -4,6 +4,7 @@ import tables
 from dice import d6, d20
 from data_model import Character
 from errors import DecisionError
+from . import heretic
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
@@ -312,3 +313,4 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 f"The iconic career '{career['career']}' is persecuted")
         if career.get("school"):
             character.mishima.martial_arts_school = career["school"]
+        heretic.iconic_overlay(character, career, result)

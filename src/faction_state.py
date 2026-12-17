@@ -233,3 +233,101 @@ class BrotherhoodState:
             "art_forbidden": self.art_forbidden,
             "art_power_discount": self.art_power_discount,
         }
+
+
+@dataclass
+class HereticState:
+    """Dark Soul: cult, Rank, Gifts and the marks the Heretic tables leave.
+
+    Creation only enters Rank 1 (joining a cult) and moves the Rank for the
+    Chosen and Failure events and for the Heretic iconic careers. The Rank
+    requirements and benefits, Personal Dark Symmetry, Gift and Endowment
+    acquisition, Stigmata, Degeneration and Discovery are campaign
+    bookkeeping: the lifepath records them for the sheet and never rolls them.
+    """
+
+    cult: str | None = None                  # the Patron Dark Apostle
+    rank: int = 0                            # 0: not a Heretic yet
+    ally: str | None = None
+    personal_dark_symmetry: int = 0
+    gifts: list[str] = field(default_factory=list)
+    endowments: list[str] = field(default_factory=list)
+    gifts_owed: int = 0                      # granted, name still to be chosen
+    endowments_owed: int = 0                 # granted, roll still to be made
+    stigmata: int = 0
+    degeneration: int = 0
+    transfiguration: int = 0                 # steps towards Transfiguration
+    boons: list[str] = field(default_factory=list)
+    discovery_bonus: int = 0                 # added to the Detection table
+    discovery_dice: int = 0                  # extra dice rolled for Discovery
+    discovery_lower_of_two: bool = False
+    free_career_columns: bool = False        # Employment Program
+    arrogant: bool = False                   # careers and iconic cost more
+    psychopathy: str | None = None           # Blessed Psychopathy, by Apostle
+    black_hunger: int = 0                    # stage of the Black Hunger
+    debt: int = 0
+    must_serve_as_sacristan: bool = False
+    journal: list[str] = field(default_factory=list, repr=False)
+
+    def join(self, apostle: str, ally: str) -> None:
+        self.cult = apostle
+        self.rank = 1
+        self.ally = ally
+        self.journal.append(f"Heretic: cult of {apostle}, Rank 1 (Acolyte)")
+
+    def gain_gift(self, name: str | None) -> None:
+        if name:
+            self.gifts.append(name)
+            self.journal.append(f"Dark Gift: {name}")
+        else:
+            self.gifts_owed += 1
+            self.journal.append("Dark Gift granted (name one)")
+
+    def gain_endowment(self, kind: str | None) -> None:
+        if kind:
+            self.endowments.append(kind)
+            self.journal.append(f"Endowment: {kind}")
+        else:
+            self.endowments_owed += 1
+            self.journal.append("Endowment granted (roll on the "
+                                "Apostle's table)")
+
+    def add_boon(self, boon: str) -> None:
+        self.boons.append(boon)
+        self.journal.append(f"Event boon: {boon}")
+
+    def lose_gift(self) -> str | None:
+        """Strip the newest named Gift (the GM picks one at the table)."""
+        name = self.gifts.pop() if self.gifts else None
+        self.journal.append(f"Dark Gift stripped: {name or 'none named'}")
+        return name
+
+    def safe_limit(self, character) -> int:
+        """Gifts and Endowments held without a Stigmata roll: half the Mental
+        Strength attribute, rounded up, plus the Rank."""
+        return -(-character.attr("Mental Strength") // 2) + self.rank
+
+    def to_dict(self) -> dict:
+        return {
+            "cult": self.cult,
+            "rank": self.rank,
+            "ally": self.ally,
+            "personal_dark_symmetry": self.personal_dark_symmetry,
+            "gifts": list(self.gifts),
+            "endowments": list(self.endowments),
+            "gifts_owed": self.gifts_owed,
+            "endowments_owed": self.endowments_owed,
+            "stigmata": self.stigmata,
+            "degeneration": self.degeneration,
+            "transfiguration": self.transfiguration,
+            "boons": list(self.boons),
+            "discovery_bonus": self.discovery_bonus,
+            "discovery_dice": self.discovery_dice,
+            "discovery_lower_of_two": self.discovery_lower_of_two,
+            "free_career_columns": self.free_career_columns,
+            "arrogant": self.arrogant,
+            "psychopathy": self.psychopathy,
+            "black_hunger": self.black_hunger,
+            "debt": self.debt,
+            "must_serve_as_sacristan": self.must_serve_as_sacristan,
+        }

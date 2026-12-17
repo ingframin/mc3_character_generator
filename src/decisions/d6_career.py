@@ -8,6 +8,7 @@ career_apply.
 
 from errors import DecisionError
 
+from . import heretic
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
 from .brotherhood import after_career_phase
 from .career_apply import CareerApplier
@@ -65,6 +66,10 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             self._pick_named(character, option_id[len("free|"):],
                              {"free": True})
             return
+        if option_id.startswith("heretic|"):
+            self.result = CareerRoller.with_events(
+                heretic.career_result(option_id[len("heretic|"):]), character)
+            return
         col, name = option_id.split("|", 1)
         row = next(r for r in career_rows(col, character.faction)
                    if r["career"] == name)
@@ -86,6 +91,12 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             return [{"id": "event", "label": "Re-roll career event", "lp": 1}]
         return []
 
+    def extra_actions(self, character) -> list[dict]:
+        return heretic.extra_actions(character, "career", self.result)
+
+    def run_extra(self, character, extra_id: str):
+        heretic.run_extra(self, character, extra_id)
+
     def reroll(self, character, reroll_id: str):
         if reroll_id != "event" or not self.result:
             raise DecisionError("Nothing to re-roll")
@@ -101,3 +112,5 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         CareerApplier().apply(character, data["result"],
                               data.get("choices", {}), specs)
         after_career_phase(character)
+        heretic.apply_overlay(character, data["result"],
+                              data.get("choices", {}))

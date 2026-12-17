@@ -372,3 +372,32 @@ def iconic_careers() -> list[dict]:
 def noble_houses_bauhaus() -> dict:
     """Noble/Great/Electoral house tables with per-house bonuses."""
     return _load("noble_houses_bauhaus.json")
+
+
+# ---------------------------------------------------------------------------
+# The Dark Soul book: Heretic cults, Ranks, events and professions
+# ---------------------------------------------------------------------------
+
+def heretic_cults() -> list[dict]:
+    """The five Dark Apostle cults: Elective skills, Endowments, Rank rows."""
+    return _load("heretic_cults.json")
+
+
+def heretic_ranks() -> list[dict]:
+    """Heretic Ranks 1 to 11+ with their requirements and benefits."""
+    return _load("heretic_ranks.json")
+
+
+def heretic_events() -> dict:
+    """The Positive, Negative and optional Recruitment Heretic Event Tables."""
+    return _load("heretic_events.json")
+
+
+def heretic_careers() -> dict:
+    """The professions only a Heretic may enter, by name (the Sacristan)."""
+    return _load("heretic_careers.json")
+
+
+def iconic_careers_heretic() -> list[dict]:
+    """The Heretic Iconic Careers every cult shares (Seeker, Rites)."""
+    return _load("iconic_careers_heretic.json")

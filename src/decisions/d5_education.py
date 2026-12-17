@@ -3,11 +3,12 @@ import talents
 import tables
 from dice import d6, d20
 from errors import DecisionError
+from . import heretic
 from .career_tables import COLUMNS
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
 from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
-from .brotherhood import (apply_apprentice, apprentice_actions,
-                          run_apprentice)
+from .brotherhood import (JOIN_APPRENTICE, apply_apprentice,
+                          apprentice_actions, run_apprentice)
 
 
 # =====================================================================
@@ -111,11 +112,16 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             self.result["adolescent_mech"] = resolve_mech_random(mech, self.result)
 
     def extra_actions(self, character) -> list[dict]:
-        """Brotherhood chapter 07: an Apprentice joins the Brotherhood."""
-        return apprentice_actions(self, character)
+        """Brotherhood chapter 07: an Apprentice joins the Brotherhood; the
+        Dark Soul chapter's Heresy 101 path starts here as well."""
+        return (apprentice_actions(self, character)
+                + heretic.extra_actions(character, "education", self.result))
 
     def run_extra(self, character, extra_id: str):
-        run_apprentice(self, character, extra_id)
+        if extra_id == JOIN_APPRENTICE:
+            run_apprentice(self, character, extra_id)
+            return
+        heretic.run_extra(self, character, extra_id)
 
     def _talent_text(self, data: dict) -> str:
         return talents.as_text(data["talents"])
@@ -136,7 +142,8 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
                   "kind": "multi", "count": 2,
                   "options": data["elective skills"]}]
         if "Mystic" in self._talent_text(data):
-            return specs  # Brotherhood Apprenticeship: Mystic talent is automatic
+            # Brotherhood Apprenticeship: the Mystic talent is automatic
+            return heretic.choice_specs(self.result, specs)
         eligible = self._talent_options(character, self._eligible_talent_skills(character, data))
         if eligible:
             specs.append({"name": "talent", "label": "Select one talent",
@@ -151,7 +158,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             specs.append({"name": "mutant_talent",
                           "label": "Mutant talent (top of a talent tree)",
                           "kind": "select", "count": 1, "options": tops})
-        return specs
+        return heretic.choice_specs(self.result, specs)
 
     def apply(self, character, data: dict):
         character.spend_lp(data.get("lp_spent", 0), self.title)
@@ -185,6 +192,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
                       f"Effects: {result['adolescent_effects']}")
         self._apply_adolescent_side_effects(character, result, choices, specs)
         apply_apprentice(character, result)
+        heretic.apply_overlay(character, result, choices)
 
     def _apply_adolescent_side_effects(self, character, result, choices, specs):
         """Faction event mech (Mishima persecution, Capitol fame/records...)."""

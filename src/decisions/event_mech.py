@@ -257,6 +257,80 @@ def _corruption_soak_set(character, mech: dict) -> None:
     character.log(f"Corruption Soak is now {soak}")
 
 
+# ---------------------------------------------------------------------------
+# Heretic events (the Dark Soul book)
+#
+# The two handlers that move a Heretic's Rank or read his cult import
+# `heretic` inside the function: that module applies this one.
+# ---------------------------------------------------------------------------
+
+#: Heretic event counters: mech key -> HereticState field
+HERETIC_COUNTERS: dict[str, str] = {
+    "heretic_gift": "gifts_owed",
+    "heretic_endowment": "endowments_owed",
+    "heretic_stigmata": "stigmata",
+    "heretic_degeneration": "degeneration",
+    "heretic_transfiguration": "transfiguration",
+    "heretic_discovery_bonus": "discovery_bonus",
+    "heretic_discovery_dice": "discovery_dice",
+    "heretic_black_hunger": "black_hunger",
+    "heretic_debt": "debt",
+}
+
+
+def _heretic_counters(character, mech: dict) -> None:
+    state = character.heretic
+    for key, name in HERETIC_COUNTERS.items():
+        if mech.get(key):
+            setattr(state, name, getattr(state, name) + mech[key])
+            character.log(f"Heretic: {name.replace('_', ' ')} {mech[key]:+d}")
+
+
+def _heretic_boon(character, mech: dict) -> None:
+    character.heretic.add_boon(mech["heretic_boon"])
+
+
+def _heretic_free_columns(character, mech: dict) -> None:
+    character.heretic.free_career_columns = True
+    character.log("Heretic: Primary Career picks from Column A or B are free")
+
+
+def _heretic_discovery_lower(character, mech: dict) -> None:
+    character.heretic.discovery_lower_of_two = True
+    character.log("Heretic: roll twice on the Discovery Table, keep the lower")
+
+
+def _heretic_contact(character, mech: dict) -> None:
+    contact = mech["heretic_contact"]
+    character.add_trait(f"Corporate contact ({contact})")
+    character.log(f"Corporate contact: {contact}")
+
+
+def _heretic_arrogant(character, mech: dict) -> None:
+    character.heretic.arrogant = True
+    character.log("Heretic: Arrogant — careers cost one Life point more, "
+                  "iconic careers are one step harder")
+
+
+def _heretic_psychopathy(character, mech: dict) -> None:
+    from .heretic import cult_of_character
+    cult = cult_of_character(character)
+    text = (cult["psychopathy"] if cult
+            else "Blessed Psychopathy (the GM picks one)")
+    character.heretic.psychopathy = text
+    character.log(f"Blessed Psychopathy: {text}")
+
+
+def _heretic_rank(character, mech: dict) -> None:
+    from .heretic import promote
+    promote(character, mech["heretic_rank"])
+
+
+def _heretic_gift_lost(character, mech: dict) -> None:
+    name = character.heretic.lose_gift()
+    character.log(f"Punishment: the Dark Gift {name or 'owed'} is stripped")
+
+
 #: every event effect, in the order the events list them
 EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("lp"), _life_points),
@@ -292,6 +366,15 @@ EFFECTS: tuple[Effect, ...] = (
     Effect(_truthy("art_forbidden"), _art_forbidden),
     Effect(_truthy("art_power_discount"), _art_power_discount),
     Effect(_truthy("corruption_soak_set"), _corruption_soak_set),
+    Effect(_truthy(*HERETIC_COUNTERS), _heretic_counters),
+    Effect(_truthy("heretic_boon"), _heretic_boon),
+    Effect(_truthy("heretic_free_columns"), _heretic_free_columns),
+    Effect(_truthy("heretic_discovery_lower"), _heretic_discovery_lower),
+    Effect(_truthy("heretic_contact"), _heretic_contact),
+    Effect(_truthy("heretic_arrogant"), _heretic_arrogant),
+    Effect(_truthy("heretic_psychopathy"), _heretic_psychopathy),
+    Effect(_truthy("heretic_rank"), _heretic_rank),
+    Effect(_truthy("heretic_gift_lost"), _heretic_gift_lost),
 )
 
 

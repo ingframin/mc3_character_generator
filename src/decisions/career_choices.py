@@ -4,6 +4,7 @@ import tables
 
 from data_model import Character
 
+from . import heretic
 from .career_tables import row_skills
 from .choices import talents_for
 
@@ -21,13 +22,14 @@ class CareerChoiceSpecs:
             return []
         row = self.result["data"]
         mech = self.result.get("event_mech") or {}
-        return (self._sub_career_spec()
-                + self._trial_outcome_spec(mech)
-                + self._unemployment_specs(character)
-                + self._choice26_spec(mech)
-                + self._elective_specs(character, row)
-                + self._talent_spec(character, row)
-                + self._signature_specs(character, row))
+        specs = (self._sub_career_spec()
+                 + self._trial_outcome_spec(mech)
+                 + self._unemployment_specs(character)
+                 + self._choice26_spec(mech)
+                 + self._elective_specs(character, row)
+                 + self._talent_spec(character, row)
+                 + self._signature_specs(character, row))
+        return heretic.choice_specs(self.result, specs)
 
     def _sub_career_spec(self) -> list[dict]:
         if not self.result.get("sub_variants"):

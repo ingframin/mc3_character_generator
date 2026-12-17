@@ -11,7 +11,8 @@ import status as status_rules
 import tables
 from errors import DecisionError, not_enough_life_points
 from faction_state import (BauhausState, BrotherhoodState, CapitolState,
-                           CybertronicState, MishimaState, WhitestarState)
+                           CybertronicState, HereticState, MishimaState,
+                           WhitestarState)
 
 
 @dataclass
@@ -69,6 +70,7 @@ class Character:
         self.cybertronic = CybertronicState()
         self.whitestar = WhitestarState(journal=self.background)
         self.brotherhood = BrotherhoodState(journal=self.background)
+        self.heretic = HereticState(journal=self.background)
 
     # ---------- attributes ----------
 
@@ -260,4 +262,5 @@ class Character:
             **self.cybertronic.to_dict(),
             **self.whitestar.to_dict(),
             **self.brotherhood.to_dict(),
+            **self.heretic.to_dict(),
         }
