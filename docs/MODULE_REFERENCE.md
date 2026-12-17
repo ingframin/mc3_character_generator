@@ -1,0 +1,190 @@
+# Module reference
+
+Every module of the application, its responsibility, its **public** interface
+(names without a leading underscore — safe to import and call) and its
+**private** surface (`_name` — internal to the module, safe to refactor).
+Architecture and diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Layout:
+
+```
+src/
+├── flapp.py · desktop_app.py · gui_app.py   entry points (web / desktop window / tkinter)
+├── lifepath.py                              controller: commands, history, undo, JSON
+├── data_model.py                            Character + Skill (single source of truth)
+├── decisions/                               D1–D8 state machine (one module per decision + helpers)
+├── webapp/                                  Flask + htmx frontend
+├── gui/                                     tkinter frontend
+├── tables.py · dice.py · errors.py         data gateway · randomness · rule errors
+├── status.py · faction_state.py              status ladders · per-faction state
+├── talents.py · derived_stats.py            talent trees · sheet-time derived stats
+├── pdf_sheet.py                             PDF export
+├── tables/*.json                            all rule tables (data, not code)
+├── templates/*.html · assets/*              UI only (jinja2 + htmx + css)
+└── build_exe.py (repo root)                 cx_Freeze build of the desktop app
+```
+
+## Entry points
+
+| File | Role | Public | Private |
+|---|---|---|---|
+| `src/flapp.py` | Run the webapp in a browser (`app.run(debug=True)`), http://127.0.0.1:5000 | `webapp.app.app` (imported) | — |
+| `src/desktop_app.py` | Same webapp in an Edge/Chrome window via flaskwebgui; adds `GET /close`; `--selftest` drives a full character through the Flask test client | `main()`, `close_window()` (Flask route) | `_selftest()` |
+| `src/gui_app.py` | tkinter frontend; `--selftest` plays a full lifepath headless | `main()` | — |
+| `build_exe.py` (root) | cx_Freeze build → `build/mc3-character-generator/MC3CharacterGenerator.exe` + `tables/`, `templates/`, `assets/` beside it | `setup()` call | — |
+
+## Rules engine core
+
+### `src/lifepath.py` — the controller
+
+Owns the `Character` and the `history` list of committed records. This is the
+command surface both frontends call.
+
+- **Public:** `Lifepath(life_points, point_buy)`, `.character`, `.history`,
+  `.current`, `.done`, `.initial_lp`, `lp_available()`, `roll_current()`,
+  `claim_option(option_id)`, `reroll_result(reroll_id)`,
+  `run_extra_action(extra_id)`, `run_entry_test(choices)`,
+  `apply_current(choices, values)`, `commit(data)`, `commit_iconic_fail()`,
+  `undo()`, `rebuild()`, `to_dict()`, `to_json()`, `Lifepath.from_dict(data)`.
+- **Private:** `_decision()`, `_charge(cost, action)`, `_lp_rollback(decision)`
+  (context manager), `_run_option(decision, option)`, `_advance()`.
+
+### `src/data_model.py` — character state
+
+- **Public:** `Skill` (dataclass: `name, expertise, focus, signature`);
+  `Character` with constants `MAX_RANK = 3`, `SIGNATURE_MAX_RANK = 5`,
+  `MAX_SIGNATURE_SKILLS = 3` and methods `attr()`, `raise_attribute()`,
+  `skill()`, `train_skill(name, ranks, assign)`, `bump_skill_from_zero()`,
+  `signature_skills()`, `nominate_signature()`, `earnings_floor()`,
+  `add_language()`, `add_equipment()`, `add_assets()`, `add_trait()`,
+  `log()`, `spend_lp()`, `adjust_earnings()`, `cap_earnings()`,
+  `status_rank()`, `is_noble()`, `set_status()`, `shift_status()`,
+  `demote_status()`, `adopt_affiliation()`, properties `clan`, `caste`,
+  `event_faction`, `to_dict()`. Faction state objects hang off the instance:
+  `.mishima .capitol .bauhaus .cybertronic .whitestar .brotherhood .heretic
+  .cartel .imperial`.
+- **Private:** `_cap(skill)`.
+
+### `src/errors.py`, `src/dice.py`
+
+- **Public:** `DecisionError` (message shown to the player),
+  `not_enough_life_points(available, reason)`; `d6()`, `d20()`.
+- **Private:** none. Both are deliberate leaf modules.
+
+### `src/tables.py` — the data gateway
+
+The only module that knows file names/layout of `src/tables/*.json` (cached via
+`lru_cache`; `app_dir()` handles the frozen .exe). Rules ask in domain terms;
+variant files are `<base>_<faction>.json`.
+
+- **Public:** `app_dir()`, `TABLE_DIR`, `attributes()`, `skills()`,
+  `skill_names()`, `talents()`, `damage_bonus()`, `starting_wounds()`,
+  `relationships()`, `damage_bonus_for(value)`, `wounds_for(p+s)`, `factions()`,
+  `faction_by_name(name)`, `heritage_factions()`, `faction_events()`,
+  `faction_event_for(faction, roll)`, `social_status()`, `status_table(faction)`,
+  `social_status_equipment()`, `status_equipment_table(faction)`,
+  `environment()`, `environment_for(roll)`, `region()`, `regional_equipment()`,
+  `environment_whitestar()`, `heritage_whitestar()`, `regions_whitestar()`,
+  `education_names()`, `education(column)`, `education_for(column, roll)`,
+  `education_by_name(name)`, `education_names_capitol()`,
+  `education_capitol_blocks()`, `education_mishima_blocks()`,
+  `education_mishima_table(caste)`, `education_cybertronic_table(pillar)`,
+  `adolescent_events()`, `adolescent_event_for(faction, roll)`,
+  `adolescent_event_tiff(roll)`, `career_events()`, `career_event_for(roll, faction)`,
+  `primary_careers(column)`, `career_table(faction, column)`,
+  `career_variants_*()` (mishima/capitol/bauhaus/cybertronic/imperial/whitestar/
+  brotherhood/cartel), `cartel_settlement()`, `imperial_clans()`,
+  `imperial_clan(name)`, `imperial_education_blocks()`,
+  `imperial_education_field(name)`, `unemployment_bauhaus()`, `iconic_careers()`,
+  `noble_houses_bauhaus()`, `heretic_cults()`, `heretic_ranks()`,
+  `heretic_events()`, `heretic_careers()`, `iconic_careers_heretic()`.
+- **Private:** `_load(name)`, `_load_variant(base, faction)`,
+  `_lookup(rows, roll, what)` (exact or list `roll`),
+  `_bounded_lookup(rows, value, what)` (`min`/`max` bands), `_iconic_files()`.
+
+### `src/status.py`, `src/faction_state.py`, `src/talents.py`, `src/derived_stats.py`
+
+- **status.py — public:** rank dicts `STATUS_RANK`, `MISHIMA_*`,
+  `CAPITOL_STATUS_RANK`, `BAUHAUS_STATUS_RANK`/`BAUHAUS_LADDER`,
+  `NOBLE_STATUSES`, `CYBERTRONIC_STATUS_RANK`, `WHITESTAR_STATUS_RANK`,
+  `IMPERIAL_STATUS_RANK`/`IMPERIAL_LADDER`, `ALL_STATUS_RANK`;
+  `rank_of(faction, status)`, `is_noble(status)`, `caste_of(status)`,
+  `mishima_ladder_for(status)`, `shifted(status, ladder, steps)`,
+  `demoted(status)`. **Private:** `_FACTION_RANKS`.
+- **faction_state.py — public:** the nine dataclasses `MishimaState`,
+  `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`,
+  `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`, each with
+  `to_dict()` and domain methods (e.g. `CapitolState.add_fame/gain_criminal_record`,
+  `HereticState.join/gain_gift/safe_limit`, `CartelState.add_property/monthly_maintenance`);
+  each takes `journal=` (the character's log list) where it logs. **Private:** none.
+- **talents.py — public:** `tree_of(name)`, `prereq_met(character, prereq)`,
+  `eligible(character, skill_name)`, `gain(character, name)` (duplicate →
+  next talent in tree), `as_text(value)`, `talent_awards(text)`.
+  **Private:** `_WORD_NUMBERS`, `_COUNTED_TALENTS`, `_TALENTS_FROM`.
+- **derived_stats.py — public:** `WOUND_ROWS`, `derive(character)` → damage
+  bonuses, wound tracks, mental wounds, assets, Fame, Criminal Record.
+  **Private:** none.
+
+## `src/decisions/` — the D1–D8 state machine
+
+Package contract in `decisions/__init__.py`. Public per module:
+
+| Module | Public interface | Private |
+|---|---|---|
+| `base.py` | `Decision` (abstract: `key/title/prompt/needs_result/answers_attributes`, `result/applied/pending_lp`, `apply()*`, capability defaults, `result_lines()`, `require_result()`, `record(choices, values)`) and the mixins `Rollable`, `Pickable`, `Rerollable`, `ExtraActions`, `PresentsChoices`, `TakesEntryTest` | protected helpers on `PresentsChoices`: `_choice()`, `_multi()`, `_talent_options()` |
+| `registry.py` | `BUILDERS`, `SUCCESSORS`, `HUB_TARGETS`, `FIRST_STEP`, `LAST_STEP`, `build(key, character, initial_lp)`, `next_key(record, character)` | — |
+| `factories.py` | `D3_VARIANTS`, `D4_VARIANTS`, `D5_VARIANTS`, `CAREER_VARIANTS`, `d3_for_faction()`, `d4_for_faction()`, `d5_for_faction()`, `career_for_faction(faction, phase)` | — |
+| `choices.py` | choice-spec reading: `choice_value()`, `multi_values()`, `talents_for()`; UI constraints `exclusive_pairs(specs)`, `budget_groups(specs)` | — |
+| `event_mech.py` | `Effect`, `STATUS_CHANGES`, `BASE_CORRUPTION_SOAK`, `HERETIC_COUNTERS`, `EFFECTS`, `apply_event_mech(character, mech)`, `resolve_mech_random(mech, resolved)`, `apply_persecution(character, result, roll_key)` | all `_handler` functions, `_present()`, `_truthy()` |
+| `prerequisites.py` | `FACTIONS`, `Rule`, `RULES`, `prereq_met(character, text)` | the `_rule` factories and regexes |
+| `career_hub.py` | `CareerHub` (key `hub`) | — |
+| `career_tables.py` | `COLUMNS`, `is_meta_row()`, `career_rows()`, `career_row()`, `row_skills()`, `free_career_names()`, `row_for_roll()`, `roll_in_table()`, `match_career_key()`, `roll_column()`, `roll_column_restricted()` | — |
+| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result)` | — |
+| `career_variants.py` | `CareerVariants.resolve(character, resolved)` + `_HANDLERS` | `_core_career()`, `_whitestar_blocks()`, per-faction handlers |
+| `career_options.py` | `CareerOptions(phase).for_character(character)` | `_bauhaus_options()`, `_standard_options()` |
+| `career_choices.py` | `CareerChoiceSpecs(result, phase).for_character(character)` | — |
+| `career_apply.py` | `CareerApplier().apply(character, result, choices, specs)` | `_resolve_row()`, `_apply_*()` stages |
+| `career_rules.py` | `LIFELONG_EMPLOYMENT_ERROR`, `BauhausEmployment.prev_career/had_unemployment/locked/reject_if_locked` | — |
+| `career_cartel.py` | `AFFILIATION`, `CartelCareers.table/replacement/offer/choice_specs/skills/continuation/adopt` | — |
+| `d1_attributes.py` | `D1Attributes(initial_lp)` (`max_total`, `life_points_for()`, `record()`, `apply()`) | — |
+| `d2_faction_heritage.py` | `D2FactionHeritage` | `_roll_event()`, `_make_result()`, `_fixed_skills()` |
+| `d3_social_status.py` + `d3_{mishima,capitol,bauhaus,cybertronic,whitestar}_*.py`, `d3_imperial_clan.py` | `D3SocialStatus` and subclasses (`D3ImperialClan` adds `ExtraActions`) | per-class `_*` helpers |
+| `d4_environment.py` + `d4_{imperial,whitestar}_environment.py` | `D4Environment` and subclasses | — |
+| `d5_education.py` + `d5_{mishima,capitol,bauhaus,cybertronic,imperial,whitestar}_education.py` | `D5Education` and subclasses | — |
+| `d6_career.py` | `D6Career(phase)` — orchestration only, delegates to the `career_*` siblings | `_pick_named()` |
+| `d6_cybertronic_career.py`, `d6_imperial_career.py`, `career_whitestar.py` | `D6CybertronicCareer`, `D6ImperialCareer`, `D6WhitestarCareer` (subclasses of `D6Career`) + module constants | — |
+| `d7_iconic_career.py` | `D7IconicCareer` (`options/pick/choices/run_test/choices_after_test/apply`) | — |
+| `d7_iconic_fail.py` | `D7IconicFail` (records LP lost on a failed entry test) | — |
+| `d8_final_customisation.py` | `D8FinalCustomisation` | — |
+| `d8_cartel_settlement.py` | `CartelSettlement.applies/assets/property_options/service_options/security_options/choices/apply` | — |
+| `brotherhood.py` | constants `JOIN`, `APPRENTICESHIP`, `REFUSED_HERITAGE`, `REPLACED_TALENTS`, `JOIN_APPRENTICE`, `JOIN_CAREER`; functions `may_join()`, `can_join()`, `apprentice_actions()`, `run_apprentice()`, `apply_apprentice()`, `career_join_option()`, `career_join_result()`, `apply_career_join()`, `after_career_phase()`, `join()`, `note_iconic_career()`, `art_talent_option()`, `refuse_assets()` | — |
+| `heretic.py` | `AFFILIATION`, `is_heretic()`, `cults()`, `cult_of()`, `cult_of_character()`, `rank_entry()`, `rank_prereq_met()`, `requirements_met()`, `cult_benefits()`, `promote()`, `extra_actions()`, `run_extra()`, `pay()`, `join()`, `enter()`, `apply_overlay()`, `career_events()`, `career_result()` | regexes, `_*` helpers |
+
+## `src/webapp/` — Flask + htmx frontend
+
+| Module | Public | Private |
+|---|---|---|
+| `app.py` | `app` (Flask WSGI app, template/static folders resolved via `tables.app_dir()`); routes `home`, `standard_generation`, `points_system`, `free_character`, `decision_page(key)` (GET/POST), `undo`, `character_sheet`, `export`, `sheet_pdf` | `_attributes_context()`, `_form_rules()`, `_decision_context()`, `_posted_answers()` |
+| `actions.py` | handlers `roll/option/reroll/extra/test/apply`, `HANDLERS`, `dispatch(lifepath, action, form)` | — |
+| `forms.py` | `choices_for(decision, character, form)`, `attribute_values(character, form)`, `read_answers(decision, character, form)` | — |
+| `session.py` | `SessionStore` (`current` property, `start(life_points, point_buy)`, `reset()`), singleton `sessions` | `_lifepath` |
+
+Templates (`src/templates/`): `home.html`, `start_attributes.html`,
+`decision.html`, `character.html`, `sidebar.html`, `sheet_pdf.html`,
+`copyright.html`; assets `htmx.min.js` (vendored), `style.css`, logos.
+
+## `src/gui/` — tkinter frontend
+
+| Module | Public | Private |
+|---|---|---|
+| `app.py` | `LifepathGUI(root)` with commands `do_start(lp, point_buy)`, `do_new()`, `do_roll()`, `do_option(opt)`, `do_reroll(rr)`, `do_extra(ex)`, `do_test()`, `do_apply()`, `do_undo()`, `export_json()`, `export_pdf()`, `refresh()`, `set_error(msg)` | `_build_frame()`, `_render_*()`, `_attempt()`, `_answers()`, `_attr_values()`, … |
+| `choices.py` | `ChoicePanel(parent, on_change)`: `render(specs, budget_total)`, `answers()`, `all_counts_met()`, `options_of(name)`, `set_answer(name, value)`, `sync_pair(a, b)`, `widgets` | `_*` widget builders |
+| `selftest.py` | `run_selftest(gui)` | `_answer_first()`, `_start()` |
+| `theme.py` | `THEME`, `apply_theme(root)`, `theme_text_widget()`, `theme_listbox()` | — |
+
+## `src/pdf_sheet.py`
+
+- **Public:** `TEMPLATE_DIR`, `sheet_context(character)`, `html_to_pdf(html)`,
+  `render_pdf(character) -> bytes`. Works without Flask; imported lazily by
+  the web route so the server starts without xhtml2pdf.
+- **Private:** `_env` (jinja2 environment).

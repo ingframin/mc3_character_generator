@@ -1,0 +1,360 @@
+# Architecture of the MC3 character generator
+
+This document describes how the code is organised: the layers, the lifepath
+state machine, the deterministic replay that powers undo and JSON export, and
+how to extend each part. The module-by-module reference (every public and
+private interface) lives in [MODULE_REFERENCE.md](MODULE_REFERENCE.md); build
+and run instructions live in [BUILD_AND_RUN.md](BUILD_AND_RUN.md).
+
+## Diagram format
+
+All diagrams below are [Mermaid](https://mermaid.js.org/). Mermaid was chosen
+over drawio and inline SVG because GitHub (and most Markdown renderers)
+render ```` ```mermaid ```` fenced code blocks natively in `.md` files: drawio diagrams
+need the external draw.io viewer or a committed image, and raw `<svg>` blocks
+are stripped by Markdown sanitizers. If you edit a diagram, keep it in a
+Mermaid code block so it stays renderable without tooling.
+
+## Big picture: one engine, three frontends
+
+The application is a rules engine with no UI imports, driven by three
+interchangeable frontends. All game rules live in the engine; the frontends
+only translate between the player (HTTP form / tkinter widgets) and the
+`Lifepath` controller.
+
+```mermaid
+flowchart TB
+    subgraph frontends["Frontends (interchangeable, no rules of their own)"]
+        WEB["webapp/ — Flask + htmx<br/>entry points: flapp.py, desktop_app.py"]
+        GUI["gui/ — tkinter<br/>entry point: gui_app.py"]
+    end
+
+    subgraph engine["Rules engine (src/, imports no UI toolkit)"]
+        LP["lifepath.py — Lifepath controller<br/>commands, history, undo, serialization"]
+        DEC["decisions/ — D1–D8 state machine<br/>one Decision class per step + capability mixins"]
+        MODEL["data_model.py — Character<br/>the single source of truth"]
+        SUPPORT["tables.py · dice.py · errors.py · status.py<br/>faction_state.py · talents.py · derived_stats.py"]
+        PDF["pdf_sheet.py — PDF export (xhtml2pdf + jinja2)"]
+    end
+
+    subgraph data["Data (never code)"]
+        JSON["src/tables/*.json — rule tables,<br/>faction variants as base_faction.json"]
+        TPL["src/templates/*.html, src/assets/* — UI only"]
+    end
+
+    WEB --> LP
+    GUI --> LP
+    LP --> DEC
+    DEC --> MODEL
+    DEC --> SUPPORT
+    MODEL --> SUPPORT
+    WEB --> PDF
+    GUI --> PDF
+    SUPPORT --> JSON
+    WEB --> TPL
+```
+
+**Dependency direction is strictly downwards.** `errors` and `dice` are leaf
+modules everything may import; `tables` knows about the JSON file layout and
+nothing else knows it; `data_model` may raise `DecisionError` but never imports
+`decisions`; `decisions` and `lifepath` never import a frontend; frontends
+only import `lifepath`, `decisions.choices` (spec helpers), `derived_stats`,
+`tables` and `pdf_sheet`.
+
+```mermaid
+graph LR
+    errors["errors.py"]:::leaf
+    dice["dice.py"]:::leaf
+    tables["tables.py"] --> errors
+    status["status.py"]
+    talents["talents.py"] --> tables
+    faction_state["faction_state.py"]:::leaf
+    data_model["data_model.py"] --> errors & tables & status & faction_state
+    decisions["decisions/"] --> data_model & tables & dice & errors & status & talents
+    lifepath["lifepath.py"] --> data_model & decisions & errors
+    webapp["webapp/"] --> lifepath & decisions & derived_stats & tables & pdf_sheet
+    gui["gui/"] --> lifepath & decisions & derived_stats & pdf_sheet
+    derived_stats["derived_stats.py"] --> tables & data_model
+    pdf_sheet["pdf_sheet.py"] --> tables & derived_stats
+    classDef leaf fill:#d9a441,color:#1b1b1b
+```
+
+## The lifepath state machine
+
+Character creation is the ordered lifepath of the Mutant Chronicles 3e core
+book, Decisions 1–8. Each step is one `Decision` object with a string `key`.
+The whole graph — order, construction, and what follows what — is described
+in exactly one place, `decisions/registry.py` (`BUILDERS`, `SUCCESSORS`,
+`HUB_TARGETS`, `build()`, `next_key()`), so the controller and the replay path
+can never drift apart.
+
+```mermaid
+stateDiagram-v2
+    [*] --> d1: Lifepath(life_points)
+    d1 --> d2: Decision 1: attributes
+    d2 --> d3: Decision 2: faction + heritage
+    d3 --> d4: Decision 3: social status / clan
+    d4 --> d5: Decision 4: environment
+    d5 --> hub: Decision 5: education
+    hub --> career: hub picks Primary Career phase
+    hub --> iconic: hub picks Iconic Career
+    career --> hub: phase applied
+    iconic --> hub: entry test passed
+    iconic --> iconic_fail: entry test failed (LP lost)
+    iconic_fail --> hub
+    hub --> d8: hub picks Finish, 2–4 careers done
+    d8 --> [*]: Decision 8: final customisation
+
+    note right of d3
+        d3/d4/d5 and career are replaced
+        per faction by factories.py variants
+        (Mishima, Capitol, Bauhaus, Imperial,
+        Cybertronic, Whitestar)
+    end note
+```
+
+`hub` is the routing step between career phases: at least two career phases
+are required, at most four, at most one iconic career. The Brotherhood can
+also be joined from the hub (or as an Apprentice replacing the education
+result); the Cartel and the Heretic cults hook in at career/education time.
+
+## Faction bifurcation
+
+After Decision 2 picks the birth faction, `decisions/factories.py` swaps the
+Decision 3/4/5/career classes for the faction's variant. Adding a variant is one
+import plus one dict entry; the registry is untouched. The variant classes
+subclass the core ones (`D3MishimaSocialStatus(D3SocialStatus)`, …), and the
+underlying table lookups fall back to `<base>_<faction>.json` files in
+`src/tables/` (`tables._load_variant`), so most variants are thin.
+
+```mermaid
+flowchart LR
+    d2["Decision 2 sets character.faction"] --> reg["registry.BUILDERS<br/>d3 / d4 / d5 / career"]
+    reg --> fac["factories.py<br/>D3_VARIANTS · D4_VARIANTS · D5_VARIANTS · CAREER_VARIANTS"]
+    fac -->|"no variant"| core["core decision class<br/>D3SocialStatus / D4Environment / D5Education / D6Career"]
+    fac -->|"variant"| var["faction decision class<br/>D3MishimaSocialStatus, D5CapitolEducation, D6WhitestarCareer, …"]
+    core --> tbl["tables.py: core JSON"]
+    var --> tblvar["tables.py: base_faction.json variant files"]
+```
+
+Organisations a character *joins* (Brotherhood, Cartel, Heretic cult) are not
+birth factions: they set `character.affiliation`, and
+`Character.event_faction` then routes event tables to the organisation while
+the birth faction keeps supplying status/education/career tables.
+`CareerVariants.resolve` runs the birth faction's handler before the
+affiliation's.
+
+## The Decision contract and its capability mixins
+
+One lifepath step = one `Decision`. A step produces a `result` (by rolling or
+by buying a pick with Life points), optionally asks the player for `choices`,
+and then `apply(character, data)` writes both to the shared `Character`.
+Because `apply` is a pure function of the recorded input `data`, the
+controller can replay history deterministically (see below).
+
+What a step supports is declared by mixing in capability interfaces from
+`decisions/base.py` — each capability is its own small ABC, and the base
+class provides "not supported" defaults, so callers never need `isinstance()`
+checks:
+
+```mermaid
+classDiagram
+    class Decision {
+        <<abstract>>
+        +str key
+        +str title
+        +str prompt
+        +dict result
+        +bool applied
+        +int pending_lp
+        +apply(character, data)*
+        +can_roll() bool
+        +roll(character)
+        +roll_target(character, target)
+        +options(character) list
+        +pick(character, option_id)
+        +rerolls(character) list
+        +reroll(character, reroll_id)
+        +extra_actions(character) list
+        +run_extra(character, extra_id)
+        +choices(character) list
+        +run_test(character, choices) dict
+        +record(choices, values) dict
+        +result_lines() list
+    }
+    class Rollable { <<capability>> +can_roll() +roll()* }
+    class Pickable { <<capability>> +options()* +pick()* }
+    class Rerollable { <<capability>> +rerolls()* +reroll()* }
+    class ExtraActions { <<capability>> +extra_actions()* +run_extra()* }
+    class PresentsChoices { <<capability>> +choices()* }
+    class TakesEntryTest { <<capability>> +run_test()* }
+    class D6Career
+    class D7IconicCareer
+    Decision <|-- D6Career
+    Rollable <|-- D6Career
+    Pickable <|-- D6Career
+    Rerollable <|-- D6Career
+    PresentsChoices <|-- D6Career
+    Decision <|-- D7IconicCareer
+    Pickable <|-- D7IconicCareer
+    PresentsChoices <|-- D7IconicCareer
+    TakesEntryTest <|-- D7IconicCareer
+```
+
+Example: `D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision)` —
+it can be rolled, bought with LP, have its career event re-rolled, and asks
+form questions. `CareerHub(Pickable, Decision)` only offers picks.
+`D1Attributes(Decision)` only applies recorded attribute values
+(`answers_attributes = True`, `needs_result = False`).
+
+Option/reroll/choice payloads are plain dicts with a fixed shape, so both
+frontends render them generically:
+
+| Query | Shape | Meaning |
+|---|---|---|
+| `options()` | `{id, label, lp, action: "pick"\|"roll", note}` | LP-purchasable results |
+| `rerolls()` | `{id, label, lp}` | re-rolls of an existing result |
+| `extra_actions()` | `{id, label, lp}` | decision-specific pre-apply actions |
+| `choices()` | `{name, label, kind: select\|multi\|number\|text, count, options, min, max}` + optional `distinct_from`, `budget` | form fields for `apply` |
+
+## Life points and the controller
+
+`Lifepath` (src/lifepath.py) is the command surface both frontends drive:
+
+```
+roll_current() · claim_option(id) · reroll_result(id) · run_extra_action(id)
+run_entry_test(choices) · apply_current(choices, values) · commit(data)
+undo() · rebuild() · lp_available() · to_dict()/to_json() · from_dict()
+```
+
+Life-point accounting is centralised here: the player pays into
+`decision.pending_lp` while interacting with a step (`_charge` rolls the LP
+back if the action raises), and `apply()` charges `data["lp_spent"]` exactly
+once. A failed iconic entry test is recorded as its own `iconic_fail` history
+entry so the LP spent on it stay spent.
+
+## Deterministic replay: undo and serialization
+
+The controller never mutates state outside `commit`. Each committed step is
+one history record `{"key": ..., "input": {"result": ..., "choices": ...,
+"lp_spent": ...}}` holding the *full* input — rolls already resolved, random
+parts of events already rolled in (see `event_mech.resolve_mech_random`).
+Undo pops the last record; `rebuild()` (also used by `from_dict`) replays all
+records onto a fresh `Character` by rebuilding each decision with
+`build(key)` and calling `apply(character, input)`. Because `apply` is pure
+in the recorded input, the replayed state is exactly the live state — this is
+what makes undo, JSON export/import, and the self-tests sound.
+
+```mermaid
+flowchart LR
+    subgraph live["Live session"]
+        P[player answers] --> C["commit(): decision.apply(character, input)"]
+        C --> H["history.append({key, input})"]
+        H --> N["_advance(): build(next_key(...))"]
+    end
+
+    subgraph replay["undo() / Lifepath.from_dict()"]
+        U[pop last record] --> R["rebuild(): new Character()"]
+        R --> L["for each record:<br/>build(key) → set result → apply(character, input)"]
+        L --> S[same current step + same character]
+    end
+
+    H -. "same records" .-> L
+```
+
+## Request flow in the web frontend
+
+The Flask routes in `webapp/app.py` only translate HTTP ↔ controller:
+`webapp/forms.py` reads the posted answers generically from the choice specs,
+`webapp/actions.py` dispatches the posted `action` to one handler in
+`HANDLERS`, and the route builds the template context from the decision's
+generic queries. Adding a player action means one handler plus one `HANDLERS`
+entry; the route does not grow. Pages use htmx (`hx-boost`) so interactions
+swap fragments without full reloads; templates live in `src/templates/`.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (htmx)
+    participant R as webapp/app.py route decision/key
+    participant A as webapp/actions.py dispatch()
+    participant F as webapp/forms.py read_answers()
+    participant L as Lifepath controller
+    participant D as current Decision
+    participant C as Character
+
+    B->>R: POST action=roll | option | reroll | extra | test | apply
+    R->>A: dispatch(lifepath, action, form)
+    opt action == apply or test
+        A->>F: choices_for / attribute_values
+    end
+    A->>L: roll_current / claim_option / reroll_result /<br/>run_extra_action / run_entry_test / apply_current
+    L->>D: roll / pick / reroll / run_extra / run_test / apply
+    D->>C: mutate (skills, status, LP, log, faction state…)
+    L-->>A: True = step committed, False = same page re-render
+    A-->>R: advanced?
+    R-->>B: 302 redirect to next step / sheet, or re-rendered page with result
+    R->>B: GET /character, /export (JSON), /sheet.pdf, /undo
+```
+
+The tkinter frontend (`gui/app.py`, class `LifepathGUI`) drives the same
+`Lifepath` methods from button handlers (`do_roll`, `do_option`, `do_apply`, …)
+and renders the same generic queries; `gui/choices.py` renders the choice specs.
+Both frontends have a `--selftest` mode that plays a whole character without
+opening a window (used to verify the frozen .exe).
+
+## Event tables: text plus machine-readable effects
+
+Faction event tables in `src/tables/*.json` carry both human-readable text and
+a small `"mech"` dict of effects, e.g.
+`{"fame": 1, "wounds_delta": {"serious": -1}, "status_change": "promote"}`.
+`decisions/event_mech.py` resolves the random parts at roll time
+(`resolve_mech_random`, so replay stays exact) and dispatches the `mech`
+through the ordered `EFFECTS` tuple (`apply_event_mech`); Mishima persecution
+checks go through `apply_persecution`. Adding an effect = one `Effect` entry
+in `EFFECTS` plus the key in the JSON row.
+
+## Cross-cutting modules
+
+| Module | Role |
+|---|---|
+| `errors.py` | The one rule error (`DecisionError`, message shown to the player) + `not_enough_life_points`. Deliberately a leaf so model and frontends can share it. |
+| `dice.py` | `d6()`, `d20()` — the only randomness in the engine. |
+| `tables.py` | Single gateway to `src/tables/*.json`: cached loads, roll/band lookups, faction-variant files `<base>_<faction>.json`, frozen-app path via `app_dir()`. The rules engine never touches the filesystem. |
+| `data_model.py` | `Character` (single source of truth) + `Skill`. Cross-cutting book rules live here: training caps (3, or 5 for signature skills), max 3 signature skills, earnings floor, LP spending, status ladders delegation. |
+| `faction_state.py` | Nine per-faction state dataclasses (`MishimaState`, `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`, `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`) hanging off `Character`, each with `to_dict()` and a shared `journal` (the character's log). |
+| `status.py` | Social-status ladders per faction + rank lookups, caste derivation, ladder shifts. Ranks are only compared within one faction's ladder. |
+| `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text. |
+| `derived_stats.py` | Sheet-time derivation: damage bonuses, wound tracks, influence, assets, Fame — from the finished `Character`. |
+| `pdf_sheet.py` | Renders `templates/sheet_pdf.html` with jinja2 and converts with xhtml2pdf; works without Flask (both frontends use it). |
+
+## Conventions
+
+- **Public vs private:** Python convention — names without a leading
+  underscore are the module's public interface; `_name` is private to the
+  module and safe to refactor. The meaningful private surfaces are listed per
+  module in [MODULE_REFERENCE.md](MODULE_REFERENCE.md) (e.g. `tables._load`,
+  `lifepath._charge`, `webapp.app._decision_context`, `event_mech._*` handlers).
+- **No state in decisions:** a `Decision` instance only holds the pending
+  `result`/`pending_lp` of the step being played; all durable state is on
+  `Character` (or its faction-state objects). This is what makes replay work.
+- **Plain-dict payloads:** options, rerolls, choice specs, results and history
+  records are plain dicts, so the web (JSON), the GUI and the JSON export all
+  speak the same shapes.
+- **Errors:** rule violations raise `DecisionError`; the frontends catch it and
+  show the message. Never raise bare `Exception` for a rule problem.
+- **Data over code:** new factions, careers, events, prerequisites and effects
+  are JSON rows plus one registry entry, not new Python logic.
+
+## How to extend
+
+1. **Add a lifepath step:** new module in `decisions/` with a `Decision`
+   subclass (+ capability mixins); add its `key` to `BUILDERS` and `SUCCESSORS`
+   in `registry.py` (or to `HUB_TARGETS` if the hub routes to it).
+2. **Add a faction variant of a step:** subclass the core decision in its own
+   `d3_/d4_/d5_/d6_*.py` module, add one entry to the matching dict in
+   `factories.py`, and drop `<table>_<faction>.json` files in `src/tables/`.
+3. **Add a career sub-table / event effect / prerequisite form:** add the JSON
+   rows; register an `Effect` in `event_mech.EFFECTS` or a `Rule` in
+   `prerequisites.RULES` only if a new *kind* of effect/prerequisite appears.
+4. **Add a frontend action:** one handler in `webapp/actions.py` +
+   `HANDLERS` entry (web) and a `do_*` method on `LifepathGUI` (native).

@@ -16,6 +16,11 @@ webview window), and cx-freeze to build the Windows .exe.
 [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md).** The sections below are the
 short version.
 
+**The architecture of the code — layers, the D1–D8 lifepath state machine,
+deterministic replay, and how to extend it — is documented with diagrams in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); every module's public and private
+interface is listed in [docs/MODULE_REFERENCE.md](docs/MODULE_REFERENCE.md).**
+
 ## Virtual environment
 The dependencies are installed in a Python virtual environment so they do not
 mix with your system Python. The environment lives in `.venv/` and is NOT
