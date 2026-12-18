@@ -54,8 +54,11 @@ def _matches(pattern) -> Callable[[str], bool]:
 # ---------------------------------------------------------------------------
 
 def _faction_is(character, prereq: str) -> bool:
-    """Born into the faction, or (for the organisation books) joined it."""
-    return prereq in (character.faction, character.affiliation)
+    """Born into the faction, or (for the organisation books) joined it.
+    A trailing ' only' ('Brotherhood only') is the book's wording for the
+    same membership check, not a different prerequisite."""
+    name = prereq.removesuffix(" only")
+    return name in (character.faction, character.affiliation)
 
 
 def _is_mystic(character, prereq: str) -> bool:

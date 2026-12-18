@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "src"))
 
 import tables
+import talents
 import decisions.d7_iconic_career as d7mod
 from data_model import Character
 from decisions.base import TakesEntryTest
@@ -241,6 +242,33 @@ class TestHubAndPrerequisites(unittest.TestCase):
         mishima_commoner = strong_character("Mishima")
         mishima_commoner.social_status = "Commoner"
         self.assertNotIn("Ronin", [o["id"] for o in dec.options(mishima_commoner)])
+
+    def test_brotherhood_only_prerequisite_filters_options(self):
+        """The Inquisitor's 'Brotherhood only' prerequisite resolves like
+        'Brotherhood': membership by birth faction or by joining (the
+        affiliation). Regression: the raw string never equalled the faction
+        name, so the career was hidden from every Brotherhood character."""
+        inquisitor = career_named("Inquisitor")
+        self.assertIn("Brotherhood only", inquisitor["prerequisites"])
+        dec = D7IconicCareer()
+        # a Brother who joined (affiliation, not a birth faction) and
+        # holds the Mystic talent may enter the Inquisitor career
+        brother = strong_character("Capitol")
+        brother.affiliation = "Brotherhood"
+        talents.gain(brother, "Mystic")
+        self.assertIn("Inquisitor", [o["id"] for o in dec.options(brother)])
+        # a birth-faction Brotherhood Mystic may enter it too
+        born = strong_character("Brotherhood")
+        talents.gain(born, "Mystic")
+        self.assertIn("Inquisitor", [o["id"] for o in dec.options(born)])
+        # without the Mystic talent the career stays hidden
+        novice = strong_character("Capitol")
+        novice.affiliation = "Brotherhood"
+        self.assertNotIn("Inquisitor", [o["id"] for o in dec.options(novice)])
+        # and a Mystic outside the Brotherhood may not take it
+        outsider = strong_character("Capitol")
+        talents.gain(outsider, "Mystic")
+        self.assertNotIn("Inquisitor", [o["id"] for o in dec.options(outsider)])
 
     def test_fame_prerequisite_filters_options(self):
         celebrity = find_career(lambda c: any(p.startswith("Fame")
