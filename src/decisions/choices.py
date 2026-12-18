@@ -1,6 +1,6 @@
 """Choice specs: what a decision asks the player, and how answers are read.
 
-A choice spec is a plain dict the user interfaces render as a form field:
+A choice spec is a plain dict the user interface renders as a form field:
 
     {name, label, kind: select|multi|number|text, count, options, min, max}
 
@@ -49,7 +49,7 @@ def talents_for(character, skills: list[str]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Constraints a choice spec may carry, for the user interfaces
+# Constraints a choice spec may carry, for the user interface
 # ---------------------------------------------------------------------------
 
 def exclusive_pairs(specs: list[dict]) -> list[list[str]]:

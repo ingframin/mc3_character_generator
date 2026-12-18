@@ -1,10 +1,10 @@
-"""Desktop application: the Flask webapp in an Edge/Chrome app window.
+"""Desktop application: the Flask webapp in a Chromium app window.
 
 This is an alternative to running the webapp in a normal browser
-(`python flapp.py`) and to the tkinter GUI (src/gui_app.py): flaskwebgui
-starts the Flask server on a free port and opens it in a Chrome/Edge
-window without an address bar; closing the window (or the Close button)
-shuts the application down.
+(`python flapp.py`): flaskwebgui starts the Flask server on a free port
+and opens it in a Chromium browser window (Edge, Chrome or Brave) without
+an address bar; closing the window (or the Close button) shuts the
+application down.
 
 Run from the repository root:
     .venv\\Scripts\\python src\\desktop_app.py
@@ -105,6 +105,70 @@ def _selftest() -> str:
             f"careers: {', '.join(lifepath.character.careers)}")
 
 
+def _browser_candidates():
+    """Chromium-based browser install locations on Windows.
+
+    flaskwebgui's own detection only checks a few machine-wide paths and
+    misses per-user installs (Chrome in %LOCALAPPDATA% is common), which
+    crashed the app with a confusing error on such machines. Paths are
+    built from environment variables so non-standard layouts still work.
+    """
+    program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
+    program_files_x86 = os.environ.get("ProgramFiles(x86)",
+                                       r"C:\Program Files (x86)")
+    candidates = [
+        # Edge ships with Windows 10/11; prefer it when present
+        os.path.join(program_files_x86, "Microsoft", "Edge",
+                     "Application", "msedge.exe"),
+        os.path.join(program_files, "Microsoft", "Edge",
+                     "Application", "msedge.exe"),
+        os.path.join(program_files, "Google", "Chrome",
+                     "Application", "chrome.exe"),
+        os.path.join(program_files_x86, "Google", "Chrome",
+                     "Application", "chrome.exe"),
+        os.path.join(program_files, "BraveSoftware", "Brave-Browser",
+                     "Application", "brave.exe"),
+    ]
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        # per-user installs (no admin rights needed)
+        candidates += [
+            os.path.join(local_app_data, "Microsoft", "Edge",
+                         "Application", "msedge.exe"),
+            os.path.join(local_app_data, "Google", "Chrome",
+                         "Application", "chrome.exe"),
+            os.path.join(local_app_data, "BraveSoftware", "Brave-Browser",
+                         "Application", "brave.exe"),
+        ]
+    return candidates
+
+
+def find_browser():
+    """Path of a Chromium-based browser for the app window.
+
+    On Windows, check the common machine-wide and per-user install
+    locations and exit with a clear message when none is found. On other
+    platforms return None, so flaskwebgui uses its own detection.
+    """
+    if sys.platform != "win32":
+        return None
+    for path in _browser_candidates():
+        if os.path.isfile(path):
+            return path
+    message = (
+        "No Chromium-based browser found (looked for Edge, Chrome and "
+        "Brave, machine-wide and per-user). The desktop app opens its "
+        "window in one of them; install Microsoft Edge or Google Chrome "
+        "and try again."
+    )
+    if getattr(sys, "frozen", False):
+        # no console in a windowed executable: report to a file instead
+        out = os.path.join(tables.app_dir(), "browser_error.txt")
+        with open(out, "w", encoding="utf-8") as fp:
+            fp.write(message + "\n")
+    raise SystemExit(message)
+
+
 def main():
     if "--selftest" in sys.argv:
         result = _selftest()
@@ -117,7 +181,8 @@ def main():
                 fp.write(result + "\n")
         return
     from flaskwebgui import FlaskUI
-    FlaskUI(app=app, server="flask", width=1150, height=820).run()
+    FlaskUI(app=app, server="flask", width=1150, height=820,
+            browser_path=find_browser()).run()
 
 
 if __name__ == "__main__":

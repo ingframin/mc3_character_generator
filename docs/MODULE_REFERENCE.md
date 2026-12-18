@@ -9,12 +9,11 @@ Layout:
 
 ```
 src/
-├── flapp.py · desktop_app.py · gui_app.py   entry points (web / desktop window / tkinter)
+├── flapp.py · desktop_app.py                entry points (web / desktop window)
 ├── lifepath.py                              controller: commands, history, undo, JSON
 ├── data_model.py                            Character + Skill (single source of truth)
 ├── decisions/                               D1–D8 state machine (one module per decision + helpers)
 ├── webapp/                                  Flask + htmx frontend
-├── gui/                                     tkinter frontend
 ├── tables.py · dice.py · errors.py         data gateway · randomness · rule errors
 ├── status.py · faction_state.py              status ladders · per-faction state
 ├── talents.py · derived_stats.py            talent trees · sheet-time derived stats
@@ -30,8 +29,7 @@ src/
 | File | Role | Public | Private |
 |---|---|---|---|
 | `src/flapp.py` | Run the webapp in a browser (`app.run(debug=True)`), http://127.0.0.1:5000 | `webapp.app.app` (imported) | — |
-| `src/desktop_app.py` | Same webapp in an Edge/Chrome window via flaskwebgui; adds `GET /close`; `--selftest` drives a full character through the Flask test client | `main()`, `close_window()` (Flask route) | `_selftest()` |
-| `src/gui_app.py` | tkinter frontend; `--selftest` plays a full lifepath headless | `main()` | — |
+| `src/desktop_app.py` | Same webapp in an Edge/Chrome window via flaskwebgui; adds `GET /close`; `--selftest` drives a full character through the Flask test client | `main()`, `close_window()` (Flask route), `find_browser()` | `_selftest()`, `_browser_candidates()` |
 | `build_exe.py` (root) | cx_Freeze build → `build/mc3-character-generator/MC3CharacterGenerator.exe` + `tables/`, `templates/`, `assets/` beside it | `setup()` call | — |
 
 ## Rules engine core
@@ -39,7 +37,7 @@ src/
 ### `src/lifepath.py` — the controller
 
 Owns the `Character` and the `history` list of committed records. This is the
-command surface both frontends call.
+command surface the frontend calls.
 
 - **Public:** `Lifepath(life_points, point_buy)`, `.character`, `.history`,
   `.current`, `.done`, `.initial_lp`, `lp_available()`, `roll_current()`,
@@ -193,15 +191,6 @@ Templates (`src/templates/`): `home.html`, `start_attributes.html`,
 `copyright.html`, `archive.html` (list/search), `archive_detail.html`
 (view/edit), `archive_stats.html` (charts); assets `htmx.min.js` (vendored),
 `style.css`, logos.
-
-## `src/gui/` — tkinter frontend
-
-| Module | Public | Private |
-|---|---|---|
-| `app.py` | `LifepathGUI(root)` with commands `do_start(lp, point_buy)`, `do_new()`, `do_roll()`, `do_option(opt)`, `do_reroll(rr)`, `do_extra(ex)`, `do_test()`, `do_apply()`, `do_undo()`, `export_json()`, `export_pdf()`, `refresh()`, `set_error(msg)` | `_build_frame()`, `_render_*()`, `_attempt()`, `_answers()`, `_attr_values()`, … |
-| `choices.py` | `ChoicePanel(parent, on_change)`: `render(specs, budget_total)`, `answers()`, `all_counts_met()`, `options_of(name)`, `set_answer(name, value)`, `sync_pair(a, b)`, `widgets` | `_*` widget builders |
-| `selftest.py` | `run_selftest(gui)` | `_answer_first()`, `_start()` |
-| `theme.py` | `THEME`, `apply_theme(root)`, `theme_text_widget()`, `theme_listbox()` | — |
 
 ## `src/pdf_sheet.py`
 

@@ -19,11 +19,11 @@ has the details.
 | Requirement | Notes |
 |---|---|
 | Windows 10/11 | The .exe build and the browser-detection paths are Windows-specific. |
-| Python 3.11+ | 3.15 was used for development; any recent 3.x with `tkinter` (the standard Windows installer includes it) works. Download from [python.org](https://www.python.org/downloads/) and tick "Add python.exe to PATH" during installation. |
-| Edge or Chrome | Only needed for the desktop application and the .exe: the UI runs in a Chromium browser window. Edge ships with Windows, so normally nothing to install. |
+| Python 3.11+ | 3.15 was used for development; any recent 3.x works. Download from [python.org](https://www.python.org/downloads/) and tick "Add python.exe to PATH" during installation. |
+| Edge, Chrome or Brave | Only needed for the desktop application and the .exe: the UI runs in a Chromium browser window. Machine-wide and per-user (`%LOCALAPPDATA%`) installs are both detected automatically. Edge ships with Windows, so normally nothing to install. |
 | ~500 MB of disk | The virtual environment (~150 MB) plus the build output (~70 MB per build). |
 
-No other tools are required: `pip`, `venv` and `tkinter` all come with Python.
+No other tools are required: `pip` and `venv` come with Python.
 
 ## First time setup
 
@@ -78,10 +78,10 @@ deps OK
 
 ## Running the application
 
-All three frontends drive the same engine (`src/lifepath.py`) and offer the
-full character creation procedure: dice rolls, Life point picks, undo,
-JSON export and PDF export. Pick whichever you like; nothing below requires
-the others to be running.
+Both ways drive the same engine (`src/lifepath.py`) through the same web
+frontend and offer the full character creation procedure: dice rolls, Life
+point picks, undo, JSON export and PDF export. Pick whichever you like;
+neither requires the other to be running.
 
 ### Desktop application (recommended)
 
@@ -91,9 +91,13 @@ the others to be running.
 
 What happens: the Flask server starts on a **random free port** (the number
 varies per launch, e.g. `http://127.0.0.1:52341` — do not bookmark it), then
-an Edge/Chrome window opens showing the application, without address bar or
-tabs. Closing that window — or clicking the **Close application** button on
-the home page — shuts the server down and ends the process.
+a Chromium window (Edge, Chrome or Brave) opens showing the application,
+without address bar or tabs. The browser is located automatically by
+`find_browser()` in `src\desktop_app.py`, which checks machine-wide and
+per-user (`%LOCALAPPDATA%`) install locations and exits with a clear
+message when none is found. Closing that window — or clicking the **Close
+application** button on the home page — shuts the server down and ends the
+process.
 
 ### Webapp in a browser
 
@@ -108,28 +112,16 @@ is fixed (5000) and the server keeps running until you press `Ctrl+C`. This is
 the mode to use for development: Flask reloads templates and code on every
 request, so changes are visible with a simple page refresh.
 
-### Native tkinter GUI
-
-```text
-> .venv\Scripts\python src\gui_app.py
-```
-
-Opens a plain desktop window (no browser involved). Useful as a fallback on
-machines without a Chromium browser.
-
 ## Running the automated self-tests
 
-Both main frontends have a `--selftest` mode that plays a complete character
+The desktop app has a `--selftest` mode that plays a complete character
 creation (standard method) through the engine and reports the result,
-without opening any window. Use them after pulling changes or before
+without opening any window. Use it after pulling changes or before
 packaging:
 
 ```text
 > .venv\Scripts\python src\desktop_app.py --selftest
 selftest OK: unnamed, faction Mishima, age 21, careers: Technical (repairman), Corporate worker
-
-> .venv\Scripts\python src\gui_app.py --selftest
-selftest OK: Selftest Character, faction Freelancer, age 21, ...
 ```
 
 Anything else in the output (a traceback, `AssertionError`) means something
@@ -211,10 +203,8 @@ mc3_character_generator\
 └── src\
     ├── flapp.py            entry point: the webapp in a browser
     ├── desktop_app.py      entry point: same webapp in an Edge/Chrome window
-    ├── gui_app.py          entry point: tkinter GUI
     ├── lifepath.py         the decision engine: order, undo, serialization
     ├── webapp\             Flask app, routes, form reading, action dispatch
-    ├── gui\                tkinter frame, choice panel, actions, selftest
     ├── decisions\          the eight lifepath decisions, one file per class
     │   ├── base.py         Decision ABC plus the capability mixins
     │   ├── choices.py      option values, budgets, exclusive pairs, talents
@@ -252,11 +242,11 @@ anything from a CDN and works fully offline.
 |---|---|
 | `ModuleNotFoundError: No module named 'flask'` (or any dependency) | The script ran with the system Python instead of the virtual environment. Use `.venv\Scripts\python ...`, or activate the environment (see setup). If you just pulled changes, re-run `pip install -r requirements.txt`. |
 | PowerShell refuses to activate `.venv\Scripts\activate` | Execution policy. Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process`, or skip activation and use the full `.venv\Scripts\python` path. |
-| Desktop app: terminal shows nothing and no window opens | No supported browser was found. flaskwebgui looks for Chrome/Edge only in their standard install paths (`C:\Program Files\Google\Chrome\Application\chrome.exe`, `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, `C:\Program Files\Microsoft\Edge\Application\msedge.exe`). Install Edge, or pass your browser path in `src\desktop_app.py`: `FlaskUI(app=app, server="flask", browser_path=r"C:\path\to\browser.exe", ...)` |
+| Desktop app: exits with "No Chromium-based browser found" (the .exe writes `browser_error.txt` next to itself instead) | No Edge/Chrome/Brave found. `src\desktop_app.py` checks the standard machine-wide and per-user (`%LOCALAPPDATA%`) install locations of Edge, Chrome and Brave itself. Install Edge (ships with Windows 10/11) or Chrome, or add another location in `_browser_candidates()` in `src\desktop_app.py`. |
 | Desktop app: a browser tab opens instead of a clean window | You are looking at `flapp.py` (browser mode, port 5000). The desktop app is `src\desktop_app.py`. |
 | Webapp: `Address already in use` on port 5000 | Another instance is running. Stop it (`Ctrl+C`) or use the desktop app instead, which picks a free port automatically. |
 | The process stays alive after closing the window | Rare; press `Ctrl+C` in the terminal. For the .exe, end `MC3CharacterGenerator.exe` in the Task Manager. Always close the app window before shutting down the machine. |
-| "Choose exactly 2" pick won't let me tick a third box | Intended behaviour: the UIs prevent invalid choices instead of reporting an error afterwards. Untick one first. |
+| "Choose exactly 2" pick won't let me tick a third box | Intended behaviour: the UI prevents invalid choices instead of reporting an error afterwards. Untick one first. |
 | A build .exe fails the self-test or crashes at startup | Delete the `build\` folder and rebuild: `rmdir /s /q build` then `.venv\Scripts\python build_exe.py build`. |
 | Antivirus complains about the .exe | Unsigned Pythons binaries often trigger heuristics. This is a hobby project without code signing; the zip must come from a source you trust. |
 | The PDF export link returns an error page | The webapp/desktop app show the exception text; run `--selftest` to reproduce with a traceback, and check that `xhtml2pdf` is installed in the active environment. |

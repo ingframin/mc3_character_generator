@@ -17,7 +17,7 @@ result, offers nothing else":
     PresentsChoices asks the player for form choices before applying
     TakesEntryTest  has a test that must be taken before applying
 
-User interfaces iterate the generic queries (can_roll, options, rerolls,
+The user interface iterates the generic queries (can_roll, options, rerolls,
 extra_actions, choices) on every step; a capability that is not declared
 answers with its empty default, so no caller needs isinstance() checks.
 """

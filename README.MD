@@ -9,8 +9,8 @@ This software is a fan made program: I have no relation with Modiphius nor the c
 ## Dependencies
 All dependencies are listed in `requirements.txt` and installed into the
 virtual environment: Flask (webapp), flaskwebgui + waitress + psutil (desktop
-application window), xhtml2pdf + jinja2 (PDF export), pywebview (optional
-webview window), and cx-freeze to build the Windows .exe.
+application window), xhtml2pdf + jinja2 (PDF export), and cx-freeze to build
+the Windows .exe.
 
 **A step-by-step guide with examples and a troubleshooting table lives in
 [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md).** The sections below are the
@@ -35,9 +35,10 @@ Afterwards, run every command below with `.venv\Scripts\python` instead of
 `python`.
 
 ## Running
-There are several ways to run the same character creation engine.
+There are two ways to run the same character creation engine.
 
-Desktop application (the web UI in an Edge/Chrome window, via flaskwebgui —
+Desktop application (the web UI in a Chromium window — Edge, Chrome or
+Brave, detected automatically, machine-wide or per-user — via flaskwebgui;
 closing the window or pressing "Close application" quits the program):
 ```
 .venv\Scripts\python src\desktop_app.py
@@ -48,19 +49,13 @@ Webapp in your browser (Flask, then open http://127.0.0.1:5000):
 cd src
 .venv\Scripts\python flapp.py
 ```
-
-Native GUI (tkinter, kept as a browserless fallback):
-```
-.venv\Scripts\python src\gui_app.py
-```
-All offer the full lifepath: rolls, Life point picks, undo, JSON export and
+Both offer the full lifepath: rolls, Life point picks, undo, JSON export and
 PDF export. The web UI uses [htmx](https://htmx.org) (vendored at
 `src/assets/htmx.min.js`, no CDN or internet access needed) so rolls, picks
-and undo happen without full page reloads. Both main frontends also have a
+and undo happen without full page reloads. The desktop app also has a
 self-test mode that plays a whole character creation without opening a window:
 ```
 .venv\Scripts\python src\desktop_app.py --selftest
-.venv\Scripts\python src\gui_app.py --selftest
 ```
 
 ## Faction variants
@@ -165,8 +160,9 @@ The result is the folder `build\mc3-character-generator\` containing
 `MC3CharacterGenerator.exe` plus its runtime files (about 70 MB). Distribute
 the whole folder (e.g. as a zip); the .exe needs its sibling files and will
 not run on its own. The executable opens the web UI in an Edge/Chrome
-application window, so a Chromium-based browser must be installed on the
-target machine (Edge ships with Windows 10/11). A quick check of a built
+application window, so a Chromium-based browser (Edge, Chrome or Brave,
+machine-wide or per-user) must be installed on the target machine (Edge
+ships with Windows 10/11). A quick check of a built
 copy:
 ```
 build\mc3-character-generator\MC3CharacterGenerator.exe --selftest

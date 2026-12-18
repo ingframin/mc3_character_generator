@@ -8,7 +8,7 @@ from lifepath import Lifepath
 
 
 class SessionStore:
-    """Holds the lifepath the user interfaces are currently driving."""
+    """Holds the lifepath the web UI is currently driving."""
 
     def __init__(self):
         self._lifepath: Lifepath | None = None

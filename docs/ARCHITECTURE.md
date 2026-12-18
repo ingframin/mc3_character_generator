@@ -15,18 +15,17 @@ need the external draw.io viewer or a committed image, and raw `<svg>` blocks
 are stripped by Markdown sanitizers. If you edit a diagram, keep it in a
 Mermaid code block so it stays renderable without tooling.
 
-## Big picture: one engine, three frontends
+## Big picture: one engine, one web frontend
 
-The application is a rules engine with no UI imports, driven by three
-interchangeable frontends. All game rules live in the engine; the frontends
-only translate between the player (HTTP form / tkinter widgets) and the
-`Lifepath` controller.
+The application is a rules engine with no UI imports, driven by a web
+frontend with two entry points (browser and desktop app window). All game
+rules live in the engine; the frontend only translates between the player
+(HTTP forms) and the `Lifepath` controller.
 
 ```mermaid
 flowchart TB
-    subgraph frontends["Frontends (interchangeable, no rules of their own)"]
-        WEB["webapp/ — Flask + htmx<br/>entry points: flapp.py, desktop_app.py"]
-        GUI["gui/ — tkinter<br/>entry point: gui_app.py"]
+    subgraph frontend["Frontend (no rules of its own)"]
+        WEB["webapp/ — Flask + htmx<br/>entry points: flapp.py (browser), desktop_app.py (app window)"]
     end
 
     subgraph engine["Rules engine (src/, imports no UI toolkit)"]
@@ -43,13 +42,11 @@ flowchart TB
     end
 
     WEB --> LP
-    GUI --> LP
     LP --> DEC
     DEC --> MODEL
     DEC --> SUPPORT
     MODEL --> SUPPORT
     WEB --> PDF
-    GUI --> PDF
     SUPPORT --> JSON
     WEB --> TPL
 ```
@@ -57,8 +54,8 @@ flowchart TB
 **Dependency direction is strictly downwards.** `errors` and `dice` are leaf
 modules everything may import; `tables` knows about the JSON file layout and
 nothing else knows it; `data_model` may raise `DecisionError` but never imports
-`decisions`; `decisions` and `lifepath` never import a frontend; frontends
-only import `lifepath`, `decisions.choices` (spec helpers), `derived_stats`,
+`decisions`; `decisions` and `lifepath` never import the frontend; the frontend
+only imports `lifepath`, `decisions.choices` (spec helpers), `derived_stats`,
 `tables` and `pdf_sheet`.
 
 ```mermaid
@@ -73,7 +70,6 @@ graph LR
     decisions["decisions/"] --> data_model & tables & dice & errors & status & talents
     lifepath["lifepath.py"] --> data_model & decisions & errors
     webapp["webapp/"] --> lifepath & decisions & derived_stats & tables & pdf_sheet & archive
-    gui["gui/"] --> lifepath & decisions & derived_stats & pdf_sheet
     derived_stats["derived_stats.py"] --> tables & data_model
     archive["archive.py"] --> tables & errors
     pdf_sheet["pdf_sheet.py"] --> tables & derived_stats
@@ -208,8 +204,8 @@ form questions. `CareerHub(Pickable, Decision)` only offers picks.
 `D1Attributes(Decision)` only applies recorded attribute values
 (`answers_attributes = True`, `needs_result = False`).
 
-Option/reroll/choice payloads are plain dicts with a fixed shape, so both
-frontends render them generically:
+Option/reroll/choice payloads are plain dicts with a fixed shape, so the
+frontend renders them generically:
 
 | Query | Shape | Meaning |
 |---|---|---|
@@ -220,7 +216,7 @@ frontends render them generically:
 
 ## Life points and the controller
 
-`Lifepath` (src/lifepath.py) is the command surface both frontends drive:
+`Lifepath` (src/lifepath.py) is the command surface the frontend drives:
 
 ```
 roll_current() · claim_option(id) · reroll_result(id) · run_extra_action(id)
@@ -297,11 +293,10 @@ sequenceDiagram
     R->>B: GET /character, /export (JSON), /sheet.pdf, /undo
 ```
 
-The tkinter frontend (`gui/app.py`, class `LifepathGUI`) drives the same
-`Lifepath` methods from button handlers (`do_roll`, `do_option`, `do_apply`, …)
-and renders the same generic queries; `gui/choices.py` renders the choice specs.
-Both frontends have a `--selftest` mode that plays a whole character without
-opening a window (used to verify the frozen .exe).
+The desktop app (`desktop_app.py`) shows the same webapp in a Chromium
+window via flaskwebgui; its `--selftest` mode plays a whole character
+through the Flask test client without opening a window (used to verify the
+frozen .exe).
 
 ## The character archive
 
@@ -333,7 +328,7 @@ in `EFFECTS` plus the key in the JSON row.
 
 | Module | Role |
 |---|---|
-| `errors.py` | The one rule error (`DecisionError`, message shown to the player) + `not_enough_life_points`. Deliberately a leaf so model and frontends can share it. |
+| `errors.py` | The one rule error (`DecisionError`, message shown to the player) + `not_enough_life_points`. Deliberately a leaf so the model and frontend can share it. |
 | `dice.py` | `d6()`, `d20()` — the only randomness in the engine. |
 | `tables.py` | Single gateway to `src/tables/*.json`: cached loads, roll/band lookups, faction-variant files `<base>_<faction>.json`, frozen-app path via `app_dir()`. The rules engine never touches the filesystem. |
 | `data_model.py` | `Character` (single source of truth) + `Skill`. Cross-cutting book rules live here: training caps (3, or 5 for signature skills), max 3 signature skills, earnings floor, LP spending, status ladders delegation. |
@@ -341,7 +336,7 @@ in `EFFECTS` plus the key in the JSON row.
 | `status.py` | Social-status ladders per faction + rank lookups, caste derivation, ladder shifts. Ranks are only compared within one faction's ladder. |
 | `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text. |
 | `derived_stats.py` | Sheet-time derivation: damage bonuses, wound tracks, influence, assets, Fame — from the finished `Character`. |
-| `pdf_sheet.py` | Renders `templates/sheet_pdf.html` with jinja2 and converts with xhtml2pdf; works without Flask (both frontends use it). |
+| `pdf_sheet.py` | Renders `templates/sheet_pdf.html` with jinja2 and converts with xhtml2pdf; works without Flask (the web frontend uses it). |
 | `archive.py` | SQLite archive of generated characters (stdlib `sqlite3`, no new dependency): store, search, edit, delete, statistics. The database lives in the dedicated `archive/` folder next to the app data; schema documented in [ARCHIVE.md](ARCHIVE.md). Engine-side, no UI imports. The web frontend exposes it as the `/archive` blueprint (`webapp/archive_views.py`). |
 
 ## Conventions
@@ -355,10 +350,10 @@ in `EFFECTS` plus the key in the JSON row.
   `result`/`pending_lp` of the step being played; all durable state is on
   `Character` (or its faction-state objects). This is what makes replay work.
 - **Plain-dict payloads:** options, rerolls, choice specs, results and history
-  records are plain dicts, so the web (JSON), the GUI and the JSON export all
-  speak the same shapes.
-- **Errors:** rule violations raise `DecisionError`; the frontends catch it and
-  show the message. Never raise bare `Exception` for a rule problem.
+  records are plain dicts, so the web frontend and the JSON export speak the
+  same shapes.
+- **Errors:** rule violations raise `DecisionError`; the frontend catches it and
+  shows the message. Never raise bare `Exception` for a rule problem.
 - **Data over code:** new factions, careers, events, prerequisites and effects
   are JSON rows plus one registry entry, not new Python logic.
 
@@ -374,4 +369,4 @@ in `EFFECTS` plus the key in the JSON row.
    rows; register an `Effect` in `event_mech.EFFECTS` or a `Rule` in
    `prerequisites.RULES` only if a new *kind* of effect/prerequisite appears.
 4. **Add a frontend action:** one handler in `webapp/actions.py` +
-   `HANDLERS` entry (web) and a `do_*` method on `LifepathGUI` (native).
+   `HANDLERS` entry.

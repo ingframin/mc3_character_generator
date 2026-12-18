@@ -1,11 +1,11 @@
 # Runtime dependencies for the Mutant Chronicles 3E character generator.
 # Webapp (src/flapp.py): flask. Desktop app (src/desktop_app.py): flaskwebgui
 # (opens the web UI in an Edge/Chrome window; needs psutil) and waitress
-# (production WSGI server used by flaskwebgui). Native GUI (src/gui_app.py):
-# only xhtml2pdf/jinja2 are needed (jinja2 is also installed with flask,
-# but pdf_sheet.py uses it directly). cx-freeze is only needed to build the
-# Windows .exe. pywebview is only needed for the optional pywebview window
-# of the webapp.
+# (production WSGI server used by flaskwebgui). PDF export: xhtml2pdf and
+# jinja2 (jinja2 is also installed with flask, but pdf_sheet.py uses it
+# directly). cx-freeze is only needed to build the Windows .exe. pywebview
+# is not imported by any entry point; kept as a possible future WebView2-
+# based alternative to the flaskwebgui window.
 #
 # Recreate the virtual environment (see README.MD):
 #   python -m venv .venv

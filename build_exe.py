@@ -10,9 +10,10 @@ containing MC3CharacterGenerator.exe, the Python runtime and the data
 folders (tables, templates, assets). Zip the whole folder to distribute
 it; the .exe needs its sibling files, it is not a single-file binary.
 
-The executable opens the web UI in an Edge/Chrome application window
-(flaskwebgui); a supported browser must be installed on the target
-machine (Edge ships with Windows 10/11).
+The executable opens the web UI in a Chromium application window
+(flaskwebgui); a supported browser (Edge, Chrome or Brave, machine-wide
+or per-user) must be installed on the target machine (Edge ships with
+Windows 10/11). `src/desktop_app.py` locates it with `find_browser()`.
 """
 import sys
 

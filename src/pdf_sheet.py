@@ -2,8 +2,8 @@
 
 The layout is our own (templates/sheet_pdf.html), so no third-party PDF
 template is needed: xhtml2pdf converts the rendered HTML to PDF directly.
-Rendering uses jinja2 directly, so it works from both the webapp and the
-native GUI.
+Rendering uses jinja2 directly, so it works without Flask and is shared by
+the webapp and the desktop app.
 """
 import io
 import os

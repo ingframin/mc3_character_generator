@@ -1,7 +1,7 @@
-"""The rule error shared by the model, the rules engine and the frontends.
+"""The rule error shared by the model, the rules engine and the frontend.
 
 This is a leaf module on purpose: `data_model` may raise a rule error without
-depending on the decisions package, and the user interfaces may catch one
+depending on the decisions package, and the user interface may catch one
 without knowing which decision raised it.
 """
 

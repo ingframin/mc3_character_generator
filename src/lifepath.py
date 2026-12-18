@@ -5,10 +5,10 @@ Each record stores the full input (roll results + player choices + Life points
 spent); replaying the records onto a fresh Character reproduces the state
 exactly, which is what undo and serialization rely on.
 
-It is also the command surface for the user interfaces: rolling, buying a pick
+It is also the command surface for the user interface: rolling, buying a pick
 with Life points, re-rolling, extra actions, entry tests and applying a step
-all happen here, so the web and the native GUI cannot drift apart or charge
-Life points differently.
+all happen here, so every entry point behaves and charges Life points
+identically.
 """
 import copy
 import json
