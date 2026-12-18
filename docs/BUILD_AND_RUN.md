@@ -128,9 +128,23 @@ Anything else in the output (a traceback, `AssertionError`) means something
 is broken: fix it before building the .exe.
 
 There is also a unit-test suite (stdlib `unittest`, no extra packages) under
-`tests/` — `tests/test_iconic_career.py` covers joining an Iconic Career end
-to end, including the message shown when the entry test fails. Run it from the
-repository root with:
+`tests/`, one module per component: the character model and its training rules
+(`test_data_model.py`), the faction state objects and their export
+(`test_faction_state.py`), the status ladders and the derived sheet
+(`test_status.py`, `test_derived_stats.py`), the table gateway
+(`test_tables.py`), the dice helpers (`test_dice.py`), the choice specs and the
+form/action adapters (`test_choices.py`, `test_webapp_forms.py`,
+`test_webapp_errors.py`) and the downloads (`test_downloads.py`), the lifepath
+controller (`test_lifepath.py`), the career history and event rules
+(`test_career_rules.py`, `test_career_events.py`), the Imperial clan decision
+(`test_d3_imperial_clan.py`), the archive store and its pages
+(`test_archive.py`, `test_webapp_archive.py`), the PDF sheet
+(`test_pdf_sheet.py`), the desktop entry point and its `--selftest`
+(`test_desktop_app.py`), and the end-to-end lifepath runs
+(`test_career_battery.py`, `test_iconic_career.py`,
+`test_replay_determinism.py`). The archive tests point the store at a
+temporary database, so `src/archive/archive.db` is never touched. Run it from
+the repository root with:
 
 ```text
 > .venv\Scripts\python -m unittest discover -s tests -v
