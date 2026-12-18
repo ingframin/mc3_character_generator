@@ -13,6 +13,8 @@ from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
 from .brotherhood import after_career_phase, apply_aspect_choice
 from .career_apply import CareerApplier
 from .career_cartel import CartelCareers
+from .career_rolling import (CareerRoller, career_event_options,
+                             pick_career_event)
 from .career_tables import career_row, career_rows, roll_column
 from .career_choices import CareerChoiceSpecs
 from .career_options import CareerOptions
@@ -55,7 +57,7 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         self.result = CareerRoller.with_events(
             roll_column(target, character.faction), character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         valid = {o["id"] for o in self.options(character)}
         if option_id not in valid:
             raise DecisionError("That choice is not available now")
@@ -88,11 +90,14 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             {"column": col, "roll": row["roll"], "career": row["career"],
              "data": row, **(flags or {})}, character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return CareerOptions(self.phase).for_character(character)
 
     def rerolls(self, character) -> list[dict]:
         if self.result:
+            if character.free:
+                return [{"id": "event",
+                         "label": "Choose a different career event", "lp": 0}]
             return [{"id": "event", "label": "Re-roll career event", "lp": 1}]
         return []
 
@@ -105,7 +110,25 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     def reroll(self, character, reroll_id: str):
         if reroll_id != "event" or not self.result:
             raise DecisionError("Nothing to re-roll")
+        if character.free:
+            # re-open the event pick instead of rolling a new event
+            self.result["stage"] = "event"
+            return
         self.result.update(CareerRoller.roll_event(character, self.result))
+
+    # -- the free method: the career event is picked from its table -------
+
+    pending_prompt = "Choose a career event"
+
+    def pending_pick(self, character) -> bool:
+        return bool(character.free and self.result
+                    and self.result.get("stage") == "event")
+
+    def pending_options(self, character) -> list[dict]:
+        return career_event_options(character)
+
+    def pick_pending(self, character, option_id: str):
+        pick_career_event(self.result, character, option_id)
 
     def choices(self, character) -> list[dict]:
         return CareerChoiceSpecs(self.result, self.phase).for_character(character)

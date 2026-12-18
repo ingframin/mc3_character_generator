@@ -46,7 +46,7 @@
             {% endif %}
             {% endif %}
 
-            {% if not result and options %}
+            {% if options and (not result or picking) %}
                 {% if can_roll %}
                 <div class="actions">
                     <form method="POST">
@@ -55,7 +55,7 @@
                     </form>
                 </div>
                 {% endif %}
-                <h2>Or spend Life points</h2>
+                <h2>{{ options_heading }}</h2>
                 <form method="POST" class="actions options-grid">
                     <input type="hidden" name="action" value="option">
                     {% for opt in options %}

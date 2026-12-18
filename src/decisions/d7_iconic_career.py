@@ -5,7 +5,8 @@ from dice import d6, d20
 from data_model import Character
 from errors import DecisionError
 from . import heretic
-from .career_rolling import CareerRoller
+from .career_rolling import (CareerRoller, career_event_options,
+                             pick_career_event)
 from .event_mech import apply_event_mech, apply_persecution
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
@@ -23,7 +24,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
               "one each, spent before rolling. If you fail the test, you enter a "
               "Primary Career instead.")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = []
         faction_key = (character.faction or "").lower()
         for c in tables.iconic_careers():
@@ -39,23 +40,58 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 if c.get("difficulty_choice"):
                     note = (f"Difficulty {c['difficulty_choice'][0]}"
                             f"-{c['difficulty_choice'][-1]} (your choice)")
+                if character.free and c.get("heretic_entry"):
+                    # no entry test in the free method, so the patron is
+                    # chosen with the career itself
+                    for cult in tables.heretic_cults():
+                        out.append({"id": f"{c['career']}|{cult['apostle']}",
+                                    "label": f"{c['career']} (patron: "
+                                             f"{cult['apostle']})",
+                                    "lp": 0, "action": "pick",
+                                    "note": note})
+                    continue
                 out.append({"id": c["career"], "label": c["career"],
                             "lp": 0, "action": "pick",
                             "note": note})
         return out
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
+        career_name, _, patron = option_id.partition("|")
         c = next((x for x in tables.iconic_careers()
-                  if x["career"] == option_id), None)
+                  if x["career"] == career_name), None)
         if c is None:
             raise DecisionError(f"Unknown iconic career: {option_id}")
         if c.get("heretic_entry") and heretic.is_heretic(character):
             raise DecisionError("Already a Heretic; enter the cult's own "
                                 "Iconic Careers instead")
+        if character.free:
+            # the free method bypasses the entry test: the career is
+            # granted once its prerequisites are met (checked in _options),
+            # and its career event is picked from the table next. With no
+            # test, the highest offered difficulty is the rational choice
+            # (it grants the most Gifts/talents), so it is recorded here.
+            if c.get("heretic_entry"):
+                if heretic.cult_of(patron) is None:
+                    raise DecisionError(f"Unknown Dark Apostle: {patron}")
+            elif patron:
+                raise DecisionError(f"Unknown iconic career: {option_id}")
+            self.result = {"career": c["career"], "data": c,
+                           "stage": "event", "age_years": d6() + 1,
+                           "free_difficulty": max(
+                               c.get("difficulty_choice")
+                               or [c["difficulty"]])}
+            if c.get("heretic_entry"):
+                self.result["patron"] = patron
+            return
+        if patron:
+            raise DecisionError(f"Unknown iconic career: {option_id}")
         self.result = {"career": c["career"], "data": c, "stage": "test"}
 
     def choices(self, character) -> list[dict]:
         if not self.result:
+            return []
+        if self.pending_pick(character):
+            # the career event is being picked; the form follows it
             return []
         if self.result.get("stage") == "test":
             data = self.result["data"]
@@ -95,6 +131,9 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
     def run_test(self, character, choices: dict) -> dict:
         """Take the entry test: 2d20 against attribute + expertise, extra dice
         for Bauhaus Promotions; the difficulty is reduced by Life points."""
+        if character.free:
+            raise DecisionError("The free method grants iconic careers "
+                                "without an entry test.")
         if not self.result or self.result.get("stage") != "test":
             raise DecisionError("Nothing to test")
         data = self.result["data"]
@@ -175,8 +214,43 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         self.result.update(
             CareerRoller.event_for(character, self.result, d20() + d20()))
 
+    # -- the free method: no entry test, the career event is picked --------
+
+    pending_prompt = "Choose a career event"
+
+    def pending_pick(self, character) -> bool:
+        return bool(character.free and self.result
+                    and self.result.get("stage") == "event")
+
+    def pending_options(self, character) -> list[dict]:
+        return career_event_options(character)
+
+    def pick_pending(self, character, option_id: str):
+        pick_career_event(self.result, character, option_id)
+
+    def rerolls(self, character) -> list[dict]:
+        if character.free and self.result and not self.pending_pick(character):
+            return [{"id": "event",
+                     "label": "Choose a different career event", "lp": 0}]
+        return []
+
+    def reroll(self, character, reroll_id: str):
+        if character.free and reroll_id == "event" and self.result:
+            # re-open the event pick instead of rolling a new event
+            self.result["stage"] = "event"
+            return
+        raise DecisionError("Nothing to re-roll")
+
+    def _base_difficulty(self) -> int:
+        """The difficulty that grants Gifts/talents: recorded in the test,
+        or at pick time in the free method (which bypasses the test)."""
+        return (self.result.get("free_difficulty")
+                or self.result.get("test", {}).get("base_difficulty", 1))
+
     def choices_after_test(self, character) -> list[dict]:
-        if not self.result or not self.result.get("test", {}).get("passed"):
+        if not self.result:
+            return []
+        if not character.free and not self.result.get("test", {}).get("passed"):
             return []
         data = self.result["data"]
         elective = {"name": "elective_skills",
@@ -195,7 +269,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         if data.get("heretic_entry"):
             # the core book's Heretic career (p. 58): Dark Gifts instead of
             # talents, as many as the chosen difficulty
-            n_gifts = self.result.get("test", {}).get("base_difficulty", 1)
+            n_gifts = self._base_difficulty()
             specs.append({"name": "iconic_gifts",
                           "label": f"Dark Gifts instead of talents — from the "
                                    f"Dark Symmetry or {patron}'s Pattern "
@@ -218,7 +292,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 eligible = [t for t in eligible if t not in aspect_names]
             n_awards = talents.talent_awards(data["talents"])
             if data.get("talents_from_difficulty"):
-                n_awards = self.result.get("test", {}).get("base_difficulty", 1)
+                n_awards = self._base_difficulty()
             if n_awards > 0 and eligible:
                 specs.append({"name": "talents", "label": "Select talents",
                               "kind": "multi", "count": min(n_awards, len(eligible)),
@@ -254,7 +328,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
         character.spend_lp(data.get("lp_spent", 0), self.title)
         result = data["result"]
         choices = data.get("choices", {})
-        if not result.get("test", {}).get("passed"):
+        if not character.free and not result.get("test", {}).get("passed"):
             raise DecisionError("Entry test not passed")
         career = result["data"]
         specs = {s["name"]: s for s in self.choices_after_test(character)}
@@ -362,10 +436,16 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             character.age += result["age_years"]
         if career.get("special"):
             character.log(f"{career['career']}: {career['special']}")
-        test = result["test"]
-        character.log(f"Iconic career: {career['career']} (entry test: "
-                      f"{test['skill']} TN {test['tn']} vs D{test['difficulty']}, "
-                      f"rolled {test['dice']}, {test['successes']} successes)")
+        test = result.get("test")
+        if test:
+            character.log(f"Iconic career: {career['career']} (entry test: "
+                          f"{test['skill']} TN {test['tn']} vs "
+                          f"D{test['difficulty']}, rolled {test['dice']}, "
+                          f"{test['successes']} successes)")
+        else:
+            # the free method bypasses the entry test
+            character.log(f"Iconic career: {career['career']} "
+                          "(free method: no entry test)")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
 

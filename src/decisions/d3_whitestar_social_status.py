@@ -17,7 +17,7 @@ class D3WhitestarSocialStatus(D3SocialStatus):
               "points select Those Who Counsel. Your status sets your base "
               "Earnings Rating.")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": f"{row['status']} (Earnings {row['earnings']})",
                  "lp": 2 if row["status"] == "Those Who Counsel" else 1,

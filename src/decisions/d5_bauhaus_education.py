@@ -26,9 +26,9 @@ class D5BauhausEducation(D5Education):
         self._char = character
         super().roll_target(character, target)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         self._char = character
-        super().pick(character, option_id)
+        super()._pick(character, option_id)
 
     def _resolve(self, column: str, roll: int) -> dict:
         resolved = super()._resolve(column, roll)
@@ -38,8 +38,8 @@ class D5BauhausEducation(D5Education):
             return self._resolve(column, d6())
         return resolved
 
-    def options(self, character) -> list[dict]:
-        out = super().options(character)
+    def _options(self, character) -> list[dict]:
+        out = super()._options(character)
         if character.social_status == "Thrall":
             return out
         return [o for o in out

@@ -46,14 +46,20 @@ class D4WhitestarEnvironment(D4Environment):
             raise DecisionError(f"No heritage row for roll {roll}")
         return row[column]
 
-    def _resolve(self, row: dict) -> dict:
+    def _resolve(self, row: dict, character=None) -> dict:
         out = {"roll": row["roll"], "environment": row["Environment"],
                "data": row}
         column = row.get("heritage column")
         if column:
+            out["heritage_column"] = column
+            if character is not None and character.free:
+                # the free method: the region is picked from the Heritage
+                # Table column as a pending pick; the earnings die rolls
+                # with it
+                out["stage"] = "region"
+                return out
             heritage_roll = d6()
             out["heritage_roll"] = heritage_roll
-            out["heritage_column"] = column
             out["region"] = self._heritage_region(column, heritage_roll)
         else:
             out["region"] = row["region"]
@@ -62,25 +68,58 @@ class D4WhitestarEnvironment(D4Environment):
         return out
 
     def roll(self, character):
-        self.result = self._resolve(self._environment_row(d6()))
+        self.result = self._resolve(self._environment_row(d6()), character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         for row in tables.environment_whitestar():
             if row["Environment"] == option_id:
-                resolved = self._resolve(row)
+                resolved = self._resolve(row, character)
                 resolved.update({"roll": None, "picked": True})
                 self.result = resolved
                 return
         raise DecisionError(f"Unknown environment: {option_id}")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["Environment"],
                  "label": f"{row['Environment']}: {row['Whitestar']}",
                  "lp": 1, "action": "pick"}
                 for row in tables.environment_whitestar()]
 
+    # -- the free method: the region is picked from the Heritage Table -----
+
+    pending_prompt = "Choose your region"
+
+    def pending_pick(self, character) -> bool:
+        return bool(character.free and self.result
+                    and self.result.get("stage") == "region")
+
+    def pending_options(self, character) -> list[dict]:
+        column = self.result["heritage_column"]
+        out = []
+        seen = set()
+        for row in tables.heritage_whitestar():
+            region = row.get(column)
+            if not region or region in seen:
+                continue
+            seen.add(region)
+            out.append({"id": f"region|{row['roll']}", "label": region,
+                        "lp": 0, "action": "pick"})
+        return out
+
+    def pick_pending(self, character, option_id: str):
+        kind, _, raw = option_id.partition("|")
+        if kind != "region" or not raw.isdigit():
+            raise DecisionError(f"Unknown region: {option_id}")
+        roll = int(raw)
+        region = self._heritage_region(self.result["heritage_column"], roll)
+        self.result["heritage_roll"] = roll
+        self.result["region"] = region
+        rule = self._region(region)["earnings"]
+        self.result["earnings_roll"] = d6() if rule.get("die") == 6 else d20()
+        self.result.pop("stage", None)
+
     def choices(self, character) -> list[dict]:
-        if not self.result:
+        if not self.result or self.pending_pick(character):
             return []
         region = self._region(self.result["region"])
         return [

@@ -146,20 +146,24 @@ class D5ImperialEducation(D5Education):
         return out
 
     def _with_events(self, resolved: dict, character) -> dict:
+        if character.free:
+            # the free method: the adolescent event is picked from the
+            # tables as a pending pick
+            return {**resolved, "stage": "event"}
         return {**resolved, **self._roll_events(character)}
 
     def roll(self, character):
         self.result = self._with_events(self._resolve_education(character),
                                         character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         name = option_id.split("|", 1)[-1]
         block = self._block_for(name)
         resolved = {"column": block.get("quality", "Standard"), "roll": None,
                     "name": name, "data": block, "picked": True}
         self.result = self._with_events(resolved, character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = []
         for name in self._pickable_schools():
             block = self._raw_block(name)
@@ -178,6 +182,10 @@ class D5ImperialEducation(D5Education):
 
     def rerolls(self, character) -> list[dict]:
         if self.result:
+            if character.free:
+                return [{"id": "adolescent",
+                         "label": "Choose a different adolescent event",
+                         "lp": 0}]
             return [{"id": "adolescent", "label": "Re-roll adolescent event",
                      "lp": 1}]
         return []
@@ -185,9 +193,68 @@ class D5ImperialEducation(D5Education):
     def reroll(self, character, reroll_id: str):
         if reroll_id != "adolescent" or not self.result:
             raise DecisionError("Nothing to re-roll")
+        if character.free:
+            # re-open the event pick instead of rolling a new event
+            self.result["stage"] = "event"
+            return
         for key in ("adolescent_mech", "clan_event_roll", "clan_event"):
             self.result.pop(key, None)
         self.result.update(self._roll_events(character))
+
+    # -- the free method: the adolescent event is picked from the tables ---
+    # The Imperial table's 13-20 band sends the character to the clan's own
+    # table, so both tables are offered: the direct rows as "event|<roll>"
+    # and the clan rows as "clan|<roll>".
+
+    def pending_options(self, character) -> list[dict]:
+        out = []
+        for row in tables.adolescent_event_table(character.event_faction):
+            if isinstance(row.get("roll"), int):
+                out.append({"id": f"event|{row['roll']}",
+                            "label": row["event"], "lp": 0, "action": "pick"})
+        entry = tables.imperial_clan(character.imperial.clan)
+        for row in (entry or {}).get("adolescent_events") or []:
+            roll = row.get("roll")
+            if roll is None:
+                continue
+            for value in (roll if isinstance(roll, list) else [roll]):
+                out.append({"id": f"clan|{value}",
+                            "label": f"Clan event: {row['event']}",
+                            "lp": 0, "action": "pick"})
+        return out
+
+    def pick_pending(self, character, option_id: str):
+        kind, _, raw = option_id.partition("|")
+        if kind not in ("event", "clan") or not raw.isdigit():
+            raise DecisionError(f"Unknown adolescent event: {option_id}")
+        roll = int(raw)
+        for key in ("adolescent_roll", "adolescent_event", "adolescent_traits",
+                    "adolescent_effects", "adolescent_mech", "clan_event_roll",
+                    "clan_event"):
+            self.result.pop(key, None)
+        if kind == "clan":
+            entry = tables.imperial_clan(character.imperial.clan)
+            row = self._row_for((entry or {}).get("adolescent_events") or [],
+                                roll)
+            # no 2d20 is rolled in the free method; the first value of the
+            # 13-20 band records that the clan table was used
+            self.result["adolescent_roll"] = 13
+            self.result["clan_event_roll"] = roll
+            self.result["clan_event"] = row["event"]
+        else:
+            row = tables.find_row(
+                tables.adolescent_event_table(character.event_faction), roll)
+            if row is None:
+                raise DecisionError(f"No adolescent event for roll {roll}")
+            self.result["adolescent_roll"] = roll
+        self.result.update({"adolescent_event": row["event"],
+                            "adolescent_traits": row.get("traits", ""),
+                            "adolescent_effects": row.get("effects", "")})
+        mech = row.get("mech") or {}
+        if mech:
+            self.result["adolescent_mech"] = resolve_mech_random(
+                mech, self.result)
+        self.result.pop("stage", None)
 
     # -- choices and applying -------------------------------------------
 

@@ -1,7 +1,9 @@
 """Option lists for the primary career decision."""
 
+import tables
+
 from . import heretic
-from .career_tables import career_rows, free_career_names
+from .career_tables import (career_rows, free_career_names, match_career_key)
 from .career_rules import BauhausEmployment
 
 
@@ -15,8 +17,28 @@ class CareerOptions:
 
     def for_character(self, character) -> list[dict]:
         if character.faction == "Bauhaus" and len(character.careers) >= 1:
-            return self._bauhaus_options(character)
-        return self._standard_options(character)
+            out = self._bauhaus_options(character)
+        else:
+            out = self._standard_options(character)
+        if character.free:
+            out = self._free_filters(character, out)
+        return out
+
+    @staticmethod
+    def _free_filters(character, options: list[dict]) -> list[dict]:
+        """Free-method filters: a Brotherhood character may not pick a
+        forbidden career (in rolled play the substitution re-rolls it, which
+        the free method never does)."""
+        if "Brotherhood" not in (character.faction, character.affiliation):
+            return options
+        substitutions = tables.career_variants_brotherhood()["substitutions"]
+        forbidden = {key: None for key, entry in substitutions.items()
+                     if entry.get("forbidden")}
+        if not forbidden:
+            return options
+        return [o for o in options
+                if match_career_key(forbidden, o["id"].split("|", 1)[-1])
+                is None]
 
     @staticmethod
     def _column_roll_options(columns=("C", "D")) -> list[dict]:

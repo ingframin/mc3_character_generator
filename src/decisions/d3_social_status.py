@@ -35,7 +35,7 @@ class D3SocialStatus(Rollable, Pickable, PresentsChoices, Decision):
         row = self._row_for_roll(roll)
         self.result = {"roll": roll, "status": row["status"], "data": row}
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         for row in self._rows():
             if row["status"] == option_id:
                 self.result = {"roll": None, "status": row["status"],
@@ -43,7 +43,7 @@ class D3SocialStatus(Rollable, Pickable, PresentsChoices, Decision):
                 return
         raise DecisionError(f"Unknown social status: {option_id}")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": f"{row['status']} (Earnings {row['earnings']})",
                  "lp": 2 if row["status"] == "Elite" else 1,

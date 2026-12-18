@@ -25,7 +25,7 @@ class D4ImperialEnvironment(Pickable, Decision):
               "Imperial Social Standing Table gives your lodgings for your "
               "Social Standing in the setting you pick.")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": home, "label": f"{home} lodgings", "lp": 0,
                  "action": "pick"} for home in self.HOMES]
 
@@ -33,7 +33,7 @@ class D4ImperialEnvironment(Pickable, Decision):
         raise DecisionError("Imperial lodgings are chosen, not rolled: pick "
                             "Urban, Rural or Asteroid.")
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         if option_id not in self.HOMES:
             raise DecisionError(f"Unknown lodgings setting: {option_id}")
         self.result = {"setting": option_id}

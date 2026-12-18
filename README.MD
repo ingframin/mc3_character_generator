@@ -50,7 +50,11 @@ cd src
 .venv\Scripts\python flapp.py
 ```
 Both offer the full lifepath: rolls, Life point picks, undo, JSON export and
-PDF export. The web UI uses [htmx](https://htmx.org) (vendored at
+PDF export. The home page offers three creation methods: the standard method
+(5 Life points, roll-driven), the 12-Life-point point buy, and the free
+method (every table result and life event is picked freely, nothing is
+rolled, no Life points; the starting attributes keep their own rules). The
+web UI uses [htmx](https://htmx.org) (vendored at
 `src/assets/htmx.min.js`, no CDN or internet access needed) so rolls, picks
 and undo happen without full page reloads. The desktop app also has a
 self-test mode that plays a whole character creation without opening a window:

@@ -64,6 +64,14 @@ def run_apprentice(decision, character, extra_id: str) -> None:
         raise DecisionError(f"No education: {APPRENTICESHIP}")
     result = {"column": "C", "roll": block.get("roll"), "name": APPRENTICESHIP,
               "data": block, "join_brotherhood": True}
+    if character.free:
+        # the free method: the Brotherhood adolescent event is picked from
+        # its table as a pending pick; the affiliation set below routes the
+        # event table to the Brotherhood's own
+        result["stage"] = "event"
+        decision.result = result
+        character.affiliation = JOIN
+        return
     roll = d20() + d20()
     row = tables.adolescent_event_for(JOIN, roll)
     result.update({"adolescent_roll": roll, "adolescent_event": row["event"],

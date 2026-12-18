@@ -27,7 +27,7 @@ class D3MishimaSocialStatus(D3SocialStatus):
         if len(rows) > 1:
             self.result["alternatives"] = [r["status"] for r in rows]
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": (f"{row['status']} (Earnings {row['earnings']}, "
                            f"Assets {row['assets']})"),

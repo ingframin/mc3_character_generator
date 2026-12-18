@@ -57,7 +57,7 @@ class D5MishimaEducation(D5Education):
     def roll_target(self, character, target: str):
         self.roll(character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         name = option_id
         row = next((r for r in self._table(character)
                     if r["education"] == name), None)
@@ -67,7 +67,7 @@ class D5MishimaEducation(D5Education):
         resolved = self._faceless_override(character, resolved)
         self.result = self._with_events(resolved, character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = [{"id": "roll", "label": "Roll on your caste's education table",
                 "lp": 1, "action": "roll"}]
         seen = set()

@@ -26,10 +26,28 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
               "are computed from the character sheet.")
 
     def extra_actions(self, character) -> list[dict]:
+        if character.free:
+            # the free method: the relationship is picked, not rolled
+            return [{"id": f"relationship|{row['roll']}",
+                     "label": f"Relationship ({row['roll']}): "
+                              f"{row['relationship']}",
+                     "lp": 0}
+                    for row in tables.relationships()]
         return [{"id": "relationship", "label": "Roll a relationship "
                                                  "(optional group rule)", "lp": 0}]
 
     def run_extra(self, character, extra_id: str):
+        if character.free and extra_id.startswith("relationship|"):
+            raw = extra_id.split("|", 1)[1]
+            row = next((r for r in tables.relationships()
+                        if str(r["roll"]) == raw), None)
+            if row is None:
+                raise DecisionError("Unknown action")
+            if not self.result:
+                self.result = {}
+            self.result["relationship_roll"] = row["roll"]
+            self.result["relationship"] = row["relationship"]
+            return
         if extra_id != "relationship":
             raise DecisionError("Unknown action")
         if not self.result:
@@ -107,6 +125,9 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
                      "Point Buy: leftover Life points are lost and may not "
                      "be traded for assets, skills, or Chronicle points",
                      "kind": "text", "count": 1, "options": []}]
+        if character.free:
+            # the free method has no Life point rules
+            return []
         lp = character.life_points - self.pending_lp
         return [
             {"name": "lp_cp",
@@ -223,7 +244,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
     def _convert_life_points(self, character, choices: dict, specs: dict) -> int:
         """Life points to Chronicle points, assets or skill ranks (standard
         method only). Returns how many Life points were converted."""
-        if character.point_buy:
+        if character.point_buy or character.free:
             return 0
         available = character.life_points
         chronicle = self._int(choices, "lp_cp", min(2, available))

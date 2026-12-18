@@ -15,7 +15,7 @@ class CareerHub(Pickable, Decision):
               "repeated, or one phase may be an Iconic Career). No more than four "
               "careers in total, at most one Iconic Career.")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = []
         total = len(character.careers)
         if total < 4:
@@ -30,7 +30,7 @@ class CareerHub(Pickable, Decision):
         out += career_join_option(character)
         return out
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         self.result = {"target": option_id}
         join = career_join_result(option_id)
         if join:

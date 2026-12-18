@@ -259,6 +259,44 @@ flowchart LR
     H -. "same records" .-> L
 ```
 
+## The free method
+
+The home page offers three ways to start a character: the standard method
+(5 Life points, roll-driven), the 12-Life-point point buy, and the **free
+method** (`GET /free_character` → `Lifepath(life_points=0, free=True)`). The
+free method is a deterministic build: every table result is *picked*, none is
+rolled, and no Life points exist. Decision 1 keeps its own rules (attributes
+4–6, total exactly 40); everything else is free choice, and the constraints
+that are not about rolling keep applying (iconic prerequisites, the career
+count limits, Bauhaus lifelong employment, training caps, …).
+
+The flag lives on `Character.free` (serialized in `Lifepath.to_dict()`, so
+archived free characters replay exactly). Three mechanisms implement it:
+
+1. **Free picks.** `Decision.options()` is a public wrapper over the
+   overridable `_options()` hook: in the free method it zeroes every option's
+   LP cost and filters out `action: "roll"` options. `Lifepath.roll_current()`
+   refuses outright. `Decision.pick()` likewise wraps `_pick()`.
+2. **Pending picks (life events).** A step whose result carries a life event
+   (D2's faction event, D5's adolescent event, the career event of D6/D7, the
+   Imperial family table, the Whitestar region) produces it in two stages: the
+   step's own result first (marked `result["stage"]`), then the event picked
+   from its full table. While the second stage is open, `pending_pick()` is
+   true: the controller offers `pending_options()` and refuses to commit;
+   `pick_pending()` resolves the choice into the result. Residual dice (age,
+   event mech parts, Mishima persecution) still roll at pick time and are
+   recorded in the result, so replay stays exact. A free-mode `rerolls()`
+   entry re-opens the pick ("Choose a different … event").
+3. **No entry tests.** Iconic careers keep their prerequisite filter but
+   bypass the 2d20 entry test: picking grants the career, then its event is
+   picked. Careers with a difficulty choice record the highest difficulty
+   (with no test it grants the most Gifts/talents); the Heretic career offers
+   one option per patron Apostle.
+
+Known limits: the Heretic overlay's own event tables (parity check,
+recruitment, positive/negative) still roll automatically in the free method,
+and Life points granted by events or unemployment accumulate without spends.
+
 ## Request flow in the web frontend
 
 The Flask routes in `webapp/app.py` only translate HTTP ↔ controller:

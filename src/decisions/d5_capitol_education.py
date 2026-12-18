@@ -64,14 +64,14 @@ class D5CapitolEducation(D5Education):
         self.result = self._with_events(
             self._resolve_capitol(character, target, d6()), character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         column, name = option_id.split("|", 1)
         roll = next(r["roll"] for r in self._names()["columns"]
                     if r.get(column) == name)
         self.result = self._with_events(
             self._resolve_capitol(character, column, roll), character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = [{"id": "B", "label": "Roll on Column B", "lp": 1, "action": "roll"},
                {"id": "C", "label": "Roll on Column C", "lp": 2, "action": "roll"}]
         for col, cost in (("A", 1), ("B", 1), ("C", 2)):

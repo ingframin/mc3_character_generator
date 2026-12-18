@@ -296,9 +296,18 @@ def adolescent_events() -> list[dict]:
     return _load("adolescent_events.json")
 
 
+def adolescent_event_table(faction: str | None) -> list[dict]:
+    """The adolescent event table rows for a faction (core table if none)."""
+    return _load_variant("adolescent_events", faction) or adolescent_events()
+
+
 def adolescent_event_for(faction: str | None, roll: int) -> dict:
-    rows = _load_variant("adolescent_events", faction) or adolescent_events()
-    return _lookup(rows, roll)
+    return _lookup(adolescent_event_table(faction), roll)
+
+
+def adolescent_event_tiff_table() -> list[dict]:
+    """The Cybertronic TIFF Adolescent Event Table rows (2d20, rolls 2-40)."""
+    return _load("adolescent_events_cybertronic_tiff.json")
 
 
 def adolescent_event_tiff(roll: int) -> dict:
@@ -307,17 +316,20 @@ def adolescent_event_tiff(roll: int) -> dict:
     It is keyed to the employee type rather than to the faction, so it is not
     a `adolescent_events_<faction>.json` variant: VACs roll the core table.
     """
-    return _lookup(_load("adolescent_events_cybertronic_tiff.json"), roll,
-                   "TIFF adolescent event")
+    return _lookup(adolescent_event_tiff_table(), roll, "TIFF adolescent event")
 
 
 def career_events() -> list[dict]:
     return _load("career_events.json")
 
 
+def career_event_table(faction: str | None) -> list[dict]:
+    """The career event table rows for a faction (core table if none)."""
+    return _load_variant("career_events", faction) or career_events()
+
+
 def career_event_for(roll: int, faction: str | None = None) -> dict:
-    rows = _load_variant("career_events", faction) or career_events()
-    return _lookup(rows, roll, "career event")
+    return _lookup(career_event_table(faction), roll, "career event")
 
 
 # ---------------------------------------------------------------------------

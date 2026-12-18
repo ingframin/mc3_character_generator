@@ -21,7 +21,7 @@ class D4Environment(Rollable, Pickable, PresentsChoices, Decision):
         row = tables.environment_for(roll)
         self.result = {"roll": roll, "environment": row["Environment"], "data": row}
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         for row in tables.environment():
             if row["Environment"] == option_id:
                 self.result = {"roll": None, "environment": row["Environment"],
@@ -29,7 +29,7 @@ class D4Environment(Rollable, Pickable, PresentsChoices, Decision):
                 return
         raise DecisionError(f"Unknown environment: {option_id}")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["Environment"], "label": row["Environment"],
                  "lp": 1, "action": "pick"} for row in tables.environment()]
 

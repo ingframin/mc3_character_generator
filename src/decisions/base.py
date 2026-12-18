@@ -28,6 +28,22 @@ from errors import DecisionError
 from .choices import choice_value, multi_values, talents_for
 
 
+def event_table_options(rows: list[dict], label_key: str = "event") -> list[dict]:
+    """Event table rows as free-method pick options.
+
+    A row covering several rolls (a list) yields one option per roll; rows
+    without a roll (not reachable by a die) are not offered."""
+    out = []
+    for row in rows:
+        roll = row.get("roll")
+        if roll is None:
+            continue
+        for value in (roll if isinstance(roll, list) else [roll]):
+            out.append({"id": f"event|{value}", "label": row[label_key],
+                        "lp": 0, "action": "pick"})
+    return out
+
+
 class Decision(ABC):
     """A single step of the lifepath."""
 
@@ -41,6 +57,9 @@ class Decision(ABC):
 
     #: Decision 1 is answered with attribute values instead of choice specs
     answers_attributes = False
+
+    #: the heading of a pending pick (the free method's life-event tables)
+    pending_prompt = "Choose one"
 
     def __init__(self):
         self.result: dict | None = None
@@ -65,11 +84,51 @@ class Decision(ABC):
         raise DecisionError(f"{self.key or type(self).__name__} has no roll targets")
 
     def options(self, character) -> list[dict]:
-        """{id, label, lp, action: 'pick'|'roll', note}"""
+        """{id, label, lp, action: 'pick'|'roll', note} — what the step offers.
+
+        The free method rewrites this list: a pending pick (a life event
+        chosen after the step's own result) is offered instead, every pick
+        costs no Life points, and roll options are not offered."""
+        if self.pending_pick(character):
+            return self.pending_options(character)
+        out = self._options(character)
+        if not character.free:
+            return out
+        return [{**o, "lp": 0} for o in out if o.get("action") != "roll"]
+
+    def _options(self, character) -> list[dict]:
+        """The step's own options, before the free-method rewrite."""
         return []
 
     def pick(self, character, option_id: str):
+        """Resolve an option; a pending pick goes to `pick_pending`."""
+        if self.pending_pick(character):
+            self.pick_pending(character, option_id)
+            return
+        self._pick(character, option_id)
+
+    def _pick(self, character, option_id: str):
         raise DecisionError(f"{self.key or type(self).__name__} has no options")
+
+    # -- the free method's pending pick -----------------------------------
+    # A step whose result carries a life event (or another table result)
+    # produces it in two stages in the free method: the step's own result
+    # first, then the event picked from its full table. While the second
+    # stage is open, `pending_pick` is true: the controller offers
+    # `pending_options` and refuses to apply the step.
+
+    def pending_pick(self, character) -> bool:
+        """Whether a result exists but still awaits a pick (free method)."""
+        return False
+
+    def pending_options(self, character) -> list[dict]:
+        """{id, label, lp, action: 'pick'} — the pending pick's options."""
+        return []
+
+    def pick_pending(self, character, option_id: str):
+        """Resolve the pending pick into the result, closing the stage."""
+        raise DecisionError(f"{self.key or type(self).__name__} "
+                            "has no pending pick")
 
     def rerolls(self, character) -> list[dict]:
         """{id, label, lp} - available once a result exists"""
@@ -131,11 +190,11 @@ class Pickable(ABC):
     """Capability: results can also be bought with Life points."""
 
     @abstractmethod
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         ...
 
     @abstractmethod
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         ...
 
 

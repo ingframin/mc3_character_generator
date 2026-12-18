@@ -61,10 +61,17 @@
             var t = total();
             var max = 40 + initialLP;
             var ok = (t >= 40) && (t <= max);
-            document.getElementById("total_msg").textContent =
-                "Total attribute points: " + t
+            var msg;
+            {% if free %}
+            msg = "Total attribute points: " + t
+                + " (the free method has no Life points: the total must be "
+                + "exactly 40)";
+            {% else %}
+            msg = "Total attribute points: " + t
                 + " (one Life point is spent for each point above 40"
                 + "; the total must be between 40 and " + max + ")";
+            {% endif %}
+            document.getElementById("total_msg").textContent = msg;
             submitBtn.disabled = !ok;
         }
         inputs.forEach(function (i) { i.addEventListener("input", validate); });

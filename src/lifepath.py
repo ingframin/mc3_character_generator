@@ -22,10 +22,12 @@ from errors import DecisionError, not_enough_life_points
 
 
 class Lifepath:
-    def __init__(self, life_points: int = 5, point_buy: bool = False):
+    def __init__(self, life_points: int = 5, point_buy: bool = False,
+                 free: bool = False):
         self.initial_lp = life_points
         self.point_buy = point_buy
-        self.character = Character(life_points, point_buy)
+        self.free = free
+        self.character = Character(life_points, point_buy, free)
         self.history: list[dict] = []
         self.notice: str | None = None
         self.current: Decision | None = build(FIRST_STEP, self.character, life_points)
@@ -44,6 +46,9 @@ class Lifepath:
     def roll_current(self):
         """Roll the current step; rolling twice is refused."""
         decision = self._decision()
+        if self.free:
+            raise DecisionError("The free method picks every result; "
+                                "rolling is disabled.")
         if decision.result is not None:
             raise DecisionError("Already rolled; pick or apply instead.")
         decision.roll(self.character)
@@ -51,13 +56,17 @@ class Lifepath:
     def claim_option(self, option_id: str):
         """Pick or roll an option, charging its Life points."""
         decision = self._decision()
-        if decision.result is not None:
+        if decision.result is not None \
+                and not decision.pending_pick(self.character):
             raise DecisionError("Already resolved; you cannot spend "
                                 "Life points after seeing the roll.")
         option = next((o for o in decision.options(self.character)
                        if o["id"] == option_id), None)
         if option is None:
             raise DecisionError("Unknown option.")
+        if self.free and option.get("action") == "roll":
+            raise DecisionError("The free method picks every result; "
+                                "rolling is disabled.")
         self._charge(option["lp"], lambda: self._run_option(decision, option))
 
     def reroll_result(self, reroll_id: str):
@@ -109,6 +118,8 @@ class Lifepath:
     def commit(self, data: dict):
         """Apply the current decision with the given input and advance."""
         decision = self._decision()
+        if decision.pending_pick(self.character):
+            raise DecisionError(f"{decision.pending_prompt} first.")
         decision.result = data.get("result", decision.result)
         decision.apply(self.character, data)
         decision.applied = True
@@ -179,7 +190,7 @@ class Lifepath:
     def rebuild(self):
         """Replay the history onto a fresh Character (deterministic)."""
         records = self.history
-        self.character = Character(self.initial_lp, self.point_buy)
+        self.character = Character(self.initial_lp, self.point_buy, self.free)
         self.history = []
         for record in records:
             decision = build(record["key"], self.character, self.initial_lp)
@@ -194,6 +205,7 @@ class Lifepath:
         return {
             "initial_lp": self.initial_lp,
             "point_buy": self.point_buy,
+            "free": self.free,
             "done": self.done,
             "history": copy.deepcopy(self.history),
             "character": self.character.to_dict(),
@@ -204,7 +216,8 @@ class Lifepath:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Lifepath":
-        lifepath = cls(data["initial_lp"], data.get("point_buy", False))
+        lifepath = cls(data["initial_lp"], data.get("point_buy", False),
+                       data.get("free", False))
         lifepath.history = data["history"]
         lifepath.rebuild()
         return lifepath

@@ -179,6 +179,9 @@ def extra_actions(character, phase: str, result: dict | None) -> list[dict]:
         out.append({"id": "trade",
                     "label": "Exchange this career's Talent for a Dark Gift",
                     "lp": 0})
+    if character.free:
+        # the free method has no Life points to spend on the tables' tricks
+        return out
     if result.get("heretic_table") == "negative":
         out.append({"id": "avoid",
                     "label": "Spend 1 Life point to avoid the Negative "

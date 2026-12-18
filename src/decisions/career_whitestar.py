@@ -35,7 +35,7 @@ class D6WhitestarCareer(D6Career):
         super().roll_target(character, target)
         self._note_unemployment(character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         if option_id.startswith("free|"):
             self._pick_free(character, option_id)
             return
@@ -43,13 +43,13 @@ class D6WhitestarCareer(D6Career):
             self._pick_checked(character, option_id, option_id[len("sdvc|"):],
                                {"sdvc": True})
             return
-        super().pick(character, option_id)
+        super()._pick(character, option_id)
         self._note_unemployment(character)
 
     # ---------- options ----------
 
-    def options(self, character) -> list[dict]:
-        out = super().options(character)
+    def _options(self, character) -> list[dict]:
+        out = super()._options(character)
         record = character.whitestar.criminal_record
         if record:
             out = [o for o in out if o["id"].split("|")[0] in ("A", "B")]

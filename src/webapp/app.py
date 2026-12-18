@@ -50,7 +50,9 @@ def points_system():
 
 @app.route("/free_character")
 def free_character():
-    return "The Free Character method is not implemented yet."
+    """The free method: every result is picked, none rolled, no Life points."""
+    sessions.start(life_points=0, free=True)
+    return redirect(url_for("decision_page", key="d1"))
 
 
 # ---------------------------------------------------------------------------
@@ -62,12 +64,18 @@ def _attributes_context(lifepath, decision, error: str, saved: dict) -> dict:
     character = lifepath.character
     attributes = [{"name": name, "value": value}
                   for name, value in character.attributes.items()]
+    prompt = decision.prompt
+    if character.free:
+        prompt = ("All attributes start at 5. Lower attributes (to 4) to raise "
+                  "others: the free method has no Life points, so the total "
+                  "must be exactly 40 and no attribute may start above 6.")
     return {
         "title": decision.title,
-        "prompt": decision.prompt,
+        "prompt": prompt,
         "attributes": attributes,
         "total_points": sum(a["value"] for a in attributes),
         "initial_lp": lifepath.initial_lp,
+        "free": character.free,
         "saved": saved,
         "error": error,
         "lp_available": lifepath.lp_available(),
@@ -106,10 +114,20 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
             failure.append(str(exc))
             return default
 
+    # the free method's pending pick (a life event chosen after the step's
+    # own result): the options stay open and the choices form waits
+    picking = decision.pending_pick(character)
     choices = query(lambda: decision.choices(character),
-                    [], bool(decision.result) or decision.key == "d8")
+                    [], (bool(decision.result) or decision.key == "d8")
+                    and not picking)
     under_test = (decision.key == "iconic" and decision.result
                   and decision.result.get("stage") == "test")
+    if picking:
+        options_heading = decision.pending_prompt
+    elif character.free:
+        options_heading = "Choose freely (the free method costs no Life points)"
+    else:
+        options_heading = "Or spend Life points"
     return {
         "title": decision.title,
         "prompt": decision.prompt,
@@ -119,10 +137,14 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
         "result_lines": query(decision.result_lines, []),
         "result": decision.result,
         "options": query(lambda: decision.options(character), [],
-                         decision.result is None),
-        "can_roll": decision.can_roll(),
+                         decision.result is None or picking),
+        "options_heading": options_heading,
+        "picking": picking,
+        "free": character.free,
+        "can_roll": (decision.can_roll() and not character.free
+                     and decision.result is None),
         "rerolls": query(lambda: decision.rerolls(character), [],
-                         bool(decision.result)),
+                         bool(decision.result) and not picking),
         "extras": query(lambda: decision.extra_actions(character), []),
         "choices": choices,
         "test_info": (decision.result or {}).get("test"),
@@ -130,7 +152,8 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
         # a notice (e.g. a failed entry test) survives the redirect that
         # follows it, and is shown once
         "notice": lifepath.pop_notice(),
-        "form_action": "test" if under_test else "apply",
+        "form_action": ("test" if under_test
+                        else "" if picking else "apply"),
         "done": lifepath.done,
         "age": character.age,
         "faction": character.faction,

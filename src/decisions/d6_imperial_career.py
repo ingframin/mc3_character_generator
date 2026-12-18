@@ -12,8 +12,8 @@ class D6ImperialCareer(D6Career):
     sub-tables, which career_variants applies to whatever was rolled.
     """
 
-    def options(self, character) -> list[dict]:
-        out = super().options(character)
+    def _options(self, character) -> list[dict]:
+        out = super()._options(character)
         entry = tables.imperial_clan(character.imperial.clan)
         seen = {option["id"] for option in out}
         for name in (entry or {}).get("family_business") or []:
@@ -26,12 +26,12 @@ class D6ImperialCareer(D6Career):
                         "lp": 0, "action": "pick"})
         return out
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         if option_id.startswith("family|"):
             self._pick_named(character, option_id.split("|", 1)[1],
                              {"family_business": True})
             return
-        super().pick(character, option_id)
+        super()._pick(character, option_id)
 
     def apply(self, character, data: dict):
         super().apply(character, data)

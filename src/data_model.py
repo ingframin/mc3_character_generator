@@ -36,10 +36,14 @@ class Character:
     SIGNATURE_MAX_RANK = 5
     MAX_SIGNATURE_SKILLS = 3
 
-    def __init__(self, life_points: int = 5, point_buy: bool = False):
+    def __init__(self, life_points: int = 5, point_buy: bool = False,
+                 free: bool = False):
         self.name = ""
         self.life_points = life_points
         self.point_buy = point_buy
+        #: the free method: every table result is picked (none rolled, no Life
+        #: point costs); only the starting attributes keep their own rules
+        self.free = free
         self.chronicle_points = 0
         self.attributes: dict[str, int] = {a["name"]: a["value"] for a in tables.attributes()}
         self.skills: dict[str, Skill] = {}
@@ -254,6 +258,7 @@ class Character:
         out = {
             "name": self.name,
             "life_points": self.life_points,
+            "free": self.free,
             "chronicle_points": self.chronicle_points,
             "attributes": dict(self.attributes),
             "skills": {n: {"expertise": s.expertise, "focus": s.focus, "signature": s.signature}

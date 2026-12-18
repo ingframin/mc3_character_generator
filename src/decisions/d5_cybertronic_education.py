@@ -72,7 +72,7 @@ class D5CybertronicEducation(D5Education):
     def roll_target(self, character, target: str):
         self.roll(character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         if option_id not in {o["id"] for o in self.options(character)}:
             raise DecisionError(f"Unknown education for your Pillar: "
                                 f"{option_id}")
@@ -82,7 +82,7 @@ class D5CybertronicEducation(D5Education):
         self.result = self._with_events({**resolved, "picked": True},
                                         character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = []
         seen: set[str] = set()
         for row in self._rows(character):
@@ -102,6 +102,12 @@ class D5CybertronicEducation(D5Education):
         if character.cybertronic.employee_type == "TIFF":
             return roll, tables.adolescent_event_tiff(roll)
         return roll, tables.adolescent_event_for(None, roll)
+
+    def _event_rows(self, character) -> list[dict]:
+        """The same tables the rolls use, for the free method's event pick."""
+        if character.cybertronic.employee_type == "TIFF":
+            return tables.adolescent_event_tiff_table()
+        return tables.adolescent_event_table(None)
 
     def apply(self, character, data: dict):
         result = data.get("result") or {}

@@ -22,7 +22,7 @@ class D3BauhausSocialStatus(D3SocialStatus):
     NOBLE_TIERS = {"Nobility": "noble", "Noble: Great House": "greater",
                    "Noble: Electoral House": "elector"}
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": f"{row['status']} (Earnings {row['earnings']})",
                  "lp": 2 if row["status"] == "Noble: Electoral House" else 1,
@@ -45,8 +45,8 @@ class D3BauhausSocialStatus(D3SocialStatus):
         super().roll(character)
         self._roll_house()
 
-    def pick(self, character, option_id: str):
-        super().pick(character, option_id)
+    def _pick(self, character, option_id: str):
+        super()._pick(character, option_id)
         self._roll_house()
 
     def _house_entry(self, tier: str, name: str) -> dict:

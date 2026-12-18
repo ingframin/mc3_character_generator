@@ -6,7 +6,8 @@ from errors import DecisionError
 from . import heretic
 from .career_tables import COLUMNS
 from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
-from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
+from .base import (Decision, Pickable, PresentsChoices, Rerollable, Rollable,
+                   event_table_options)
 from .brotherhood import (JOIN_APPRENTICE, apply_apprentice,
                           apprentice_actions, run_apprentice)
 
@@ -38,7 +39,15 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         roll = d20() + d20()
         return roll, tables.adolescent_event_for(character.event_faction, roll)
 
+    def _event_rows(self, character) -> list[dict]:
+        """The adolescent event table this character rolls on."""
+        return tables.adolescent_event_table(character.event_faction)
+
     def _with_events(self, resolved: dict, character) -> dict:
+        if character.free:
+            # the free method: the adolescent event is picked from its table
+            # as a pending pick (the persecution die rolls with it)
+            return {**resolved, "stage": "event"}
         ado_roll, ado = self._roll_adolescent(character)
         out = {**resolved, "adolescent_roll": ado_roll,
                "adolescent_event": ado["event"],
@@ -57,17 +66,21 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     def roll_target(self, character, target: str):
         self.result = self._with_events(self._resolve(target, d6()), character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         column, name = option_id.split("|", 1)
         roll = next(r["roll"] for r in tables.education(column)
                     if r["description"] == name)
         self.result = self._with_events(self._resolve(column, roll), character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         out = [{"id": "B", "label": "Roll on Column B", "lp": 1, "action": "roll"},
                {"id": "C", "label": "Roll on Column C", "lp": 2, "action": "roll"}]
         for col, cost in (("A", 1), ("B", 1), ("C", 2)):
             for row in tables.education(col):
+                if character.free and "mandatory skills" not in row:
+                    # a meta row ("pick another one") resolves to a random
+                    # row; the free method never rolls, so it is not offered
+                    continue
                 out.append({"id": f"{col}|{row['description']}",
                             "label": f"{row['description']} (Column {col})",
                             "lp": cost, "action": "pick"})
@@ -75,6 +88,10 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
 
     def rerolls(self, character) -> list[dict]:
         if self.result:
+            if character.free:
+                return [{"id": "adolescent",
+                         "label": "Choose a different adolescent event",
+                         "lp": 0}]
             return [{"id": "adolescent", "label": "Re-roll adolescent event",
                      "lp": 1}]
         return []
@@ -82,6 +99,10 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
     def reroll(self, character, reroll_id: str):
         if reroll_id != "adolescent" or not self.result:
             raise DecisionError("Nothing to re-roll")
+        if character.free:
+            # re-open the event pick instead of rolling a new event
+            self.result["stage"] = "event"
+            return
         ado_roll, ado = self._roll_adolescent(character)
         self.result.update({"adolescent_roll": ado_roll,
                             "adolescent_event": ado["event"],
@@ -92,6 +113,40 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         mech = ado.get("mech") or {}
         if mech:
             self.result["adolescent_mech"] = resolve_mech_random(mech, self.result)
+
+    # -- the free method: the adolescent event is picked from its table ---
+
+    pending_prompt = "Choose an adolescent event"
+
+    def pending_pick(self, character) -> bool:
+        return bool(character.free and self.result
+                    and self.result.get("stage") == "event")
+
+    def pending_options(self, character) -> list[dict]:
+        return event_table_options(self._event_rows(character))
+
+    def pick_pending(self, character, option_id: str):
+        kind, _, raw = option_id.partition("|")
+        if kind != "event" or not raw.isdigit():
+            raise DecisionError(f"Unknown adolescent event: {option_id}")
+        roll = int(raw)
+        row = tables.find_row(self._event_rows(character), roll)
+        if row is None:
+            raise DecisionError(f"No adolescent event for roll {roll}")
+        for key in ("adolescent_roll", "adolescent_event", "adolescent_traits",
+                    "adolescent_effects", "adolescent_mech", "persecution_roll"):
+            self.result.pop(key, None)
+        self.result.update({"adolescent_roll": roll,
+                            "adolescent_event": row["event"],
+                            "adolescent_traits": row.get("traits", ""),
+                            "adolescent_effects": row.get("effects", "")})
+        mech = row.get("mech") or {}
+        if mech:
+            self.result["adolescent_mech"] = resolve_mech_random(
+                mech, self.result)
+        if character.faction == "Mishima":
+            self.result["persecution_roll"] = d20()
+        self.result.pop("stage", None)
 
     def extra_actions(self, character) -> list[dict]:
         """Brotherhood chapter 07: an Apprentice joins the Brotherhood; the

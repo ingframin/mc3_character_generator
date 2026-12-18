@@ -14,7 +14,7 @@ class D3CapitolSocialStatus(D3SocialStatus):
               "selects any result up to Upper Middle Class; two Life points "
               "select Capitalist Class. Your status sets your starting Fame.")
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": (f"{row['status']} (Earnings {row['earnings']}, "
                            f"Assets {row['assets']}, Fame {row['fame']})"),

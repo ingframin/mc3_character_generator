@@ -50,7 +50,7 @@ class D6CybertronicCareer(D6Career):
     def roll_target(self, character, target: str):
         self.roll(character)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         state = self._state(character)
         if option_id not in {o["id"] for o in self.options(character)}:
             raise DecisionError(f"Unknown career on your Pillar's table: "
@@ -61,7 +61,7 @@ class D6CybertronicCareer(D6Career):
         self.result = CareerRoller.with_events({**resolved, "picked": True},
                                               character)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         state = self._state(character)
         out = []
         for row in self._rows(character):

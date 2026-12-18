@@ -39,19 +39,23 @@ src/
 Owns the `Character` and the `history` list of committed records. This is the
 command surface the frontend calls.
 
-- **Public:** `Lifepath(life_points, point_buy)`, `.character`, `.history`,
-  `.current`, `.done`, `.initial_lp`, `lp_available()`, `roll_current()`,
+- **Public:** `Lifepath(life_points, point_buy, free)`, `.character`, `.history`,
+  `.current`, `.done`, `.initial_lp`, `.free`, `lp_available()`, `roll_current()`,
   `claim_option(option_id)`, `reroll_result(reroll_id)`,
   `run_extra_action(extra_id)`, `run_entry_test(choices)`,
   `apply_current(choices, values)`, `commit(data)`, `commit_iconic_fail()`,
   `undo()`, `rebuild()`, `to_dict()`, `to_json()`, `Lifepath.from_dict(data)`.
+  `free` selects the free method (see ARCHITECTURE.md): rolling is refused,
+  a claim is allowed while a decision's pending pick is open, and committing
+  while one is open is refused.
 - **Private:** `_decision()`, `_charge(cost, action)`, `_lp_rollback(decision)`
   (context manager), `_run_option(decision, option)`, `_advance()`.
 
 ### `src/data_model.py` — character state
 
 - **Public:** `Skill` (dataclass: `name, expertise, focus, signature`);
-  `Character` with constants `MAX_RANK = 3`, `SIGNATURE_MAX_RANK = 5`,
+  `Character(life_points, point_buy, free)` with constants `MAX_RANK = 3`,
+  `SIGNATURE_MAX_RANK = 5`,
   `MAX_SIGNATURE_SKILLS = 3` and methods `attr()`, `raise_attribute()`,
   `skill()`, `train_skill(name, ranks, assign)`, `bump_skill_from_zero()`,
   `signature_skills()`, `nominate_signature()`, `earnings_floor()`,
@@ -91,8 +95,11 @@ variant files are `<base>_<faction>.json`.
   `education_by_name(name)`, `education_names_capitol()`,
   `education_capitol_blocks()`, `education_mishima_blocks()`,
   `education_mishima_table(caste)`, `education_cybertronic_table(pillar)`,
-  `adolescent_events()`, `adolescent_event_for(faction, roll)`,
-  `adolescent_event_tiff(roll)`, `career_events()`, `career_event_for(roll, faction)`,
+  `adolescent_events()`, `adolescent_event_table(faction)`,
+  `adolescent_event_for(faction, roll)`,
+  `adolescent_event_tiff_table()`, `adolescent_event_tiff(roll)`,
+  `career_events()`, `career_event_table(faction)`,
+  `career_event_for(roll, faction)`,
   `primary_careers(column)`, `career_table(faction, column)`,
   `career_variants_*()` (mishima/capitol/bauhaus/cybertronic/imperial/whitestar/
   brotherhood/cartel), `cartel_settlement()`, `imperial_clans()`,
@@ -158,7 +165,7 @@ Package contract in `decisions/__init__.py`. Public per module:
 
 | Module | Public interface | Private |
 |---|---|---|
-| `base.py` | `Decision` (abstract: `key/title/prompt/needs_result/answers_attributes`, `result/applied/pending_lp`, `apply()*`, capability defaults, `result_lines()`, `require_result()`, `record(choices, values)`) and the mixins `Rollable`, `Pickable`, `Rerollable`, `ExtraActions`, `PresentsChoices`, `TakesEntryTest` | protected helpers on `PresentsChoices`: `_choice()`, `_multi()`, `_talent_options()` |
+| `base.py` | `event_table_options(rows, label_key)` (event rows as free-method pick options); `Decision` (abstract: `key/title/prompt/needs_result/answers_attributes/pending_prompt`, `result/applied/pending_lp`, `apply()*`, capability defaults, `result_lines()`, `require_result()`, `record(choices, values)`). The public `options()`/`pick()` wrap the overridable `_options()`/`_pick()` hooks: in the free method they zero every pick's LP cost, filter out roll options and route to the pending-pick API (`pending_pick()`, `pending_options()`, `pick_pending()`) while a life event is being chosen. Mixins `Rollable`, `Pickable` (abstract `_options`/`_pick`), `Rerollable`, `ExtraActions`, `PresentsChoices`, `TakesEntryTest` | protected helpers on `PresentsChoices`: `_choice()`, `_multi()`, `_talent_options()` |
 | `registry.py` | `BUILDERS`, `SUCCESSORS`, `HUB_TARGETS`, `FIRST_STEP`, `LAST_STEP`, `build(key, character, initial_lp)`, `next_key(record, character)` | — |
 | `factories.py` | `D3_VARIANTS`, `D4_VARIANTS`, `D5_VARIANTS`, `CAREER_VARIANTS`, `d3_for_faction()`, `d4_for_faction()`, `d5_for_faction()`, `career_for_faction(faction, phase)` | — |
 | `choices.py` | choice-spec reading: `choice_value()`, `multi_values()`, `talents_for()`; UI constraints `exclusive_pairs(specs)`, `budget_groups(specs)` | — |
@@ -192,10 +199,10 @@ Package contract in `decisions/__init__.py`. Public per module:
 
 | Module | Public | Private |
 |---|---|---|
-| `app.py` | `app` (Flask WSGI app, template/static folders resolved via `tables.app_dir()`); routes `home`, `standard_generation`, `points_system`, `free_character`, `decision_page(key)` (GET/POST), `undo`, `character_sheet`, `export`, `sheet_pdf` | `_attributes_context()`, `_form_rules()`, `_decision_context()`, `_posted_answers()` |
+| `app.py` | `app` (Flask WSGI app, template/static folders resolved via `tables.app_dir()`); routes `home`, `standard_generation`, `points_system`, `free_character` (starts a 0-LP free-method lifepath), `decision_page(key)` (GET/POST), `undo`, `character_sheet`, `export`, `sheet_pdf` | `_attributes_context()`, `_form_rules()`, `_decision_context()` (renders a decision's pending pick: options stay open, the choices form waits), `_posted_answers()` |
 | `actions.py` | handlers `roll/option/reroll/extra/test/apply`, `HANDLERS`, `dispatch(lifepath, action, form)` | — |
 | `forms.py` | `choices_for(decision, character, form)`, `attribute_values(character, form)`, `read_answers(decision, character, form)` | — |
-| `session.py` | `SessionStore` (`current` property, `start(life_points, point_buy)`, `reset()`), singleton `sessions` | `_lifepath` |
+| `session.py` | `SessionStore` (`current` property, `start(life_points, point_buy, free)`, `reset()`), singleton `sessions` | `_lifepath` |
 | `downloads.py` | `download_name(name)`, `json_download(payload, name)`, `pdf_download(character, name, back_url, back_label)` — the JSON/PDF attachments both frontends hand out | — |
 | `archive_views.py` | blueprint `bp` (`url_prefix="/archive"`, registered on the app in `app.py`); routes `list` (`GET /archive/`), `save` (`GET /archive/save`), `stats` (`GET /archive/stats`), `detail` (`GET /archive/<cid>`), `edit` (`POST /archive/<cid>/edit`), `delete` (`POST .../delete`), `load` (`POST .../load`), `export_json` (`GET .../export`) | `_archived_lifepath(row)` |
 

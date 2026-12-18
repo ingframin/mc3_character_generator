@@ -62,13 +62,13 @@ class D3CybertronicSocialStatus(D3SocialStatus):
             raise DecisionError(f"No Pillar row for roll {roll}")
         self.result = self._make_result(row, roll)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         row = next((r for r in self._rows() if r["status"] == option_id), None)
         if row is None:
             raise DecisionError(f"Unknown Pillar result: {option_id}")
         self.result = self._make_result(row, None, picked=True)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": row["status"],
                  "label": (f"{row['status']} (Earnings {row['earnings']}"
                            f"+{row['earnings_dice']}d20)"),

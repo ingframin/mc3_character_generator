@@ -24,6 +24,7 @@ class StubDecision:
 
     key = "stub"
     title = "Stub Step"
+    pending_prompt = "Choose one"
 
     def __init__(self):
         self.pending_lp = 0
@@ -35,6 +36,9 @@ class StubDecision:
         self.rerolled: list[str] = []
         self.fail = False
         self.test = {"passed": True}
+
+    def pending_pick(self, character):
+        return False
 
     def options(self, character):
         return [{"id": "pick-me", "label": "Pick me", "lp": 1,
@@ -260,9 +264,10 @@ class TestSerialization(unittest.TestCase):
     def test_the_export_has_the_documented_shape(self):
         data = self.lifepath.to_dict()
         self.assertEqual(set(data),
-                         {"initial_lp", "point_buy", "done", "history",
-                          "character"})
+                         {"initial_lp", "point_buy", "free", "done",
+                          "history", "character"})
         self.assertEqual(data["initial_lp"], 5)
+        self.assertFalse(data["free"])
 
     def test_the_exported_history_is_a_copy(self):
         data = self.lifepath.to_dict()

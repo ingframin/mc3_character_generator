@@ -78,13 +78,19 @@ class D3ImperialClan(ExtraActions, Rollable, Pickable, PresentsChoices, Decision
             return
         self.result = self._clan_result(row["clan"], roll)
 
-    def pick(self, character, option_id: str):
+    def _pick(self, character, option_id: str):
         clan = option_id.split("|", 1)[-1]
         if clan not in self._clan_names():
             raise DecisionError(f"Unknown Imperial clan: {clan}")
+        if character.free:
+            # the free method: the family is picked from the clan's Family
+            # Table as a pending pick, not rolled here
+            self.result = {"roll": None, "clan": clan, "picked": True,
+                           "stage": "family"}
+            return
         self.result = self._clan_result(clan, None, picked=True)
 
-    def options(self, character) -> list[dict]:
+    def _options(self, character) -> list[dict]:
         return [{"id": f"clan|{row['clan']}",
                  "label": f"Clan {row['clan']} (Clan Table {row['roll']})",
                  "lp": 1, "action": "pick"}
@@ -102,6 +108,8 @@ class D3ImperialClan(ExtraActions, Rollable, Pickable, PresentsChoices, Decision
 
     def extra_actions(self, character) -> list[dict]:
         if not self.result or self.result.get("choose_one"):
+            return []
+        if self.pending_pick(character):
             return []
         clan, core = self.result["clan"], self.result.get("core_family")
         if core and self._family_row_for(clan, False):
@@ -126,6 +134,37 @@ class D3ImperialClan(ExtraActions, Rollable, Pickable, PresentsChoices, Decision
                                 "such family")
         self.result.update(self._family_data(row, None))
         self.result["family_picked"] = True
+
+    # -- the free method: the family is picked from the clan's table -------
+
+    pending_prompt = "Choose your family"
+
+    def pending_pick(self, character) -> bool:
+        return bool(character.free and self.result
+                    and self.result.get("stage") == "family")
+
+    def pending_options(self, character) -> list[dict]:
+        rows = self._entry(self.result["clan"])["family_table"]
+        out = []
+        for row in rows:
+            kind = "core family" if row.get("core") else "affiliated family"
+            out.append({"id": f"family|{row['family']}",
+                        "label": f"{row['family']} ({kind}, Social Standing "
+                                 f"{row['standing']}, Earnings "
+                                 f"{row['earnings']})",
+                        "lp": 0, "action": "pick"})
+        return out
+
+    def pick_pending(self, character, option_id: str):
+        kind, _, name = option_id.partition("|")
+        if kind != "family" or not name:
+            raise DecisionError(f"Unknown family: {option_id}")
+        rows = self._entry(self.result["clan"])["family_table"]
+        row = next((r for r in rows if r["family"] == name), None)
+        if row is None:
+            raise DecisionError(f"Unknown family: {name}")
+        self.result.update(self._family_data(row, None))
+        self.result.pop("stage", None)
 
     # -- choices --------------------------------------------------------
 

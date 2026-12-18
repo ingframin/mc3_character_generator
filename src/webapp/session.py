@@ -21,9 +21,10 @@ class SessionStore:
     def current(self, lifepath: Lifepath | None):
         self._lifepath = lifepath
 
-    def start(self, life_points: int, point_buy: bool = False) -> Lifepath:
+    def start(self, life_points: int, point_buy: bool = False,
+              free: bool = False) -> Lifepath:
         """Begin a new character and return its lifepath."""
-        self._lifepath = Lifepath(life_points, point_buy)
+        self._lifepath = Lifepath(life_points, point_buy, free)
         return self._lifepath
 
     def reset(self):
