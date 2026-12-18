@@ -73,7 +73,7 @@
         "mandatory skills":["Education","Lifestyle","Observation","Stealth","Persuade"],
         "elective skills":["Willpower","Thievery", "Pilot"],
         "talents":["Any from mandatory skills"],
-        "Free career":"Corporate Worker",
+        "Free career":"Corporate worker",
         "equipment":["One suit of corporate quality clothing"]
     },
     {
