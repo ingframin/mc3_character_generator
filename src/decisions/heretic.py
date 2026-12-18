@@ -18,7 +18,7 @@ import re
 
 import talents
 import tables
-from dice import d6, d20
+from dice import d20, pick
 from errors import DecisionError, not_enough_life_points
 
 from .career_tables import career_row
@@ -363,9 +363,7 @@ def recruitment(result: dict) -> None:
     """Roll 1d20 on the optional Recruitment Table (story, no effect)."""
     roll = d20()
     rows = tables.heretic_events()["recruitment"]
-    row = next((r for r in rows
-                if roll in (r["roll"] if isinstance(r["roll"], list)
-                            else [r["roll"]])), None)
+    row = tables.find_row(rows, roll)
     if row is None:
         raise DecisionError(f"No recruitment story for roll {roll}")
     result["heretic_recruitment"] = roll
@@ -378,7 +376,7 @@ def resolve_random(mech: dict, character) -> dict:
     mech = dict(mech)
     options = mech.pop("heretic_contact_random", None)
     if options is not None:
-        contact = options[(d6() - 1) % len(options)]
+        contact = pick(options)
         mech["heretic_contact"] = ("the Cartel" if contact == character.faction
                                    else contact)
     return mech

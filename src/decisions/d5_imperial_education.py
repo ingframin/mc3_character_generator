@@ -1,6 +1,6 @@
 """D5ImperialEducation."""
 import tables
-from dice import d6, d20
+from dice import d6, d20, pick
 from errors import DecisionError
 from .d5_education import D5Education
 from .event_mech import resolve_mech_random
@@ -112,21 +112,17 @@ class D5ImperialEducation(D5Education):
 
     def _choose_one(self, table_roll: int) -> dict:
         options = self._pickable_schools() + list(self.BROTHERHOOD)
-        default = options[(d6() - 1) % len(options)]
+        default = pick(options)
         return {"column": "Choose One", "roll": table_roll, "name": default,
                 "data": self._block_for(default), "choose_one": True,
                 "options": options}
 
     @staticmethod
-    def _values(row: dict) -> list:
-        return row["roll"] if isinstance(row["roll"], list) else [row["roll"]]
-
-    @classmethod
-    def _row_for(cls, rows: list[dict], roll: int) -> dict:
-        for row in rows:
-            if roll in cls._values(row):
-                return row
-        raise DecisionError(f"No education table row for roll {roll}")
+    def _row_for(rows: list[dict], roll: int) -> dict:
+        row = tables.find_row(rows, roll)
+        if row is None:
+            raise DecisionError(f"No education table row for roll {roll}")
+        return row
 
     # -- rolling, picking and the event tables --------------------------
 
@@ -153,12 +149,10 @@ class D5ImperialEducation(D5Education):
         return {**resolved, **self._roll_events(character)}
 
     def roll(self, character):
-        self._character_faction = character.faction
         self.result = self._with_events(self._resolve_education(character),
                                         character)
 
     def pick(self, character, option_id: str):
-        self._character_faction = character.faction
         name = option_id.split("|", 1)[-1]
         block = self._block_for(name)
         resolved = {"column": block.get("quality", "Standard"), "roll": None,

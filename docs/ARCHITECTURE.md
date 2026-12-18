@@ -329,10 +329,10 @@ in `EFFECTS` plus the key in the JSON row.
 | Module | Role |
 |---|---|
 | `errors.py` | The one rule error (`DecisionError`, message shown to the player) + `not_enough_life_points`. Deliberately a leaf so the model and frontend can share it. |
-| `dice.py` | `d6()`, `d20()` — the only randomness in the engine. |
+| `dice.py` | `d6()`, `d20()`, `pick(options)` — the only randomness in the engine. `pick` is the uniform choice: never `options[die() % len(options)]`. |
 | `tables.py` | Single gateway to `src/tables/*.json`: cached loads, roll/band lookups, faction-variant files `<base>_<faction>.json`, frozen-app path via `app_dir()`. The rules engine never touches the filesystem. |
 | `data_model.py` | `Character` (single source of truth) + `Skill`. Cross-cutting book rules live here: training caps (3, or 5 for signature skills), max 3 signature skills, earnings floor, LP spending, status ladders delegation. |
-| `faction_state.py` | Nine per-faction state dataclasses (`MishimaState`, `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`, `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`) hanging off `Character`, each with `to_dict()` and a shared `journal` (the character's log). |
+| `faction_state.py` | Nine per-faction state dataclasses (`MishimaState`, `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`, `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`) hanging off `Character`, with a shared `journal` (the character's log) and one `export_state()` that flattens a state for `Character.to_dict()`, namespacing or renaming the few keys that would collide. |
 | `status.py` | Social-status ladders per faction + rank lookups, caste derivation, ladder shifts. Ranks are only compared within one faction's ladder. |
 | `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text. |
 | `derived_stats.py` | Sheet-time derivation: damage bonuses, wound tracks, influence, assets, Fame — from the finished `Character`. |

@@ -1,4 +1,4 @@
-"""Bauhaus lifelong-employment rules for the primary career phases."""
+"""Career history and the Bauhaus lifelong-employment rules."""
 
 import tables
 from errors import DecisionError
@@ -8,6 +8,20 @@ LIFELONG_EMPLOYMENT_ERROR = (
     "Lifelong employment: on later career phases you may only continue "
     "your current career, take the Unemployment Table, or (as a "
     "Reservist) Military (basic)")
+
+
+def last_primary(character, skipped=("Unemployed",)) -> str | None:
+    """The character's most recent career that still counts.
+
+    Skips the iconic career and any name in `skipped`, so a career phase that
+    only recorded unemployment or a Pilgrim year reads as the career before it.
+    Each faction passes the names its own source book records as non-careers.
+    """
+    skip = set(skipped) | {character.iconic_career}
+    for name in reversed(character.careers):
+        if name not in skip:
+            return name
+    return None
 
 
 class BauhausEmployment:
@@ -21,17 +35,7 @@ class BauhausEmployment:
         """The Primary Career a Bauhauser must continue on later phases:
         the last primary career, skipping unemployment/Pilgrim phases."""
         unemp = set(tables.unemployment_bauhaus()["variants"].keys())
-        prev = None
-        for cname in reversed(character.careers):
-            if cname != character.iconic_career:
-                prev = cname
-                break
-        while prev is not None and (prev == "Pilgrim" or prev in unemp
-                                    or prev == "Unemployed"):
-            before = [cn for cn in character.careers[:character.careers.index(prev)]
-                      if cn != character.iconic_career]
-            prev = before[-1] if before else None
-        return prev
+        return last_primary(character, {"Pilgrim", "Unemployed"} | unemp)
 
     @staticmethod
     def had_unemployment(character) -> bool:

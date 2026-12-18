@@ -281,6 +281,8 @@ def update(character_id: int, fields: dict) -> dict:
         for key in MIRRORED_IN_JSON:
             if key in values:
                 character[key] = values[key]
+        # the column names come from the EDITABLE_* tuples above (never from
+        # the request), so only the values need parameter binding
         assignments = ", ".join(f"{k} = ?" for k in values)
         con.execute(
             f"UPDATE characters SET {assignments}, json = ?, updated_at = ?"

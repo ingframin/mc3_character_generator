@@ -23,7 +23,7 @@ class D3CapitolSocialStatus(D3SocialStatus):
 
     def apply(self, character, data: dict):
         super().apply(character, data)
-        row = self.result["data"]
+        row = data["result"]["data"]
         for _ in range(row.get("assets", 0)):
             character.add_assets(f"Assets from social status ({row['status']})")
         character.capitol.fame = row.get("fame", 0)

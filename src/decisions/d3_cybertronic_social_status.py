@@ -57,9 +57,9 @@ class D3CybertronicSocialStatus(D3SocialStatus):
 
     def roll(self, character):
         roll = d6()
-        row = next(r for r in self._rows()
-                   if roll in (r["roll"] if isinstance(r["roll"], list)
-                               else [r["roll"]]))
+        row = tables.find_row(self._rows(), roll)
+        if row is None:
+            raise DecisionError(f"No Pillar row for roll {roll}")
         self.result = self._make_result(row, roll)
 
     def pick(self, character, option_id: str):

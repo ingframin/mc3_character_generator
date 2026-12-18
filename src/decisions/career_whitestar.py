@@ -2,6 +2,7 @@
 from dice import d20
 from errors import DecisionError
 from .career_rolling import CareerRoller
+from .career_rules import last_primary
 from .career_tables import career_row, career_rows, is_meta_row, row_skills
 from .d6_career import D6Career
 
@@ -168,7 +169,7 @@ class D6WhitestarCareer(D6Career):
     def apply(self, character, data: dict):
         state = character.whitestar
         before = len(character.careers)
-        previous = self._previous_primary(character)
+        previous = last_primary(character)
         super().apply(character, data)
         result = data["result"]
         choices = data.get("choices") or {}
@@ -239,19 +240,12 @@ class D6WhitestarCareer(D6Career):
                         and row["career"] not in names:
                     names.append(row["career"])
         else:
-            previous = self._previous_primary(character)
+            previous = last_primary(character)
             if previous:
                 names.append(previous)
         if MILITIA not in names:
             names.append(MILITIA)
         return names
-
-    @staticmethod
-    def _previous_primary(character) -> str | None:
-        for name in reversed(character.careers):
-            if name != character.iconic_career and name != "Unemployed":
-                return name
-        return None
 
     def _pick_free(self, character, option_id: str) -> None:
         """A free career from education: the Whitestar table renames a few core

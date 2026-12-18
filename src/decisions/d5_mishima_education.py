@@ -1,6 +1,6 @@
 """D5MishimaEducation."""
 import tables
-from dice import d6
+from dice import d6, pick
 from errors import DecisionError
 from .d5_education import D5Education
 
@@ -36,20 +36,21 @@ class D5MishimaEducation(D5Education):
 
     def _resolve_mishima(self, character, roll: int) -> dict:
         rows = self._table(character)
-        row = next(r for r in rows
-                   if roll in (r["roll"] if isinstance(r["roll"], list) else [r["roll"]]))
+        row = tables.find_row(rows, roll)
+        if row is None:
+            raise DecisionError(f"No education for roll {roll} on your caste's "
+                                f"table")
         name = row["education"]
         if name.lower().startswith("pick result from"):
             others = [r for r in rows
                       if not r["education"].lower().startswith("pick result from")]
-            row = others[(d6() - 1) % len(others)]
+            row = pick(others)
             name = row["education"]
         resolved = {"column": character.caste, "roll": row["roll"],
                     "name": name, "data": self._block_for(name)}
         return self._faceless_override(character, resolved)
 
     def roll(self, character):
-        self._character_faction = character.faction
         self.result = self._with_events(
             self._resolve_mishima(character, d6() + d6()), character)
 
@@ -57,7 +58,6 @@ class D5MishimaEducation(D5Education):
         self.roll(character)
 
     def pick(self, character, option_id: str):
-        self._character_faction = character.faction
         name = option_id
         row = next((r for r in self._table(character)
                     if r["education"] == name), None)

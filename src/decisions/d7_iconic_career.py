@@ -5,11 +5,12 @@ from dice import d6, d20
 from data_model import Character
 from errors import DecisionError
 from . import heretic
-from .event_mech import apply_event_mech, apply_persecution, resolve_mech_random
+from .career_rolling import CareerRoller
+from .event_mech import apply_event_mech, apply_persecution
 from .prerequisites import prereq_met
 from .base import Decision, Pickable, PresentsChoices, TakesEntryTest
-from .brotherhood import (apply_aspect_choice, aspect_choice_spec,
-                          career_locks_aspect, note_iconic_career)
+from .brotherhood import (apply_aspect_choice, career_locks_aspect,
+                          note_iconic_career)
 
 
 class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
@@ -170,17 +171,9 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
 
     def _roll_career_event(self, character):
         """The career event of a passed entry test (pre-resolved for replay)."""
-        event_roll = d20() + d20()
-        event = tables.career_event_for(event_roll, character.event_faction)
         self.result["age_years"] = d6() + 1
-        self.result["event_roll"] = event_roll
-        self.result["event"] = event["event"]
-        self.result["event_effects"] = event["effects"]
-        if character.faction == "Mishima":
-            self.result["persecution_roll"] = d20()
-        mech = event.get("mech") or {}
-        if mech:
-            self.result["event_mech"] = resolve_mech_random(mech, self.result)
+        self.result.update(
+            CareerRoller.event_for(character, self.result, d20() + d20()))
 
     def choices_after_test(self, character) -> list[dict]:
         if not self.result or not self.result.get("test", {}).get("passed"):

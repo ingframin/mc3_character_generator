@@ -3,11 +3,10 @@ import talents
 import tables
 from dice import d20
 from errors import DecisionError
-from .base import ExtraActions
-from .d3_social_status import D3SocialStatus
+from .base import Decision, ExtraActions, Pickable, PresentsChoices, Rollable
 
 
-class D3ImperialClan(ExtraActions, D3SocialStatus):
+class D3ImperialClan(ExtraActions, Rollable, Pickable, PresentsChoices, Decision):
     """Imperial variant (faction source book): the Clan Table replaces
     Decisions 3 and 4. The 1d20 clan roll and the clan's own 1d20 Family
     Table give the family, its Social Standing (1-6, recorded as a status
@@ -17,6 +16,9 @@ class D3ImperialClan(ExtraActions, D3SocialStatus):
     family, and an affiliated family is free. Decision 4 then chooses the
     lodgings setting the Social Standing Table is read in.
     """
+
+    key = "d3"
+    title = "Decision 3: Social Status"
 
     faction = "Imperial"
 
@@ -42,15 +44,11 @@ class D3ImperialClan(ExtraActions, D3SocialStatus):
         return [r["clan"] for r in self._rows() if r["clan"] != "Choose One"]
 
     @staticmethod
-    def _values(row: dict) -> list:
-        return row["roll"] if isinstance(row["roll"], list) else [row["roll"]]
-
-    @classmethod
-    def _row_for(cls, rows: list[dict], roll: int) -> dict:
-        for row in rows:
-            if roll in cls._values(row):
-                return row
-        raise DecisionError(f"No clan table row for roll {roll}")
+    def _row_for(rows: list[dict], roll: int) -> dict:
+        row = tables.find_row(rows, roll)
+        if row is None:
+            raise DecisionError(f"No clan table row for roll {roll}")
+        return row
 
     def _family(self, clan: str) -> dict:
         """Roll 1d20 on the clan's Family Table."""
@@ -223,6 +221,6 @@ class D3ImperialClan(ExtraActions, D3SocialStatus):
         return skills[:2], trapping
 
     def _apparel(self, status: str) -> str:
-        rows = self._equip_rows()
+        rows = tables.status_equipment_table(self.faction)
         row = next((r for r in rows if r["status"] == status), None)
         return row["Apparel"] if row else ""

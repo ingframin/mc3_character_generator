@@ -4,7 +4,7 @@ The career tables replace or extend each other per faction (Capitol adds an
 Athlete career to column A), so every lookup takes the character's faction.
 """
 import tables
-from dice import d6
+from dice import d6, pick
 from errors import DecisionError
 
 COLUMNS = "ABCD"
@@ -59,11 +59,10 @@ def free_career_names(entry) -> list[str]:
 
 def row_for_roll(rows: list[dict], roll: int, what: str) -> dict:
     """The row a roll lands on; a row's 'roll' may be a list of values."""
-    for row in rows:
-        values = row["roll"] if isinstance(row["roll"], list) else [row["roll"]]
-        if roll in values:
-            return row
-    raise DecisionError(f"No {what} for roll {roll}")
+    row = tables.find_row(rows, roll)
+    if row is None:
+        raise DecisionError(f"No {what} for roll {roll}")
+    return row
 
 
 def roll_in_table(table: list[dict], roll: int) -> dict:
@@ -96,6 +95,6 @@ def roll_column(column: str, faction: str | None = None) -> dict:
 def roll_column_restricted(column: str, faction: str | None = None) -> dict:
     """A meta row's own roll: pick another, non-meta row of the same column."""
     rows = [r for r in career_rows(column, faction) if not is_meta_row(r)]
-    row = rows[d6() % len(rows)]
+    row = pick(rows)
     return {"column": column, "roll": row["roll"], "career": row["career"],
             "data": row}

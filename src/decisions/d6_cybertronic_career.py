@@ -40,9 +40,7 @@ class D6CybertronicCareer(D6Career):
     def roll(self, character):
         state = self._state(character)
         roll = d6()
-        row = next((r for r in self._rows(character)
-                    if roll in (r["roll"] if isinstance(r["roll"], list)
-                                else [r["roll"]])), None)
+        row = tables.find_row(self._rows(character), roll)
         if row is None:
             raise DecisionError(f"No career for roll {roll} on the "
                                 f"{state.pillar} column")

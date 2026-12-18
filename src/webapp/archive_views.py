@@ -7,14 +7,14 @@ app in webapp/app.py as ``app.register_blueprint(archive_bp)``; every page
 is under ``/archive``.
 """
 
-import json
-
 from flask import Blueprint, Response, redirect, render_template, request, url_for
+from markupsafe import escape
 
 import archive as store
 import derived_stats
 from errors import DecisionError
 from lifepath import Lifepath
+from webapp.downloads import json_download, pdf_download
 from webapp.session import sessions
 
 bp = Blueprint("archive", __name__, url_prefix="/archive")
@@ -117,12 +117,9 @@ def export_json(cid):
     try:
         row = store.get(cid)
     except DecisionError as exc:
-        return Response(f"<h1>{exc}</h1>", mimetype="text/html", status=404)
-    name = (row["name"] or "character").replace(" ", "_")
-    return Response(json.dumps(row["json_data"], indent=2),
-                    mimetype="application/json",
-                    headers={"Content-Disposition":
-                             f'attachment; filename="{name}.json"'})
+        return Response(f"<h1>{escape(str(exc))}</h1>", mimetype="text/html",
+                        status=404)
+    return json_download(row["json_data"], row["name"])
 
 
 @bp.route("/<int:cid>/export.pdf")
@@ -132,18 +129,8 @@ def export_pdf(cid):
         row = store.get(cid)
         lifepath = _archived_lifepath(row)
     except DecisionError as exc:
-        return Response(f"<h1>{exc}</h1>", mimetype="text/html", status=404)
-    # xhtml2pdf/reportlab are only imported when a sheet is exported
-    import pdf_sheet
-    try:
-        data = pdf_sheet.render_pdf(lifepath.character)
-    except Exception as exc:  # noqa: BLE001 - the message is shown to the user
-        return Response(
-            f"<h1>Could not generate the PDF</h1>"
-            f"<p>{exc}</p>"
-            f'<p><a href="{url_for("archive.detail", cid=cid)}">Back to the archived character</a></p>',
-            mimetype="text/html", status=500)
-    name = (row["name"] or "character").replace(" ", "_")
-    return Response(data, mimetype="application/pdf",
-                    headers={"Content-Disposition":
-                             f'attachment; filename="{name}.pdf"'})
+        return Response(f"<h1>{escape(str(exc))}</h1>", mimetype="text/html",
+                        status=404)
+    return pdf_download(lifepath.character, row["name"],
+                        url_for("archive.detail", cid=cid),
+                        "Back to the archived character")

@@ -25,11 +25,10 @@ class D3SocialStatus(Rollable, Pickable, PresentsChoices, Decision):
         return tables.status_equipment_table(self.faction)
 
     def _row_for_roll(self, roll: int) -> dict:
-        for r in self._rows():
-            v = r["roll"]
-            if roll in (v if isinstance(v, list) else [v]):
-                return r
-        raise DecisionError(f"No social status row for roll {roll}")
+        row = tables.find_row(self._rows(), roll)
+        if row is None:
+            raise DecisionError(f"No social status row for roll {roll}")
+        return row
 
     def roll(self, character):
         roll = d6() + d6()

@@ -25,7 +25,7 @@ class D3WhitestarSocialStatus(D3SocialStatus):
 
     def apply(self, character, data: dict):
         super().apply(character, data)
-        row = self.result["data"]
+        row = data["result"]["data"]
         talents.gain(character, "Tovarich of Whitestar")
         character.log("Citizen talent: Tovarich of Whitestar (Restriction "
                       "Rating -1 and Cost -1 on Whitestar goods, Cost -2 for "

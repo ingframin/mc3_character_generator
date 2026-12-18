@@ -1,7 +1,7 @@
 """D5Education."""
 import talents
 import tables
-from dice import d6, d20
+from dice import d6, d20, pick
 from errors import DecisionError
 from . import heretic
 from .career_tables import COLUMNS
@@ -23,10 +23,6 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
               "Column C. Afterwards, roll 2d20 on the Adolescent Event Table "
               "(one Life point re-rolls).")
 
-    def __init__(self):
-        super().__init__()
-        self._character_faction: str | None = None
-
     def _resolve(self, column: str, roll: int) -> dict:
         names_row = next(r for r in tables.education_names() if r["roll"] == roll)
         name = names_row[column]
@@ -35,14 +31,7 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
             # meta row ("Pick result from Column A"): resolve to another row
             others = [r["roll"] for r in tables.education(column)
                       if "mandatory skills" in r]
-            return self._resolve(column, others[d6() % len(others)])
-        # Cybertronic cannot attend Brotherhood schools (book rule)
-        if self._character_faction == "Cybertronic" and "Brotherhood" in name:
-            name = ("Post Graduate Technical/Scientific" if "Apprenticeship" in name
-                    else "Technical Pre-Career Training")
-            data = next((tables.education_for(c, r["roll"])
-                         for c in COLUMNS for r in tables.education(c)
-                         if r["description"] == name), data)
+            return self._resolve(column, pick(others))
         return {"column": column, "roll": roll, "name": name, "data": data}
 
     def _roll_adolescent(self, character) -> tuple[int, dict]:
@@ -63,29 +52,22 @@ class D5Education(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         return out
 
     def roll(self, character):
-        self._character_faction = character.faction
         self.result = self._with_events(self._resolve("A", d6()), character)
 
     def roll_target(self, character, target: str):
-        self._character_faction = character.faction
         self.result = self._with_events(self._resolve(target, d6()), character)
 
     def pick(self, character, option_id: str):
-        self._character_faction = character.faction
         column, name = option_id.split("|", 1)
         roll = next(r["roll"] for r in tables.education(column)
                     if r["description"] == name)
         self.result = self._with_events(self._resolve(column, roll), character)
 
     def options(self, character) -> list[dict]:
-        self._character_faction = character.faction
         out = [{"id": "B", "label": "Roll on Column B", "lp": 1, "action": "roll"},
                {"id": "C", "label": "Roll on Column C", "lp": 2, "action": "roll"}]
         for col, cost in (("A", 1), ("B", 1), ("C", 2)):
             for row in tables.education(col):
-                if character.faction == "Cybertronic" and \
-                        "Brotherhood" in row["description"]:
-                    continue
                 out.append({"id": f"{col}|{row['description']}",
                             "label": f"{row['description']} (Column {col})",
                             "lp": cost, "action": "pick"})

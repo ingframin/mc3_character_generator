@@ -5,9 +5,38 @@ here, instead of as a dozen more fields on Character, means each source book's
 state and rules change together and the core character sheet stays the same.
 
 Each state object appends its own log lines to the character's life path log
-(the `journal` list it is constructed with).
+(the `journal` list it is constructed with); states without a journal leave
+their logging to the decision that changes them.
+
+Export: `export_state()` renders a state as flat keys, one per field. A state
+whose field names would collide with another faction's (or with a Character
+attribute) declares `_export_prefix`; the journal is skipped. `Character.
+to_dict()` refuses a duplicate key instead of letting one faction overwrite
+another.
 """
-from dataclasses import dataclass, field
+import copy
+from dataclasses import dataclass, field, fields
+
+
+def export_state(state) -> dict:
+    """The state's export keys: one per dataclass field, values copied.
+
+    A state declares the exceptions instead of listing every field:
+    `_export_prefix` for a whole state whose keys are all namespaced,
+    `_export_renames` for the single field that would collide with another
+    faction's (or with a Character attribute), and `_export_skip` for fields
+    that are not part of the export (the journal already feeds `background`).
+    """
+    prefix = getattr(state, "_export_prefix", "")
+    rename = getattr(state, "_export_renames", {})
+    skip = set(getattr(state, "_export_skip", ()))
+    out = {rename.get(item.name, prefix + item.name):
+           copy.deepcopy(getattr(state, item.name))
+           for item in fields(state) if item.name not in skip}
+    extra = getattr(state, "_export_extra", None)
+    if extra is not None:
+        out.update(extra())
+    return out
 
 
 @dataclass
@@ -25,6 +54,8 @@ class MishimaState:
     find_master_success: bool = False
     journal: list[str] = field(default_factory=list, repr=False)
 
+    _export_skip = ("journal",)
+
     def add_persecution(self, reason: str) -> None:
         self.persecuted_reasons.append(reason)
         self.journal.append(f"Persecution: {reason}")
@@ -39,19 +70,6 @@ class MishimaState:
             return False
         return roll <= 5
 
-    def to_dict(self) -> dict:
-        return {
-            "persecuted_reasons": list(self.persecuted_reasons),
-            "persecution_immunity": self.persecution_immunity,
-            "dishonoured_careers": list(self.dishonoured_careers),
-            "martial_arts_school": self.martial_arts_school,
-            "bonus_mental_wounds": self.bonus_mental_wounds,
-            "wounds_row_shift": self.wounds_row_shift,
-            "ki_negative": self.ki_negative,
-            "find_master_rerolls": self.find_master_rerolls,
-            "find_master_success": self.find_master_success,
-        }
-
 
 @dataclass
 class CapitolState:
@@ -63,6 +81,8 @@ class CapitolState:
     wounds_delta: dict[str, int] = field(default_factory=dict)
     military_years: int = 0
     journal: list[str] = field(default_factory=list, repr=False)
+
+    _export_skip = ("journal",)
 
     def add_fame(self, delta: int) -> None:
         self.fame = max(0, self.fame + delta)
@@ -87,15 +107,6 @@ class CapitolState:
     def shift_wounds(self, row: str, delta: int) -> None:
         self.wounds_delta[row] = self.wounds_delta.get(row, 0) + delta
 
-    def to_dict(self) -> dict:
-        return {
-            "fame": self.fame,
-            "criminal_record": self.criminal_record,
-            "corruption_soak_delta": self.corruption_soak_delta,
-            "wounds_delta": dict(self.wounds_delta),
-            "military_years": self.military_years,
-        }
-
 
 @dataclass
 class BauhausState:
@@ -105,14 +116,6 @@ class BauhausState:
     reserves: str | None = None       # skill granted by Reserve service
     promotions: int = 0
     fired_careers: list[str] = field(default_factory=list)
-
-    def to_dict(self) -> dict:
-        return {
-            "noble_house": self.noble_house,
-            "reserves": self.reserves,
-            "promotions": self.promotions,
-            "fired_careers": list(self.fired_careers),
-        }
 
 
 @dataclass
@@ -138,16 +141,6 @@ class CybertronicState:
     cuirassier: bool = False            # GM approval only
     neoclone: str | None = None         # model name, if the GM says so
 
-    def to_dict(self) -> dict:
-        return {
-            "pillar": self.pillar,
-            "employee_type": self.employee_type,
-            "starting_earnings": self.starting_earnings,
-            "xlr8": self.xlr8,
-            "cuirassier": self.cuirassier,
-            "neoclone": self.neoclone,
-        }
-
 
 @dataclass
 class WhitestarState:
@@ -162,6 +155,9 @@ class WhitestarState:
     nameless: bool = False            # may freely take the Nameless career
     forced_iconic: str | None = None  # unemployment: Nameless or Waste Walker
     journal: list[str] = field(default_factory=list, repr=False)
+
+    _export_prefix = "whitestar_"
+    _export_skip = ("journal",)
 
     def add_commendations(self, delta: int, reason: str = "") -> None:
         """Award or spend Federation Commendations (never below zero)."""
@@ -187,17 +183,6 @@ class WhitestarState:
             self.fired_careers.append(career)
         self.journal.append(f"Fired from {career}: may not continue in it")
 
-    def to_dict(self) -> dict:
-        return {
-            "whitestar_commendations": self.commendations,
-            "whitestar_family_contact": self.family_contact,
-            "whitestar_sdvc_skill": self.sdvc_skill,
-            "whitestar_criminal_record": self.criminal_record,
-            "whitestar_fired_careers": list(self.fired_careers),
-            "whitestar_nameless": self.nameless,
-            "whitestar_forced_iconic": self.forced_iconic,
-        }
-
 
 @dataclass
 class BrotherhoodState:
@@ -218,6 +203,8 @@ class BrotherhoodState:
     art_power_discount: bool = False  # Art powers cost half the experience
     journal: list[str] = field(default_factory=list, repr=False)
 
+    _export_skip = ("journal",)
+
     def take_vow(self, vow: str) -> None:
         if vow not in self.vows:
             self.vows.append(vow)
@@ -227,19 +214,6 @@ class BrotherhoodState:
         self.aspect = aspect
         self.aspect_locked = True
         self.journal.append(f"Aspect of the Art: {aspect}")
-
-    def to_dict(self) -> dict:
-        return {
-            "rank": self.rank,
-            "sect": self.sect,
-            "vows": list(self.vows),
-            "art_trained": self.art_trained,
-            "aspect_locked": self.aspect_locked,
-            "aspect": self.aspect,
-            "may_buy_mystic": self.may_buy_mystic,
-            "art_forbidden": self.art_forbidden,
-            "art_power_discount": self.art_power_discount,
-        }
 
 
 @dataclass
@@ -275,6 +249,9 @@ class HereticState:
     debt: int = 0
     must_serve_as_sacristan: bool = False
     journal: list[str] = field(default_factory=list, repr=False)
+
+    _export_renames = {"rank": "heretic_rank"}
+    _export_skip = ("journal",)
 
     def join(self, apostle: str, ally: str) -> None:
         self.cult = apostle
@@ -314,31 +291,6 @@ class HereticState:
         Strength attribute, rounded up, plus the Rank."""
         return -(-character.attr("Mental Strength") // 2) + self.rank
 
-    def to_dict(self) -> dict:
-        return {
-            "cult": self.cult,
-            "rank": self.rank,
-            "ally": self.ally,
-            "personal_dark_symmetry": self.personal_dark_symmetry,
-            "gifts": list(self.gifts),
-            "endowments": list(self.endowments),
-            "gifts_owed": self.gifts_owed,
-            "endowments_owed": self.endowments_owed,
-            "stigmata": self.stigmata,
-            "degeneration": self.degeneration,
-            "transfiguration": self.transfiguration,
-            "boons": list(self.boons),
-            "discovery_bonus": self.discovery_bonus,
-            "discovery_dice": self.discovery_dice,
-            "discovery_lower_of_two": self.discovery_lower_of_two,
-            "free_career_columns": self.free_career_columns,
-            "arrogant": self.arrogant,
-            "psychopathy": self.psychopathy,
-            "black_hunger": self.black_hunger,
-            "debt": self.debt,
-            "must_serve_as_sacristan": self.must_serve_as_sacristan,
-        }
-
 
 @dataclass
 class CartelState:
@@ -354,6 +306,12 @@ class CartelState:
     micro_corp: bool = False
     assets_spent: int = 0
     journal: list[str] = field(default_factory=list, repr=False)
+
+    _export_prefix = "cartel_"
+    _export_skip = ("journal",)
+
+    def _export_extra(self) -> dict:
+        return {"cartel_maintenance": self.monthly_maintenance()}
 
     def add_property(self, entry: dict) -> None:
         self.properties.append(entry)
@@ -382,16 +340,6 @@ class CartelState:
         items = self.properties + self.services
         return sum(item.get("maintenance") or 0 for item in items)
 
-    def to_dict(self) -> dict:
-        return {
-            "cartel_properties": [dict(p) for p in self.properties],
-            "cartel_services": [dict(s) for s in self.services],
-            "cartel_security": [dict(s) for s in self.security],
-            "cartel_micro_corp": self.micro_corp,
-            "cartel_assets_spent": self.assets_spent,
-            "cartel_maintenance": self.monthly_maintenance(),
-        }
-
 
 @dataclass
 class ImperialState:
@@ -405,6 +353,10 @@ class ImperialState:
     rune_magic: bool = False          # clan may learn Rune Magic
     journal: list[str] = field(default_factory=list, repr=False)
 
+    _export_renames = {"clan": "imperial_clan",
+                       "criminal_record": "imperial_criminal_record"}
+    _export_skip = ("journal",)
+
     def set_clan(self, clan: str, family: str, core: bool) -> None:
         self.clan = clan
         self.family = family
@@ -417,12 +369,7 @@ class ImperialState:
             self.criminal_record = True
             self.journal.append("Gained a Criminal Record")
 
-    def to_dict(self) -> dict:
-        return {
-            "clan": self.clan,
-            "family": self.family,
-            "core_family": self.core_family,
-            "clan_regiment": self.clan_regiment,
-            "criminal_record": self.criminal_record,
-            "rune_magic": self.rune_magic,
-        }
+#: the per-faction states a Character owns (export order follows __init__)
+STATE_CLASSES = (MishimaState, CapitolState, BauhausState, CybertronicState,
+                 WhitestarState, BrotherhoodState, HereticState, CartelState,
+                 ImperialState)

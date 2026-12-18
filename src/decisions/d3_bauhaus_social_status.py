@@ -2,6 +2,7 @@
 import talents
 import tables
 from dice import d20
+from errors import DecisionError
 from .d3_social_status import D3SocialStatus
 
 
@@ -33,9 +34,9 @@ class D3BauhausSocialStatus(D3SocialStatus):
             return
         houses = tables.noble_houses_bauhaus()[tier]
         hroll = d20()
-        house = next(h for h in houses
-                     if hroll in (h["roll"] if isinstance(h["roll"], list)
-                                  else [h["roll"]]))
+        house = tables.find_row(houses, hroll)
+        if house is None:
+            raise DecisionError(f"No noble house for roll {hroll}")
         self.result["house_roll"] = hroll
         self.result["house"] = house["house"]
         self.result["house_options"] = [h["house"] for h in houses]

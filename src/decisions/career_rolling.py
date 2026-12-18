@@ -25,10 +25,14 @@ class CareerRoller:
 
     @staticmethod
     def roll_event(character, resolved: dict) -> dict:
-        """Roll the 2d20 faction career event, pre-resolving random mech
-        parts against `resolved` (age dice). Shared by the roll and the
-        event re-roll."""
-        ev_roll = d20() + d20()
+        """Roll the 2d20 faction career event for a career phase."""
+        return CareerRoller.event_for(character, resolved, d20() + d20())
+
+    @staticmethod
+    def event_for(character, resolved: dict, ev_roll: int) -> dict:
+        """The career event for an already-rolled 2d20, pre-resolving random
+        mech parts against `resolved` (age dice). Shared by the primary-career
+        roll, its event re-roll and the iconic career's post-test event."""
         ev = tables.career_event_for(ev_roll, character.event_faction)
         out = {"event_roll": ev_roll, "event": ev["event"],
                "event_effects": ev["effects"]}

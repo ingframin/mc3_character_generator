@@ -14,7 +14,7 @@ is the order the effects are applied in.
 from typing import Callable, NamedTuple
 
 import tables
-from dice import d6, d20
+from dice import d6, d20, pick
 
 
 class Effect(NamedTuple):
@@ -442,7 +442,7 @@ def resolve_mech_random(mech: dict, resolved: dict) -> dict:
     mech = dict(mech)
     if "assets_random" in mech:
         options = mech.pop("assets_random")
-        mech["assets"] = options[(d20() - 1) % len(options)]
+        mech["assets"] = pick(options)
     if "assets_dice" in mech:
         count = mech.pop("assets_dice")
         mech["assets"] = mech.get("assets", 0) + sum(d6() for _ in range(count))
@@ -458,7 +458,7 @@ def resolve_mech_random(mech: dict, resolved: dict) -> dict:
     if "sect_random" in mech:
         # a 1d6 Directorate table, resolved now so replay is exact
         options = mech.pop("sect_random")
-        mech["sect"] = options[(d6() - 1) % len(options)]
+        mech["sect"] = pick(options)
     return mech
 
 

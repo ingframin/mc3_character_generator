@@ -67,7 +67,8 @@ command surface the frontend calls.
 ### `src/errors.py`, `src/dice.py`
 
 - **Public:** `DecisionError` (message shown to the player),
-  `not_enough_life_points(available, reason)`; `d6()`, `d20()`.
+  `not_enough_life_points(available, reason)`; `d6()`, `d20()`,
+  `pick(options)` (uniform index pick — use it instead of `d6() % len`).
 - **Private:** none. Both are deliberate leaf modules.
 
 ### `src/tables.py` — the data gateway
@@ -78,7 +79,9 @@ variant files are `<base>_<faction>.json`.
 
 - **Public:** `app_dir()`, `TABLE_DIR`, `attributes()`, `skills()`,
   `skill_names()`, `talents()`, `damage_bonus()`, `starting_wounds()`,
-  `relationships()`, `damage_bonus_for(value)`, `wounds_for(p+s)`, `factions()`,
+  `relationships()`, `damage_bonus_for(value)`, `wounds_for(p+s)`,
+  `covers_roll(row, roll)`, `find_row(rows, roll)` (the one "a row's `roll`
+  may be a list" rule), `factions()`,
   `faction_by_name(name)`, `heritage_factions()`, `faction_events()`,
   `faction_event_for(faction, roll)`, `social_status()`, `status_table(faction)`,
   `social_status_equipment()`, `status_equipment_table(faction)`,
@@ -97,6 +100,8 @@ variant files are `<base>_<faction>.json`.
   `imperial_education_field(name)`, `unemployment_bauhaus()`, `iconic_careers()`,
   `noble_houses_bauhaus()`, `heretic_cults()`, `heretic_ranks()`,
   `heretic_events()`, `heretic_careers()`, `iconic_careers_heretic()`.
+  `skill_names()` is the one set among them: `lru_cache`d and frozen, since the
+  skill checks read it per skill. It has no ordering — sort it for display.
 - **Private:** `_load(name)`, `_load_variant(base, faction)`,
   `_lookup(rows, roll, what)` (exact or list `roll`),
   `_bounded_lookup(rows, value, what)` (`min`/`max` bands), `_iconic_files()`.
@@ -113,9 +118,15 @@ variant files are `<base>_<faction>.json`.
 - **faction_state.py — public:** the nine dataclasses `MishimaState`,
   `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`,
   `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`, each with
-  `to_dict()` and domain methods (e.g. `CapitolState.add_fame/gain_criminal_record`,
+  domain methods (e.g. `CapitolState.add_fame/gain_criminal_record`,
   `HereticState.join/gain_gift/safe_limit`, `CartelState.add_property/monthly_maintenance`);
-  each takes `journal=` (the character's log list) where it logs. **Private:** none.
+  each takes `journal=` (the character's log list) where it logs. Export is one
+  function, `export_state(state)`: a key per dataclass field, minus the journal,
+  honouring `_export_prefix` (whole-state namespacing), `_export_renames` (the
+  single field that would collide, e.g. `HereticState.rank` → `heretic_rank`) and
+  `_export_extra` (derived keys, e.g. `cartel_maintenance`); `STATE_CLASSES` lists
+  the nine classes `Character.to_dict()` folds in, and it raises on a duplicate
+  key instead of overwriting. **Private:** `_export_*` declarations.
 - **talents.py — public:** `tree_of(name)`, `prereq_met(character, prereq)`,
   `eligible(character, skill_name)`, `gain(character, name)` (duplicate →
   next talent in tree), `as_text(value)`, `talent_awards(text)`.
@@ -155,16 +166,17 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `prerequisites.py` | `FACTIONS`, `Rule`, `RULES`, `prereq_met(character, text)` | the `_rule` factories and regexes |
 | `career_hub.py` | `CareerHub` (key `hub`) | — |
 | `career_tables.py` | `COLUMNS`, `is_meta_row()`, `career_rows()`, `career_row()`, `row_skills()`, `free_career_names()`, `row_for_roll()`, `roll_in_table()`, `match_career_key()`, `roll_column()`, `roll_column_restricted()` | — |
-| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result)` | — |
+| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result)` (rolls the 2d20), `CareerRoller.event_for(character, result, roll)` (the shared event builder: lookup, mech, persecution, Heretic phase event) | — |
 | `career_variants.py` | `CareerVariants.resolve(character, resolved)` + `_HANDLERS` | `_core_career()`, `_whitestar_blocks()`, per-faction handlers |
 | `career_options.py` | `CareerOptions(phase).for_character(character)` | `_bauhaus_options()`, `_standard_options()` |
 | `career_choices.py` | `CareerChoiceSpecs(result, phase).for_character(character)` | — |
 | `career_apply.py` | `CareerApplier().apply(character, result, choices, specs)` | `_resolve_row()`, `_apply_*()` stages |
-| `career_rules.py` | `LIFELONG_EMPLOYMENT_ERROR`, `BauhausEmployment.prev_career/had_unemployment/locked/reject_if_locked` | — |
+| `career_rules.py` | `last_primary(character, skipped=('Unemployed',))` (the shared "current career" walk back), `LIFELONG_EMPLOYMENT_ERROR`, `BauhausEmployment.prev_career/had_unemployment/locked/reject_if_locked` | — |
 | `career_cartel.py` | `AFFILIATION`, `CartelCareers.table/replacement/offer/choice_specs/skills/continuation/adopt` | — |
 | `d1_attributes.py` | `D1Attributes(initial_lp)` (`max_total`, `life_points_for()`, `record()`, `apply()`) | — |
 | `d2_faction_heritage.py` | `D2FactionHeritage` | `_roll_event()`, `_make_result()`, `_fixed_skills()` |
-| `d3_social_status.py` + `d3_{mishima,capitol,bauhaus,cybertronic,whitestar}_*.py`, `d3_imperial_clan.py` | `D3SocialStatus` and subclasses (`D3ImperialClan` adds `ExtraActions`) | per-class `_*` helpers |
+| `d3_social_status.py` + `d3_{mishima,capitol,bauhaus,cybertronic,whitestar}_*.py` | `D3SocialStatus` and subclasses | per-class `_*` helpers |
+| `d3_imperial_clan.py` | `D3ImperialClan` — its own `Decision` (the Clan Table replaces the status table, so it inherits the step protocol only) | per-class helpers (`_row_for()`, `_family()`, `_chosen()`, `_apparel()`) |
 | `d4_environment.py` + `d4_{imperial,whitestar}_environment.py` | `D4Environment` and subclasses | — |
 | `d5_education.py` + `d5_{mishima,capitol,bauhaus,cybertronic,imperial,whitestar}_education.py` | `D5Education` and subclasses | — |
 | `d6_career.py` | `D6Career(phase)` — orchestration only, delegates to the `career_*` siblings | `_pick_named()` |
@@ -184,6 +196,7 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `actions.py` | handlers `roll/option/reroll/extra/test/apply`, `HANDLERS`, `dispatch(lifepath, action, form)` | — |
 | `forms.py` | `choices_for(decision, character, form)`, `attribute_values(character, form)`, `read_answers(decision, character, form)` | — |
 | `session.py` | `SessionStore` (`current` property, `start(life_points, point_buy)`, `reset()`), singleton `sessions` | `_lifepath` |
+| `downloads.py` | `download_name(name)`, `json_download(payload, name)`, `pdf_download(character, name, back_url, back_label)` — the JSON/PDF attachments both frontends hand out | — |
 | `archive_views.py` | blueprint `bp` (`url_prefix="/archive"`, registered on the app in `app.py`); routes `list` (`GET /archive/`), `save` (`GET /archive/save`), `stats` (`GET /archive/stats`), `detail` (`GET /archive/<cid>`), `edit` (`POST /archive/<cid>/edit`), `delete` (`POST .../delete`), `load` (`POST .../load`), `export_json` (`GET .../export`) | `_archived_lifepath(row)` |
 
 Templates (`src/templates/`): `home.html`, `start_attributes.html`,

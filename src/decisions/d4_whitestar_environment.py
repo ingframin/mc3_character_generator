@@ -29,10 +29,10 @@ class D4WhitestarEnvironment(D4Environment):
               "interest.")
 
     def _environment_row(self, roll: int) -> dict:
-        for row in tables.environment_whitestar():
-            if row["roll"] == roll:
-                return row
-        raise DecisionError(f"No Whitestar environment for roll {roll}")
+        row = tables.find_row(tables.environment_whitestar(), roll)
+        if row is None:
+            raise DecisionError(f"No Whitestar environment for roll {roll}")
+        return row
 
     def _region(self, name: str) -> dict:
         for row in tables.regions_whitestar():
@@ -41,10 +41,10 @@ class D4WhitestarEnvironment(D4Environment):
         raise DecisionError(f"Unknown Whitestar region: {name}")
 
     def _heritage_region(self, column: str, roll: int) -> str:
-        for row in tables.heritage_whitestar():
-            if row["roll"] == roll:
-                return row[column]
-        raise DecisionError(f"No heritage row for roll {roll}")
+        row = tables.find_row(tables.heritage_whitestar(), roll)
+        if row is None:
+            raise DecisionError(f"No heritage row for roll {roll}")
+        return row[column]
 
     def _resolve(self, row: dict) -> dict:
         out = {"roll": row["roll"], "environment": row["Environment"],

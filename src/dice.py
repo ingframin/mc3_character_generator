@@ -9,3 +9,13 @@ def d6():
 
 def d20():
     return randint(1, 20)
+
+
+def pick(options):
+    """One uniform choice among `options`, whatever their number.
+
+    Prefer this to `options[die() % len(options)]`: that form skews the
+    distribution (and can leave entries unreachable) unless the die size
+    divides the list.
+    """
+    return options[randint(1, len(options)) - 1]

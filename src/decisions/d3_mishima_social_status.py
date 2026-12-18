@@ -1,4 +1,5 @@
 """D3MishimaSocialStatus."""
+import tables
 from dice import d6
 from .d3_social_status import D3SocialStatus
 
@@ -18,8 +19,9 @@ class D3MishimaSocialStatus(D3SocialStatus):
 
     def roll(self, character):
         roll = d6() + d6()
-        rows = [r for r in self._rows()
-                if roll in (r["roll"] if isinstance(r["roll"], list) else [r["roll"]])]
+        rows = [r for r in self._rows() if tables.covers_roll(r, roll)]
+        if not rows:
+            raise DecisionError(f"No social status row for roll {roll}")
         primary = rows[0]
         self.result = {"roll": roll, "status": primary["status"], "data": primary}
         if len(rows) > 1:
@@ -50,7 +52,7 @@ class D3MishimaSocialStatus(D3SocialStatus):
             self.result = {**result, "status": chosen, "data": row}
             data = {**data, "result": self.result}
         super().apply(character, data)
-        row = self.result["data"]
+        row = data["result"]["data"]
         for _ in range(row.get("assets", 0)):
             character.add_assets(f"Assets from social status ({row['status']})")
         if row.get("persecuted"):

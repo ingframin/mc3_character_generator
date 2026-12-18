@@ -1,6 +1,6 @@
 """D5CapitolEducation."""
 import tables
-from dice import d6
+from dice import d6, pick
 from errors import DecisionError
 from .d5_education import D5Education
 
@@ -33,16 +33,16 @@ class D5CapitolEducation(D5Education):
         name = row[column]
         if name.lower().startswith("pick result from"):
             others = [r for r in cols if r["roll"] <= 5]
-            row = others[(d6() - 1) % len(others)]
+            row = pick(others)
             name = row["A"]
             roll = row["roll"]
         resolved = {"column": column, "roll": roll, "name": name}
         if name == "Streetwise":
             sub_table = self._names()["streetwise_table"]
             sub_roll = d6()
-            srow = next(r for r in sub_table
-                        if sub_roll in (r["roll"] if isinstance(r["roll"], list)
-                                        else [r["roll"]]))
+            srow = tables.find_row(sub_table, sub_roll)
+            if srow is None:
+                raise DecisionError(f"No Streetwise row for roll {sub_roll}")
             seen, options = set(), []
             for r in sub_table:
                 if r["education"] not in seen:
@@ -57,17 +57,14 @@ class D5CapitolEducation(D5Education):
         return resolved
 
     def roll(self, character):
-        self._character_faction = character.faction
         self.result = self._with_events(
             self._resolve_capitol(character, "A", d6()), character)
 
     def roll_target(self, character, target: str):
-        self._character_faction = character.faction
         self.result = self._with_events(
             self._resolve_capitol(character, target, d6()), character)
 
     def pick(self, character, option_id: str):
-        self._character_faction = character.faction
         column, name = option_id.split("|", 1)
         roll = next(r["roll"] for r in self._names()["columns"]
                     if r.get(column) == name)

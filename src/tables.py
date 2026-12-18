@@ -47,13 +47,27 @@ def _load_variant(base: str, faction: str | None):
 # Row lookups shared by the table-specific accessors below
 # ---------------------------------------------------------------------------
 
+def covers_roll(row: dict, roll: int) -> bool:
+    """Whether a table row covers a roll; a row's 'roll' may be a list."""
+    values = row.get("roll")
+    return values == roll or (isinstance(values, list) and roll in values)
+
+
+def find_row(rows: list[dict], roll: int) -> dict | None:
+    """The first row covering a roll, or None when the table has no such row.
+
+    Every table that is rolled on has this shape, so the "a row may cover a
+    list of rolls" rule lives here once instead of in each decision.
+    """
+    return next((row for row in rows if covers_roll(row, roll)), None)
+
+
 def _lookup(rows: list[dict], roll: int, what: str = "table row") -> dict:
     """The row whose 'roll' is (or contains) the given roll."""
-    for r in rows:
-        v = r.get("roll")
-        if v is not None and (v == roll or (isinstance(v, list) and roll in v)):
-            return r
-    raise DecisionError(f"No {what} for roll {roll}")
+    row = find_row(rows, roll)
+    if row is None:
+        raise DecisionError(f"No {what} for roll {roll}")
+    return row
 
 
 def _bounded_lookup(rows: list[dict], value: int,
@@ -79,9 +93,15 @@ def skills() -> list[dict]:
     return _load("skills.json")
 
 
-def skill_names() -> set[str]:
-    """Every skill name. A set offers no ordering: sort it for display."""
-    return {s["skill"] for s in skills()}
+@lru_cache(maxsize=None)
+def skill_names() -> frozenset[str]:
+    """Every skill name, built once.
+
+    Character.skill() and the prerequisite checks read this per skill, so it
+    is cached; frozen so a caller cannot change what the rules read. It has
+    no ordering: sort it for display.
+    """
+    return frozenset(s["skill"] for s in skills())
 
 
 def talents() -> list[dict]:

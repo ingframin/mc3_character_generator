@@ -8,13 +8,14 @@ src/decisions.
 import os
 
 from errors import DecisionError
-from flask import Flask, Response, redirect, render_template, request, url_for
+from flask import Flask, redirect, render_template, request, url_for
 
 import derived_stats
 import tables
 from decisions.choices import budget_groups, exclusive_pairs
 from webapp.actions import dispatch
 from webapp.archive_views import bp as archive_bp
+from webapp.downloads import json_download, pdf_download
 from webapp.forms import read_answers
 from webapp.session import sessions
 
@@ -166,8 +167,13 @@ def decision_page(key):
         except (DecisionError, ValueError) as exc:
             error = str(exc)
             if action == "apply":
-                saved = _posted_answers(decision, lifepath.character,
-                                        request.form)
+                try:
+                    saved = _posted_answers(decision, lifepath.character,
+                                            request.form)
+                except (DecisionError, ValueError):
+                    # the step's own specs failed (a table gap): show the rule
+                    # message, not a second exception out of the handler
+                    saved = {}
         else:
             if advanced:
                 if lifepath.done:
@@ -216,9 +222,7 @@ def export():
     lifepath = sessions.current
     if lifepath is None:
         return redirect(url_for("home"))
-    return Response(lifepath.to_json(), mimetype="application/json",
-                    headers={"Content-Disposition":
-                             "attachment; filename=character.json"})
+    return json_download(lifepath.to_dict(), lifepath.character.name)
 
 
 @app.route("/sheet.pdf")
@@ -226,17 +230,6 @@ def sheet_pdf():
     lifepath = sessions.current
     if lifepath is None:
         return redirect(url_for("home"))
-    # xhtml2pdf/reportlab are only imported when a sheet is exported
-    import pdf_sheet
-    try:
-        data = pdf_sheet.render_pdf(lifepath.character)
-    except Exception as exc:  # noqa: BLE001 - the message is shown to the user
-        return Response(
-            f"<h1>Could not generate the PDF</h1>"
-            f"<p>{exc}</p>"
-            f'<p><a href="{url_for("character_sheet")}">Back to the character sheet</a></p>',
-            mimetype="text/html", status=500)
-    name = (lifepath.character.name or "character").replace(" ", "_")
-    return Response(data, mimetype="application/pdf",
-                    headers={"Content-Disposition":
-                             f'attachment; filename="{name}.pdf"'})
+    return pdf_download(lifepath.character, lifepath.character.name,
+                        url_for("character_sheet"),
+                        "Back to the character sheet")

@@ -10,9 +10,10 @@ from dataclasses import dataclass
 import status as status_rules
 import tables
 from errors import DecisionError, not_enough_life_points
-from faction_state import (BauhausState, BrotherhoodState, CapitolState,
-                           CartelState, CybertronicState, HereticState,
-                           ImperialState, MishimaState, WhitestarState)
+from faction_state import (STATE_CLASSES, BauhausState, BrotherhoodState,
+                           CapitolState, CartelState, CybertronicState,
+                           HereticState, ImperialState, MishimaState,
+                           WhitestarState, export_state)
 
 
 @dataclass
@@ -250,7 +251,7 @@ class Character:
     # ---------- serialization ----------
 
     def to_dict(self) -> dict:
-        return {
+        out = {
             "name": self.name,
             "life_points": self.life_points,
             "chronicle_points": self.chronicle_points,
@@ -279,13 +280,15 @@ class Character:
             "relationship": self.relationship,
             "caste": self.caste,
             "clan": self.clan,
-            **self.mishima.to_dict(),
-            **self.capitol.to_dict(),
-            **self.bauhaus.to_dict(),
-            **self.cybertronic.to_dict(),
-            **self.whitestar.to_dict(),
-            **self.brotherhood.to_dict(),
-            **self.heretic.to_dict(),
-            **self.cartel.to_dict(),
-            **self.imperial.to_dict(),
         }
+        for name, state in vars(self).items():
+            if not isinstance(state, STATE_CLASSES):
+                continue
+            for key, value in export_state(state).items():
+                if key in out:
+                    raise RuntimeError(
+                        f"duplicate export key {key!r} from the {name} state; "
+                        "give that state an _export_prefix or _export_renames "
+                        "in faction_state")
+                out[key] = value
+        return out

@@ -59,31 +59,31 @@ class Decision(ABC):
         return False
 
     def roll(self, character):
-        raise NotImplementedError(f"{self.key or type(self).__name__} is not rolled")
+        raise DecisionError(f"{self.key or type(self).__name__} is not rolled")
 
     def roll_target(self, character, target: str):
-        raise NotImplementedError(f"{self.key or type(self).__name__} has no roll targets")
+        raise DecisionError(f"{self.key or type(self).__name__} has no roll targets")
 
     def options(self, character) -> list[dict]:
         """{id, label, lp, action: 'pick'|'roll', note}"""
         return []
 
     def pick(self, character, option_id: str):
-        raise NotImplementedError(f"{self.key or type(self).__name__} has no options")
+        raise DecisionError(f"{self.key or type(self).__name__} has no options")
 
     def rerolls(self, character) -> list[dict]:
         """{id, label, lp} - available once a result exists"""
         return []
 
     def reroll(self, character, reroll_id: str):
-        raise NotImplementedError(f"{self.key or type(self).__name__} cannot re-roll")
+        raise DecisionError(f"{self.key or type(self).__name__} cannot re-roll")
 
     def extra_actions(self, character) -> list[dict]:
         """{id, label, lp} - decision-specific pre-apply actions"""
         return []
 
     def run_extra(self, character, extra_id: str):
-        raise NotImplementedError(f"{self.key or type(self).__name__} has no extra actions")
+        raise DecisionError(f"{self.key or type(self).__name__} has no extra actions")
 
     def choices(self, character) -> list[dict]:
         """{name, label, kind: select|multi|number|text, count, options}"""
