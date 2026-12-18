@@ -114,6 +114,81 @@ stateDiagram-v2
 are required, at most four, at most one iconic career. The Brotherhood can
 also be joined from the hub (or as an Apprentice replacing the education
 result); the Cartel and the Heretic cults hook in at career/education time.
+The full phase-by-phase procedure is diagrammed in
+[Career progression](#career-progression).
+
+## Career progression
+
+The diagram below details the hub loop of the state machine above: what each
+career phase does and how the Iconic Career entry test branches. It describes
+rolled play; the free-method differences are listed underneath.
+
+```mermaid
+flowchart TD
+    subgraph hub["Career Hub (key: hub) — after Education and after every career phase"]
+        H{"Career Hub<br/>2–4 careers in total, at most one Iconic<br/>a Primary Career may be repeated"}
+    end
+
+    EDU["Decision 5: Education applied"] --> H
+
+    subgraph sub_pc["Primary Career phase (D6Career)"]
+        PC["Take a Primary Career phase"] --> COL{"Roll or buy a pick?"}
+        COL -->|"free"| R1["Roll 1d6 on Column A"]
+        COL -->|"1 Life point"| R2["Pick from Column A or B,<br/>or roll on Column C or D"]
+        COL -->|"2 Life points"| R3["Pick from Column C or D"]
+        R1 --> VAR["Resolve sub-career variants (faction tables,<br/>then affiliation handlers); age +1d6 years"]
+        R2 --> VAR
+        R3 --> VAR
+        VAR --> EV["Career event: roll 2d20 on the<br/>event faction's Career Event Table"]
+        EV -->|"1 Life point"| RER["Re-roll the career event"]
+        RER --> EV
+        EV --> CH["Choices: skill training, talents,<br/>signature skill, Aspect of the Art"]
+        CH --> APP["Apply career benefits and event effects"]
+    end
+
+    subgraph sub_ic["Iconic Career (D7IconicCareer) — at most one per character"]
+        IC["Attempt an Iconic Career"] --> ELI["Pick an eligible Iconic Career<br/>(prerequisites checked)"]
+        ELI --> PREP["Entry test: choose the test skill, spend 0–3 Life points<br/>(each lowers the difficulty by one);<br/>Bauhaus Promotions buy extra dice"]
+        PREP --> ROLL["Roll 2d20 against TN = attribute + expertise:<br/>a die at or under TN scores a success,<br/>a die at or under Focus scores an extra one"]
+        ROLL --> OK{"Enough successes<br/>for the difficulty?"}
+        OK -->|"passed"| EV2["Roll the career event (2d20); age +1d6 years"]
+        EV2 --> ICEV["Choices: elective skills, talents, signature skill,<br/>Aspect choice for single-Aspect careers"]
+        ICEV --> ICAPP["Apply the Iconic Career and its event"]
+        OK -->|"failed"| FAIL["iconic_fail: Life points spent on the test<br/>are lost; enter a Primary Career instead"]
+    end
+
+    BH["Join the Brotherhood<br/>(Book of Law, Brother talent, vow of poverty)"]
+    FIN["Finish character"]
+    BACK["Back to the Career Hub"]
+    D8["Decision 8: Final Customisation<br/>2 Chronicle points, Life-point conversion,<br/>attribute, skill and talent increases,<br/>optional relationship roll"]
+    SHEET["Character sheet<br/>JSON / PDF export, archive"]
+
+    H -->|"fewer than 4 careers"| PC
+    H -->|"no Iconic yet, 1–3 careers done"| IC
+    H -->|"at least 2 careers done"| FIN
+    H -->|"eligible, not yet affiliated"| BH
+    APP --> BACK
+    ICAPP --> BACK
+    FAIL --> BACK
+    BH --> BACK
+    BACK --> H
+    FIN --> D8
+    D8 --> SHEET
+```
+
+- **Hub guards** (`career_hub.py`): a Primary Career phase is offered while
+  fewer than four careers are done, an Iconic Career only when none has been
+  taken yet and one to three careers are done, Finish once at least two are
+  done, and the Brotherhood joining while the character is eligible and not
+  yet affiliated.
+- **Free method:** every roll above becomes a free pick from the full table,
+  no Life points are spent, and the Iconic entry test is skipped — the career
+  is granted once its prerequisites are met and its event is picked.
+- **Faction constraints:** Bauhaus lifelong employment locks later phases to
+  continuing the current Primary Career (gaining a Promotion) or a single
+  Unemployment phase; a Capitol Criminal Record on the first career restricts
+  picks to Columns A/B; education can grant free careers in the first two
+  phases; being Unemployed regains one Life point the first two times.
 
 ## Faction bifurcation
 
