@@ -192,6 +192,9 @@ def apply_aspect_choice(character, choices: dict, spec: dict | None) -> None:
     """Record the chosen Aspect of the Art (replayable via the choices)."""
     if spec is None:
         return
+    if spec["name"] not in choices:
+        # archived before the Aspect choice existed; nothing to replay
+        return
     from .choices import choice_value
     aspect = choice_value(choices, spec["name"], spec)
     character.brotherhood.choose_aspect(aspect)
