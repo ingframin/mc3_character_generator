@@ -141,6 +141,18 @@ the birth faction keeps supplying status/education/career tables.
 `CareerVariants.resolve` runs the birth faction's handler before the
 affiliation's.
 
+The Brotherhood's Art rules hang off the same state mechanism. A Brother with
+the Mystic talent draws his Mysticism talents from the seven Aspects of the
+Art (`src/tables/aspects.json`, one talent tree per Aspect):
+`talents.art_talents()` computes what is available, and `talents.gain()`
+locks the character to the Aspect of the first Aspect talent he learns.
+Iconic careers whose `special` text says "single Aspect" (Inquisitor,
+Mortificator) and the "A Natural Gift" event (the `art_aspect` effect in
+`event_mech.EFFECTS`) set the same lock; the lock and the chosen Aspect live
+on `BrotherhoodState` (`aspect_locked`, `aspect`), and the D7/D8 forms offer
+the choice through `brotherhood.aspect_choice_spec()`. The Mystic iconic
+career is never locked (`talents._mystic_iconic`).
+
 ## The Decision contract and its capability mixins
 
 One lifepath step = one `Decision`. A step produces a `result` (by rolling or
@@ -372,7 +384,7 @@ in `EFFECTS` plus the key in the JSON row.
 | `data_model.py` | `Character` (single source of truth) + `Skill`. Cross-cutting book rules live here: training caps (3, or 5 for signature skills), max 3 signature skills, earnings floor, LP spending, status ladders delegation. |
 | `faction_state.py` | Nine per-faction state dataclasses (`MishimaState`, `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`, `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`) hanging off `Character`, with a shared `journal` (the character's log) and one `export_state()` that flattens a state for `Character.to_dict()`, namespacing or renaming the few keys that would collide. |
 | `status.py` | Social-status ladders per faction + rank lookups, caste derivation, ladder shifts. Ranks are only compared within one faction's ladder. |
-| `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text. |
+| `talents.py` | Talent trees: eligibility, prerequisites, duplicate-award upgrade rule, parsing talent counts from block text; the Brotherhood's Aspects of the Art (per-Aspect trees, the single-Aspect lock). |
 | `derived_stats.py` | Sheet-time derivation: damage bonuses, wound tracks, influence, assets, Fame — from the finished `Character`. |
 | `pdf_sheet.py` | Renders `templates/sheet_pdf.html` with jinja2 and converts with xhtml2pdf; works without Flask (the web frontend uses it). |
 | `archive.py` | SQLite archive of generated characters (stdlib `sqlite3`, no new dependency): store, search, edit, delete, statistics. The database lives in the dedicated `archive/` folder next to the app data; schema documented in [ARCHIVE.md](ARCHIVE.md). Engine-side, no UI imports. The web frontend exposes it as the `/archive` blueprint (`webapp/archive_views.py`). |

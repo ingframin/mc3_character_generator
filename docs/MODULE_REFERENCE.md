@@ -30,7 +30,7 @@ src/
 |---|---|---|---|
 | `src/flapp.py` | Run the webapp in a browser (`app.run(debug=True)`), http://127.0.0.1:5000 | `webapp.app.app` (imported) | — |
 | `src/desktop_app.py` | Same webapp in an Edge/Chrome window via flaskwebgui; adds `GET /close`; `--selftest` drives a full character through the Flask test client | `main()`, `close_window()` (Flask route), `find_browser()` | `_selftest()`, `_browser_candidates()` |
-| `build_exe.py` (root) | cx_Freeze build → `build/mc3-character-generator/MC3CharacterGenerator.exe` + `tables/`, `templates/`, `assets/` beside it | `setup()` call | — |
+| `build_exe.py` (root) | cx_Freeze build → `build/mc3-character-generator-release-0.5-beta/MC3CharacterGenerator-release-0.5-beta.exe` + `tables/`, `templates/`, `assets/` beside it | `setup()` call | — |
 
 ## Rules engine core
 
@@ -82,7 +82,9 @@ The only module that knows file names/layout of `src/tables/*.json` (cached via
 variant files are `<base>_<faction>.json`.
 
 - **Public:** `app_dir()`, `TABLE_DIR`, `attributes()`, `skills()`,
-  `skill_names()`, `talents()`, `damage_bonus()`, `starting_wounds()`,
+  `skill_names()`, `talents()`, `aspects()`, `aspect_names()`,
+  `aspect_by_name(name)` (the Brotherhood's Aspects of the Art,
+  `aspects.json`), `damage_bonus()`, `starting_wounds()`,
   `relationships()`, `damage_bonus_for(value)`, `wounds_for(p+s)`,
   `covers_roll(row, roll)`, `find_row(rows, roll)` (the one "a row's `roll`
   may be a list" rule), `factions()`,
@@ -106,7 +108,8 @@ variant files are `<base>_<faction>.json`.
   `imperial_clan(name)`, `imperial_education_blocks()`,
   `imperial_education_field(name)`, `unemployment_bauhaus()`, `iconic_careers()`,
   `noble_houses_bauhaus()`, `heretic_cults()`, `heretic_ranks()`,
-  `heretic_events()`, `heretic_careers()`, `iconic_careers_heretic()`.
+  `heretic_events()`, `heretic_careers()`, `iconic_careers_heretic()`,
+  `dark_gifts()`, `dark_gift_pattern(apostle)`.
   `skill_names()` is the one set among them: `lru_cache`d and frozen, since the
   skill checks read it per skill. It has no ordering — sort it for display.
 - **Private:** `_load(name)`, `_load_variant(base, faction)`,
@@ -126,6 +129,7 @@ variant files are `<base>_<faction>.json`.
   `CapitolState`, `BauhausState`, `CybertronicState`, `WhitestarState`,
   `BrotherhoodState`, `HereticState`, `CartelState`, `ImperialState`, each with
   domain methods (e.g. `CapitolState.add_fame/gain_criminal_record`,
+  `BrotherhoodState.take_vow/choose_aspect`,
   `HereticState.join/gain_gift/safe_limit`, `CartelState.add_property/monthly_maintenance`);
   each takes `journal=` (the character's log list) where it logs. Export is one
   function, `export_state(state)`: a key per dataclass field, minus the journal,
@@ -136,8 +140,13 @@ variant files are `<base>_<faction>.json`.
   key instead of overwriting. **Private:** `_export_*` declarations.
 - **talents.py — public:** `tree_of(name)`, `prereq_met(character, prereq)`,
   `eligible(character, skill_name)`, `gain(character, name)` (duplicate →
-  next talent in tree), `as_text(value)`, `talent_awards(text)`.
-  **Private:** `_WORD_NUMBERS`, `_COUNTED_TALENTS`, `_TALENTS_FROM`.
+  next talent in tree), `as_text(value)`, `talent_awards(text)`, plus the
+  Aspects of the Art (Brotherhood): `aspect_tree(aspect_name)`,
+  `aspect_of_talent(name)`, `all_aspect_talent_names()` and
+  `art_talents(character)` — the Aspect talents available now (Mystic talent
+  required, a single-Aspect lock honoured, Mystic iconic careers exempt).
+  **Private:** `_mystic_iconic()`, `_aspect_talent_entry()`, `_lock_aspect()`,
+  `_WORD_NUMBERS`, `_COUNTED_TALENTS`, `_TALENTS_FROM`.
 - **derived_stats.py — public:** `WOUND_ROWS`, `derive(character)` → damage
   bonuses, wound tracks, mental wounds, assets, Fame, Criminal Record.
   **Private:** none.
@@ -192,7 +201,7 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `d7_iconic_fail.py` | `D7IconicFail` (records LP lost on a failed entry test) | — |
 | `d8_final_customisation.py` | `D8FinalCustomisation` | — |
 | `d8_cartel_settlement.py` | `CartelSettlement.applies/assets/property_options/service_options/security_options/choices/apply` | — |
-| `brotherhood.py` | constants `JOIN`, `APPRENTICESHIP`, `REFUSED_HERITAGE`, `REPLACED_TALENTS`, `JOIN_APPRENTICE`, `JOIN_CAREER`; functions `may_join()`, `can_join()`, `apprentice_actions()`, `run_apprentice()`, `apply_apprentice()`, `career_join_option()`, `career_join_result()`, `apply_career_join()`, `after_career_phase()`, `join()`, `note_iconic_career()`, `art_talent_option()`, `refuse_assets()` | — |
+| `brotherhood.py` | constants `JOIN`, `APPRENTICESHIP`, `REFUSED_HERITAGE`, `REPLACED_TALENTS`, `JOIN_APPRENTICE`, `JOIN_CAREER`; functions `may_join()`, `can_join()`, `apprentice_actions()`, `run_apprentice()`, `apply_apprentice()`, `career_join_option()`, `career_join_result()`, `apply_career_join()`, `after_career_phase()`, `join()`, `note_iconic_career()`, `career_locks_aspect()`, `aspect_choice_spec()`, `apply_aspect_choice()`, `art_talent_option()`, `refuse_assets()` | — |
 | `heretic.py` | `AFFILIATION`, `is_heretic()`, `cults()`, `cult_of()`, `cult_of_character()`, `rank_entry()`, `rank_prereq_met()`, `requirements_met()`, `cult_benefits()`, `promote()`, `extra_actions()`, `run_extra()`, `pay()`, `join()`, `enter()`, `apply_overlay()`, `career_events()`, `career_result()` | regexes, `_*` helpers |
 
 ## `src/webapp/` — Flask + htmx frontend

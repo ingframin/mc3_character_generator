@@ -138,10 +138,24 @@ picks the faction. Currently implemented:
   later life, swaps the Citizen talent for the Book of Law, refuses assets and
   earnings, adds Disciple (in place of Unemployed) and Qualifier (the Police
   career of a Mystic) with its own 2d20 Adolescence and Career Event tables and
-  the rules for the Art. The **Cartel** replaces four core careers with its own
-  (Investigator, Consultant, Lobbyist, Bodyguard), adds its two iconic careers
-  and the property, service, site-security and micro-corp purchases with their
-  monthly Maintenance at final customisation. The **Dark Soul** book makes a
+  the rules for the Art. A Brother with the Mystic talent draws his Mysticism
+  talents from the seven **Aspects of the Art** (Kinetics, Mentalism, Exorcism,
+  Manipulation, Changeling, Elements, Premonition — each with its own talent
+  tree in `src/tables/aspects.json`): the first Aspect talent he takes fixes
+  his Aspect for the rest of his life, the Inquisitor and Mortificator iconic
+  careers and the "A Natural Gift" event lock him to a single Aspect (chosen
+  on the spot), and the Mystic iconic career stays free to study every Aspect.
+  The Brotherhood source book also adds its own primary-career variants
+  (Pilgrim Protector/Scholar/Machinist, Brotherhood Trooper, Paladin,
+  Archangel, Valkyrie, Scribe, Archivist, Preacher and more, replacing the
+  core Corporate worker, Technical, Military, Police, Academic, Corporate
+  Executive and Intelligence results) and 31 source-book iconic careers
+  (Messenger, Hunter, Student of the Art, the five Mystic careers, Sacred
+  Warrior, Archon, Vestal, …). The **Cartel** replaces four core careers with
+  its own (Investigator, Consultant, Lobbyist, Bodyguard), adds its two iconic
+  careers and the property, service, site-security and micro-corp purchases
+  with their monthly Maintenance at final customisation. The **Dark Soul** book
+  makes a
   character a **Heretic** of one of the five cults during education or a career,
   with the Secret Kohort talent, a first Dark Gift, Ranks 1-10+, Gifts,
   Endowments, Stigmata and Degeneration, the Positive/Negative/Recruitment

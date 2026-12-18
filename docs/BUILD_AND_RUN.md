@@ -161,22 +161,22 @@ From the repository root, with the virtual environment installed:
 The build takes a minute or two. The output is a self-contained folder:
 
 ```text
-build\mc3-character-generator\
-    MC3CharacterGenerator.exe     <- the application
-    python315.dll, lib\...        <- the Python runtime
-    tables\                       <- lifepath tables (JSON)
-    templates\                    <- HTML pages
-    assets\                       <- CSS and images
+build\mc3-character-generator-release-0.5-beta\
+    MC3CharacterGenerator-release-0.5-beta.exe     <- the application
+    python315.dll, lib\...                         <- the Python runtime
+    tables\                                        <- lifepath tables (JSON)
+    templates\                                     <- HTML pages
+    assets\                                        <- CSS and images
 ```
 
 **Verify the build before distributing:**
 
 ```text
-> build\mc3-character-generator\MC3CharacterGenerator.exe --selftest
+> build\mc3-character-generator-release-0.5-beta\MC3CharacterGenerator-release-0.5-beta.exe --selftest
 ```
 
 A windowed executable has no console, so the result is written to
-`build\mc3-character-generator\selftest_result.txt`:
+`build\mc3-character-generator-release-0.5-beta\selftest_result.txt`:
 
 ```text
 selftest OK: unnamed, faction Bauhaus, age 23, careers: Corporate worker, Police (beat cop)
@@ -188,7 +188,7 @@ sure the browser window opens (the self-test deliberately opens nothing).
 Notes about the build:
 
 - The .exe is **not** a single file: it needs its sibling files. Always
-  distribute the whole `mc3-character-generator` folder.
+  distribute the whole `mc3-character-generator-release-0.5-beta` folder.
 - The build folder is rebuilt in place; if a build seems stale or broken,
   delete `build\` and run the command again.
 - `build\` and `.venv\` are gitignored — never commit their contents.
@@ -196,14 +196,15 @@ Notes about the build:
 ## Distributing the executable
 
 1. Build and verify as above (self-test + one interactive run).
-2. Zip the **whole folder** `build\mc3-character-generator\`, not just the
-   .exe. The archive is roughly 70 MB uncompressed; the zip is smaller.
+2. Zip the **whole folder** `build\mc3-character-generator-release-0.5-beta\`,
+   not just the .exe. The archive is roughly 70 MB uncompressed; the zip is
+   smaller.
 3. Requirements on the target machine: Windows 10/11 and a Chromium-based
    browser (Edge, preinstalled, is enough). Python does **not** need to be
    installed.
 4. Tell your users to unzip it anywhere (not inside a system-protected
    folder like `Program Files`, where writing files next to the .exe may be
-   blocked) and run `MC3CharacterGenerator.exe`.
+   blocked) and run `MC3CharacterGenerator-release-0.5-beta.exe`.
 
 ## Project layout
 
@@ -213,7 +214,10 @@ mc3_character_generator\
 ├── requirements.txt        pinned dependencies, installed into .venv
 ├── build_exe.py            cx_Freeze build script for the .exe
 ├── docs\
-│   └── BUILD_AND_RUN.md    this guide
+│   ├── BUILD_AND_RUN.md    this guide
+│   ├── ARCHITECTURE.md     layers, state machine, replay, how to extend
+│   ├── MODULE_REFERENCE.md every module's public/private interface
+│   └── ARCHIVE.md          the SQLite archive schema
 └── src\
     ├── flapp.py            entry point: the webapp in a browser
     ├── desktop_app.py      entry point: same webapp in an Edge/Chrome window
@@ -239,6 +243,7 @@ mc3_character_generator\
     ├── dice.py             the two dice every table rolls: d6 and d20
     ├── tables.py           loaders for the JSON tables
     ├── pdf_sheet.py        HTML -> PDF character sheet
+    ├── archive.py          SQLite character archive (docs/ARCHIVE.md)
     ├── tables\             game data (attributes, careers, events, talents...)
     ├── templates\          HTML pages (shared by webapp and desktop app)
     └── assets\             CSS, images and htmx.min.js
@@ -259,7 +264,7 @@ anything from a CDN and works fully offline.
 | Desktop app: exits with "No Chromium-based browser found" (the .exe writes `browser_error.txt` next to itself instead) | No Edge/Chrome/Brave found. `src\desktop_app.py` checks the standard machine-wide and per-user (`%LOCALAPPDATA%`) install locations of Edge, Chrome and Brave itself. Install Edge (ships with Windows 10/11) or Chrome, or add another location in `_browser_candidates()` in `src\desktop_app.py`. |
 | Desktop app: a browser tab opens instead of a clean window | You are looking at `flapp.py` (browser mode, port 5000). The desktop app is `src\desktop_app.py`. |
 | Webapp: `Address already in use` on port 5000 | Another instance is running. Stop it (`Ctrl+C`) or use the desktop app instead, which picks a free port automatically. |
-| The process stays alive after closing the window | Rare; press `Ctrl+C` in the terminal. For the .exe, end `MC3CharacterGenerator.exe` in the Task Manager. Always close the app window before shutting down the machine. |
+| The process stays alive after closing the window | Rare; press `Ctrl+C` in the terminal. For the .exe, end `MC3CharacterGenerator-release-0.5-beta.exe` in the Task Manager. Always close the app window before shutting down the machine. |
 | "Choose exactly 2" pick won't let me tick a third box | Intended behaviour: the UI prevents invalid choices instead of reporting an error afterwards. Untick one first. |
 | A build .exe fails the self-test or crashes at startup | Delete the `build\` folder and rebuild: `rmdir /s /q build` then `.venv\Scripts\python build_exe.py build`. |
 | Antivirus complains about the .exe | Unsigned Pythons binaries often trigger heuristics. This is a hobby project without code signing; the zip must come from a source you trust. |
