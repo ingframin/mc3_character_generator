@@ -48,7 +48,7 @@
     "talents": "Three talents from Acrobatics, Close Combat, Mysticism, or Willpower",
     "earnings": null,
     "earnings note": "See Corebook page 249, Brotherhood Economics",
-    "equipment": ["Fury Battleplate", "Deliverer Powersword", "Protector Powershield"],
+    "equipment": ["Fury Battleplate", "Deliverer Power Sword", "Protector Power Shield"],
     "special": "As elite bodyguards, Fury Elites reduce the difficulty of Defend Other Response Actions by one"
   },
   {
@@ -132,7 +132,7 @@
     "talents": "Two talents from Close Combat, Ranged Weapons, Mysticism, or Willpower",
     "earnings": null,
     "earnings note": "See Corebook page 249, Brotherhood Economics",
-    "equipment": ["Believer Armour", "Resonance Helm"]
+    "equipment": ["Believer Armour", "Resonator Helmet"]
   },
   {
     "career": "Pilgrim Sentinel",
@@ -145,7 +145,7 @@
     "talents": "Two talents from Close Combat, Ranged Weapons, Stealth, or Willpower",
     "earnings": null,
     "earnings note": "See Corebook page 249, Brotherhood Economics",
-    "equipment": ["Believer Armour", "Deliverer sword", "Sanctus MP-21 Nemesis handgun"]
+    "equipment": ["Believer Armour", "Deliverer Power Sword", "Sanctus MP-21 Nemesis handgun"]
   },
   {
     "career": "Revisor",
@@ -171,7 +171,7 @@
     "talents": "Two talents from Athletics, Close Combat, Command, Willpower",
     "earnings": null,
     "earnings note": "See Corebook page 249, Brotherhood Economics",
-    "equipment": ["Sacred Warrior battle armour", "Avenger sword", "Protector Power Shield"]
+    "equipment": ["Sacred Warrior battle armour", "Avenger Power Sword", "Protector Power Shield"]
   },
   {
     "career": "Brotherhood Elite Trooper",

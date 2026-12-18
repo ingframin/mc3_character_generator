@@ -72,7 +72,7 @@
     "signature skill": ["Acrobatics", "Pilot", "Ranged Weapons", "Willpower"],
     "talents": "One talent from Acrobatics, Close Combat, Ranged Weapons, or Willpower",
     "earnings": 3,
-    "equipment": ["M50 assault rifle", "Predator Mk. 1 armour (including rocket pack)", "three anti-armour grenades"],
+    "equipment": ["M50 assault rifle (if not already owned)", "Predator Mk. 1 armour (including rocket pack, if not already owned)", "three anti-armour grenades"],
     "special": "Re-roll one d20 on any Close Combat test against a Mishiman character; Command, Lifestyle and Persuade tests vs Mishimans are one step harder."
   },
   {

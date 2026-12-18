@@ -435,7 +435,7 @@ def career_variants_brotherhood() -> dict:
 
 
 def career_variants_cartel() -> dict:
-    """Cartel careers: rolled core career -> its Cartel replacement."""
+    """Cartel careers: rolled core career -> list of its Cartel replacements."""
     return _load("primary_career_variants_cartel.json")
 
 

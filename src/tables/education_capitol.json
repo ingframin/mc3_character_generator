@@ -12,7 +12,7 @@
   {
     "description": "The 'Family' Business",
     "capitol": true,
-    "attribs": {"Strength": 1, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 0, "Personality": 2},
+    "attribs": {"Strength": 1, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 1, "Mental Strength": 0, "Personality": 2},
     "mandatory skills": ["Close Combat", "Lifestyle", "Mechanics", "Observation", "Thievery"],
     "elective skills": ["Insight", "Persuade", "Ranged Weapons"],
     "talents": ["Select one talent from any of your Mandatory Skills"],
@@ -32,7 +32,7 @@
   {
     "description": "Athletic Scholarship",
     "capitol": true,
-    "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+    "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 0, "Coordination": 1, "Intelligence": 1, "Mental Strength": 1, "Personality": 1},
     "mandatory skills": ["Acrobatics", "Athletics", "Close Combat", "Education", "Resistance"],
     "elective skills": ["Mechanics", "Willpower", "Unarmed Combat"],
     "talents": ["Select one talent from any of your Mandatory Skills"],

@@ -236,6 +236,7 @@
         "talents": "Three talents from Mysticism, Ranged Weapons, Resistance, Willpower, Close Combat, or Heavy Weapons",
         "earnings": 3,
         "equipment": ["Any two weapons", "Any suit of armour"],
+        "corruption_soak": 1,
         "special": "Increase the character's Corruption Soak by one, permanently."
     },
     {

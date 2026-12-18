@@ -323,7 +323,10 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                           "kind": "select", "count": 1,
                           "options": tables.aspect_names()})
 
-        if len(character.signature_skills()) < Character.MAX_SIGNATURE_SKILLS:
+        # no Signature Skill benefit on the 3rd/4th career (core p. 50,
+        # clarified by the errata on p. 57), as for Primary Careers
+        if len(character.careers) < 2 and \
+                len(character.signature_skills()) < Character.MAX_SIGNATURE_SKILLS:
             sig_options = [s for s in data.get("signature skill", [])
                            if character.skill(s).expertise >= 1
                            and not character.skill(s).signature]
@@ -429,11 +432,11 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             # moving into an Iconic Career earns one Federation Commendation
             character.whitestar.add_commendations(
                 1, f"moved into the Iconic Career {career['career']}")
-            if career.get("corruption_soak"):
-                character.capitol.corruption_soak_delta += \
-                    career["corruption_soak"]
-                character.log(f"Corruption Soak "
-                              f"{career['corruption_soak']:+d}")
+        if career.get("corruption_soak"):
+            character.capitol.corruption_soak_delta += \
+                career["corruption_soak"]
+            character.log(f"Corruption Soak "
+                          f"{career['corruption_soak']:+d}")
 
     @staticmethod
     def _apply_career_record(character, career: dict, result: dict):

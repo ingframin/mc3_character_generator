@@ -393,14 +393,14 @@ def name_matches(recorded, expected):
 
 def override_builds(info):
     """Extra builds a resolved career calls for: every sub-career variant,
-    the Cartel replacement, every allowed unemployment variant. The base
+    every Cartel replacement, every allowed unemployment variant. The base
     build already answers each spec with its first option."""
     out = []
     for variant in info.get("sub_options", [])[1:]:
         out.append(({"sub_career": variant}, f"sub_career={variant}"))
-    cartel = info.get("cartel_options") or []
-    if len(cartel) > 1:
-        out.append(({"cartel_career": cartel[1]}, f"cartel={cartel[1]}"))
+    for replacement in (info.get("cartel_options") or [])[1:]:
+        out.append(({"cartel_career": replacement},
+                    f"cartel={replacement}"))
     for variant in info.get("unemployed_options", [])[1:]:
         out.append(({"unemployed_career": variant},
                     f"unemployed_career={variant}"))
@@ -955,7 +955,8 @@ class TestCareerUniverseCoverage(unittest.TestCase):
 
     def test_every_cartel_replacement_is_reachable(self):
         missing = [entry["career"]
-                   for entry in tables.career_variants_cartel().values()
+                   for entries in tables.career_variants_cartel().values()
+                   for entry in entries
                    if entry["career"] not in self.cartel]
         self.assertEqual(missing, [], "Cartel replacements never offered")
 
