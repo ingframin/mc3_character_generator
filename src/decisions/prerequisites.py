@@ -158,10 +158,18 @@ def _education_field(character, prereq: str) -> bool:
 
 
 def _named_career(character, prereq: str) -> bool:
-    """'<career> career' and '<career> Primary Career' forms."""
+    """'<career> career' and '<career> Primary Career' forms.
+
+    A sub-career variant never enters the careers list (the rolled core
+    career's name is recorded there), so the journal's 'Career variant: X'
+    entries count as held careers too."""
     names = [n.strip() for n in
              _CAREER_NAME.match(prereq).group(1).split(" or ")]
-    return any(_career_is(career, name) for career in character.careers
+    held = list(character.careers)
+    held += [entry[len("Career variant: "):]
+             for entry in character.background
+             if entry.startswith("Career variant: ")]
+    return any(_career_is(career, name) for career in held
                for name in names)
 
 

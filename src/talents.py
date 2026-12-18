@@ -34,8 +34,17 @@ def all_aspect_talent_names() -> list[str]:
 
 
 def _mystic_iconic(character) -> bool:
-    """The Mystic iconic career may study every Aspect (no single-Aspect lock)."""
-    return getattr(character, "iconic_career", None) == "Mystic"
+    """Whether the character may study every Aspect (no single-Aspect lock):
+    the core Mystic iconic career, and the source book's Mystic careers,
+    whose entries note they are 'not limited to one' Aspect."""
+    iconic = getattr(character, "iconic_career", None)
+    if not iconic:
+        return False
+    if iconic == "Mystic":
+        return True
+    career = next((c for c in tables.iconic_careers()
+                   if c["career"] == iconic), None)
+    return bool(career) and "not limited to one" in str(career.get("special") or "")
 
 
 def _aspect_talent_entry(name: str) -> dict | None:

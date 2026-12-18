@@ -64,6 +64,54 @@
         {"name": "Aurantium Majoris", "prerequisite": ["Aurantium Mediatoris", "Mysticism Expertise 2"], "spells": ["Communion", "Suggestion"]},
         {"name": "Aurantium Dominus", "prerequisite": ["Aurantium Majoris", "Whispers of the Mind", "Know Thy Foe", "Mysticism Expertise 3"], "spells": ["Deeper Gaze", "Domination"]}
       ]
+    },
+    {
+      "name": "Aspect of Changeling",
+      "short": "Changeling",
+      "practitioners": "Viridulum",
+      "description": "Influencing the minds of others through telepathy, illusions, and limited mind control; draws from the green portion of the Light.",
+      "talents": [
+        {"name": "Viridulum Minoris", "prerequisite": ["Mystic"], "spells": ["Cloak of Doubt"]},
+        {"name": "Compelling Voice", "prerequisite": ["Viridulum Mediatoris"], "spells": []},
+        {"name": "Psychic Artist", "prerequisite": ["Viridulum Mediatoris"], "spells": []},
+        {"name": "Viridulum Mediatoris", "prerequisite": ["Viridulum Minoris", "Mysticism Expertise 1"], "spells": ["Compel", "Seeming"]},
+        {"name": "Slip from Thought", "prerequisite": ["Viridulum Majoris"], "spells": []},
+        {"name": "Clarity of Thought", "prerequisite": ["Viridulum Majoris"], "spells": []},
+        {"name": "Viridulum Majoris", "prerequisite": ["Viridulum Mediatoris", "Mysticism Expertise 2"], "spells": ["Empathy", "Mind-Wall"]},
+        {"name": "Viridulum Dominus", "prerequisite": ["Viridulum Majoris", "Clarity of Thought", "Psychic Artist", "Mysticism Expertise 3"], "spells": ["Glamour", "Hymn of Durand"]}
+      ]
+    },
+    {
+      "name": "Aspect of Elements",
+      "short": "Elements",
+      "practitioners": "Cyaneum",
+      "description": "Creation and command of temporary matter in any state - solid, liquid, gas, or plasma; draws from the indigo portion of the Light.",
+      "talents": [
+        {"name": "Cyaneum Minoris", "prerequisite": ["Mystic"], "spells": ["Zephyr"]},
+        {"name": "Irresistible Force", "prerequisite": ["Cyaneum Mediatoris"], "spells": []},
+        {"name": "Immovable Object", "prerequisite": ["Cyaneum Mediatoris"], "spells": []},
+        {"name": "Cyaneum Mediatoris", "prerequisite": ["Cyaneum Minoris", "Mysticism Expertise 1"], "spells": ["Deluge", "Torrent"]},
+        {"name": "Wrath of Nature", "prerequisite": ["Cyaneum Majoris"], "spells": []},
+        {"name": "Union of Forces", "prerequisite": ["Cyaneum Majoris"], "spells": []},
+        {"name": "Cyaneum Majoris", "prerequisite": ["Cyaneum Mediatoris", "Mysticism Expertise 2"], "spells": ["Earthshape", "Tremor"]},
+        {"name": "Cyaneum Dominus", "prerequisite": ["Cyaneum Majoris", "Union of Forces", "Wrath of Nature", "Mysticism Expertise 3"], "spells": ["Lightning", "Inferno"]}
+      ]
+    },
+    {
+      "name": "Aspect of Premonition",
+      "short": "Premonition",
+      "practitioners": "Venetum",
+      "description": "Gazing into other times - reading the past and glimpsing the future; draws from the blue portion of the Light.",
+      "talents": [
+        {"name": "Venetum Minoris", "prerequisite": ["Mystic"], "spells": ["Gaze"]},
+        {"name": "Pertinent Dreams", "prerequisite": ["Venetum Mediatoris"], "spells": []},
+        {"name": "Prophetic Insights", "prerequisite": ["Venetum Mediatoris"], "spells": []},
+        {"name": "Venetum Mediatoris", "prerequisite": ["Venetum Minoris", "Mysticism Expertise 1"], "spells": ["Object Reading", "Omen"]},
+        {"name": "History Repeats", "prerequisite": ["Venetum Majoris"], "spells": []},
+        {"name": "Deeper Sight", "prerequisite": ["Venetum Majoris"], "spells": []},
+        {"name": "Venetum Majoris", "prerequisite": ["Venetum Mediatoris", "Mysticism Expertise 2"], "spells": ["Glimpse", "Prescient Dodge"]},
+        {"name": "Venetum Dominus", "prerequisite": ["Venetum Majoris", "History Repeats", "Deeper Sight", "Mysticism Expertise 3"], "spells": ["True Premonition", "Foresight"]}
+      ]
     }
   ]
 }

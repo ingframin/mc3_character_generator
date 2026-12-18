@@ -128,12 +128,13 @@ class CareerVariants:
 
     @staticmethod
     def _brotherhood(character, resolved: dict):
-        """A Brother's primary careers: Disciple replaces Unemployed, the
-        Qualifier is the Police career of a Mystic-talent character, and
-        Criminal is forbidden. The chapter's other Brotherhood careers are
-        stat blocks from elsewhere in the book, so the rolled row is kept."""
+        """A Brother's primary careers: the chapter's substitution table
+        replaces the rolled core career (Disciple for Unemployed, a d6 table
+        for the expanded careers, Paladin for Police), Criminal is forbidden,
+        and Mystic-talent characters may also take the Mystic-only careers."""
         variants = tables.career_variants_brotherhood()
         substitution = variants["substitutions"]
+        blocks = variants["careers"]
         career = resolved.get("career")
         if not career:
             return
@@ -146,11 +147,31 @@ class CareerVariants:
                 f"{career} is forbidden to a Brotherhood character")
             key = match_career_key(substitution, resolved["career"])
             entry = substitution[key] if key else {}
-        block = variants["careers"].get(entry.get("career"))
-        if block and (not entry.get("requires")
-                      or entry["requires"] in character.talents):
-            resolved["sub_variants"] = {entry["career"]: block}
-            resolved["sub_name"] = entry["career"]
+        mystic = "Mystic" in character.talents
+        if entry.get("table"):
+            # the chapter's d6 table: the roll picks the default sub-career,
+            # and every listed career (plus the extra and Mystic-only ones)
+            # is offered
+            sub_roll = d6()
+            srow = roll_in_table(entry["table"], sub_roll)
+            offered = [row["variant"] for row in entry["table"]]
+            offered += entry.get("extra_options", [])
+            if mystic:
+                offered += entry.get("mystic_options", [])
+            offered = [n for n in dict.fromkeys(offered) if n in blocks]
+            if srow["variant"] in offered:
+                resolved["sub_variants"] = {n: blocks[n] for n in offered}
+                resolved["sub_roll"] = sub_roll
+                resolved["sub_name"] = srow["variant"]
+            return
+        offered = [entry.get("career")]
+        offered += entry.get("extra_options", [])
+        if mystic:
+            offered += entry.get("mystic_options", [])
+        offered = [n for n in dict.fromkeys(offered) if n in blocks]
+        if offered:
+            resolved["sub_variants"] = {n: blocks[n] for n in offered}
+            resolved["sub_name"] = offered[0]
 
     @staticmethod
     def _reroll_career(character, career: str) -> dict:
