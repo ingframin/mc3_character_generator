@@ -25,6 +25,7 @@ _CYBERTRONIC_COLUMN = re.compile(
     r"^(?:(LAJ|ETP|ABC|FEF|ARD|EPD|CRI|EDA|MCR|IES|APH) )?"
     r"(AEM|RDM|SWI)(?: (VAC|TIFF))?(?: only)?$")
 _CLAN = re.compile(r"^Clan (.+)$")
+_HERETIC_OF = re.compile(r"^Heretic of (.+)$")
 _EDUCATION_FIELD = re.compile(r"^(Law|Medical|Business|Military|Science|"
                               r"Liberal Arts) education$")
 _CAREER_NAME = re.compile(r"^(.+?) (?:Primary )?[Cc]areer$")
@@ -151,6 +152,15 @@ def _clan_member(character, prereq: str) -> bool:
     return character.clan in names
 
 
+def _heretic_of(character, prereq: str) -> bool:
+    """'Heretic of <Apostle>': the Dark Soul cult Iconic Careers. A Heretic
+    keeps his birth faction, so this checks the affiliation and the cult
+    recorded when he joined (the Patron Dark Apostle)."""
+    apostle = _HERETIC_OF.match(prereq).group(1)
+    return (character.affiliation == "Heretic"
+            and character.heretic.cult == apostle)
+
+
 def _education_field(character, prereq: str) -> bool:
     """'<field> education': the school of Decision 5 teaches that field."""
     field = _EDUCATION_FIELD.match(prereq).group(1)
@@ -185,6 +195,7 @@ RULES: tuple[Rule, ...] = (
     Rule(_equals(*FACTIONS), _faction_is),
     # the Dark Soul book: a Heretic is an affiliation, not a birth faction
     Rule(_equals("Heretic"), _faction_is),
+    Rule(_matches(_HERETIC_OF), _heretic_of),
     Rule(_equals("Mystic talent"), _is_mystic),
     # Mishima faction prerequisites (caste / Mishima status ladder)
     Rule(_equals("Any Samurai", "Samurai"),

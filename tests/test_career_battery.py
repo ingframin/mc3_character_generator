@@ -53,7 +53,8 @@ from decisions.brotherhood import JOIN_APPRENTICE, JOIN_CAREER
 from decisions.career_tables import is_meta_row, row_skills
 from decisions.prerequisites import (FACTIONS, _CAREER_NAME, _CLAN,
                                      _CYBERTRONIC_COLUMN, _EDUCATION_FIELD,
-                                     _EXPERTISE, _FAME, _SAMURAI_TIER,
+                                     _EXPERTISE, _FAME, _HERETIC_OF,
+                                     _SAMURAI_TIER,
                                      prereq_met)
 from decisions.registry import build
 from errors import DecisionError
@@ -507,6 +508,14 @@ def satisfy(character, prereq):
             # a birth faction: the candidate selection must have chosen it
             assert character.faction == name, \
                 f"prerequisite {name} but faction is {character.faction}"
+        return
+    match = _HERETIC_OF.match(text)
+    if match:
+        # a cult Iconic Career: the character must be a Heretic of that cult
+        apostle = match.group(1)
+        if not heretic.is_heretic(character) \
+                or character.heretic.cult != apostle:
+            heretic.enter(character, apostle, "Dark Curse")
         return
     if text == "Mystic talent":
         talents.gain(character, "Mystic")

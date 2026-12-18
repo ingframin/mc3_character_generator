@@ -732,5 +732,232 @@ class TestHereticIconicCareer(unittest.TestCase):
         self.assertEqual(restored.character.to_dict(), ch.to_dict())
 
 
+# ---------------------------------------------------------------------------
+# the Dark Soul cult Iconic Careers (Void Weaver, Frozen Soul, ...)
+# ---------------------------------------------------------------------------
+
+class TestCultIconicCareers(unittest.TestCase):
+    """The Dark Soul cult-chapter Iconic Careers: 'Heretic of <Apostle>'
+    prerequisites, the Pattern Gift choice and the fixed Gifts they grant.
+
+    CULT_CAREERS pins each career's cult, the skills its prerequisites
+    demand and the Gifts it grants: "pattern" for a Gift chosen from the
+    cult's own Pattern, a list of fixed Gift names, or None.
+    """
+
+    CULT_CAREERS = {
+        "Void Weaver": ("Ilian", [("Mysticism", 2), ("Insight", 1)], None),
+        "Frozen Soul": ("Ilian", [("Stealth", 2), ("Persuade", 1)],
+                        ["Dark Ward", "Obfuscation"]),
+        "Destroyer": ("Algeroth", [("Close Combat", 2)], None),
+        "Technomancer": ("Algeroth", [("Mechanics", 2), ("Sciences", 1)], None),
+        "Strain Weaver": ("Demnogonis", [("Medicine", 2)], "pattern"),
+        "Dark Carrier": ("Demnogonis", [("Treatment", 1), ("Survival", 1)],
+                         ["See Sickness"]),
+        "Engineers of Corruption": ("Semai", [("Lifestyle", 2),
+                                             ("Persuade", 2)], "pattern"),
+        "Reaper": ("Semai", [("Close Combat", 2), ("Stealth", 2)], None),
+        "Eater of Souls": ("Muawijhe", [("Persuade", 2), ("Willpower", 2)],
+                           "pattern"),
+        "Dread Shadow": ("Muawijhe", [("Stealth", 2), ("Willpower", 2)],
+                         "pattern"),
+    }
+
+    #: the two Heretic Iconic Careers every cult shares
+    SHARED = ("Seeker", "Master of Rites")
+
+    def _heretic(self, apostle, skills=()):
+        from decisions import heretic
+        ch = strong_character("Capitol")
+        heretic.enter(ch, apostle, "Dark Curse")
+        self._train(ch, skills)
+        return ch
+
+    @staticmethod
+    def _train(ch, skills):
+        for skill, rank in skills:
+            while ch.skill(skill).expertise < rank:
+                ch.train_skill(skill, 1)
+
+    def _dice(self):
+        """Minimum dice everywhere, with the Heretic parity check coming up
+        mixed (one odd, one even) so no Heretic event table roll interferes
+        with the career assertions."""
+        import dice
+        from decisions import heretic as heretic_mod
+        parity = itertools.cycle([1, 2])
+        return (mock.patch.object(dice, "randint", lambda a, b: a),
+                mock.patch.object(heretic_mod, "d20", lambda: next(parity)))
+
+    def _join(self, ch, career):
+        """Pick the career, pass the entry test (minimum dice, maximum Life
+        point reduction) and apply it; returns the decision."""
+        dec = D7IconicCareer()
+        self.assertIn(career, {o["id"] for o in dec.options(ch)})
+        p_randint, p_parity = self._dice()
+        with p_randint, p_parity:
+            dec.pick(ch, career)
+            choices = auto_choices(dec, ch)
+            spec = next((s for s in dec.choices(ch)
+                         if s["name"] == "lp_reduce"), None)
+            if spec:
+                choices["lp_reduce"] = spec["max"]
+            test = dec.run_test(ch, choices)
+            self.assertTrue(test["passed"], test)
+            dec.apply(ch, {"result": dec.result,
+                           "choices": auto_choices(dec, ch),
+                           "lp_spent": dec.pending_lp})
+        return dec
+
+    def test_table_matches_the_expectation_map(self):
+        careers = {c["career"]: c for c in tables.iconic_careers_heretic()}
+        self.assertEqual(set(careers) - set(self.SHARED),
+                         set(self.CULT_CAREERS))
+        apostles = {c["apostle"] for c in tables.heretic_cults()}
+        general = set(tables.dark_gifts())
+        for name, (apostle, _skills, gifts) in self.CULT_CAREERS.items():
+            with self.subTest(career=name):
+                career = careers[name]
+                self.assertIn(apostle, apostles)
+                self.assertIn(f"Heretic of {apostle}", career["prerequisites"])
+                pattern = career.get("granted_dark_gift_pattern")
+                fixed = (career.get("granted_dark_gifts")
+                         or ([career["granted_dark_gift"]]
+                             if career.get("granted_dark_gift") else []))
+                if gifts == "pattern":
+                    self.assertEqual(pattern, apostle)
+                    self.assertTrue(tables.dark_gift_pattern(apostle))
+                    self.assertEqual(fixed, [])
+                else:
+                    self.assertIsNone(pattern)
+                    self.assertEqual(fixed, gifts or [])
+                    for gift in fixed:
+                        self.assertIn(gift, general
+                                      | set(tables.dark_gift_pattern(apostle)))
+
+    def test_cult_prerequisite_filters_options(self):
+        apostles = sorted({c["apostle"] for c in tables.heretic_cults()})
+        for name, (apostle, skills, _gifts) in self.CULT_CAREERS.items():
+            with self.subTest(career=name):
+                dec = D7IconicCareer()
+                # the right cult, with the skills, is offered the career
+                ch = self._heretic(apostle, skills)
+                self.assertIn(name, {o["id"] for o in dec.options(ch)})
+                # another cult with the same skills is not
+                other = next(a for a in apostles if a != apostle)
+                ch = self._heretic(other, skills)
+                self.assertNotIn(name, {o["id"] for o in dec.options(ch)})
+                # and neither is a non-Heretic, however skilled
+                ch = strong_character("Capitol")
+                self._train(ch, skills)
+                self.assertNotIn(name, {o["id"] for o in dec.options(ch)})
+
+    def test_every_cult_career_joins(self):
+        for name, (apostle, skills, gifts) in self.CULT_CAREERS.items():
+            with self.subTest(career=name):
+                ch = self._heretic(apostle, skills)
+                rank = ch.heretic.rank
+                self._join(ch, name)
+                self.assertEqual(ch.iconic_career, name)
+                self.assertIn(name, ch.careers)
+                self.assertEqual(ch.heretic.rank, rank + 1)  # Rank up
+                career = next(c for c in tables.iconic_careers_heretic()
+                             if c["career"] == name)
+                for skill in career["mandatory skills"]:
+                    self.assertGreaterEqual(ch.skill(skill).expertise, 2)
+                granted = [g for g in ch.heretic.gifts if g != "Dark Curse"]
+                if gifts == "pattern":
+                    # the chosen Gift comes from the cult's own Pattern
+                    self.assertEqual(len(granted), 1)
+                    self.assertIn(granted[0],
+                                  tables.dark_gift_pattern(apostle))
+                elif gifts:
+                    for gift in gifts:
+                        self.assertIn(gift, ch.heretic.gifts)
+                else:
+                    self.assertEqual(granted, [])
+
+    def test_pattern_gift_spec_offers_the_cults_pattern(self):
+        for name, (apostle, skills, gifts) in self.CULT_CAREERS.items():
+            if gifts != "pattern":
+                continue
+            with self.subTest(career=name):
+                dec = D7IconicCareer()
+                ch = self._heretic(apostle, skills)
+                p_randint, p_parity = self._dice()
+                with p_randint, p_parity:
+                    dec.pick(ch, name)
+                    choices = auto_choices(dec, ch)
+                    spec = next((s for s in dec.choices(ch)
+                                 if s["name"] == "lp_reduce"), None)
+                    if spec:
+                        choices["lp_reduce"] = spec["max"]
+                    test = dec.run_test(ch, choices)
+                    self.assertTrue(test["passed"], test)
+                specs = {s["name"]: s for s in dec.choices_after_test(ch)}
+                self.assertEqual(specs["pattern_gift"]["options"],
+                                 tables.dark_gift_pattern(apostle))
+
+    def test_any_of_prerequisite_accepts_either_skill(self):
+        # the Destroyer asks for Close Combat 2 *or* Ranged Weapons 2
+        dec = D7IconicCareer()
+        ch = self._heretic("Algeroth", [("Ranged Weapons", 2)])
+        self.assertIn("Destroyer", {o["id"] for o in dec.options(ch)})
+        ch = self._heretic("Algeroth", [("Close Combat", 2)])
+        self.assertIn("Destroyer", {o["id"] for o in dec.options(ch)})
+        ch = self._heretic("Algeroth", [("Close Combat", 1),
+                                        ("Ranged Weapons", 1)])
+        self.assertNotIn("Destroyer", {o["id"] for o in dec.options(ch)})
+
+    def test_free_method_joins_a_cult_career(self):
+        from decisions import heretic
+        ch = Character(0, False, True)
+        ch.faction = "Capitol"
+        for attr in ch.attributes:
+            ch.attributes[attr] = 8
+        heretic.enter(ch, "Muawijhe", "Dark Curse")
+        self._train(ch, [("Persuade", 2), ("Willpower", 2)])
+        dec = D7IconicCareer()
+        self.assertIn("Eater of Souls", {o["id"] for o in dec.options(ch)})
+        p_randint, p_parity = self._dice()
+        with p_randint, p_parity:
+            dec.pick(ch, "Eater of Souls")
+            # the free method picks the career event instead of rolling it
+            pending = dec.pending_options(ch)
+            dec.pick_pending(ch, pending[0]["id"])
+            specs = {s["name"] for s in dec.choices(ch)}
+            self.assertIn("pattern_gift", specs)
+            dec.apply(ch, {"result": dec.result,
+                           "choices": auto_choices(dec, ch), "lp_spent": 0})
+        self.assertEqual(ch.iconic_career, "Eater of Souls")
+        self.assertEqual(ch.heretic.rank, 2)
+        granted = [g for g in ch.heretic.gifts if g != "Dark Curse"]
+        self.assertEqual(len(granted), 1)
+        self.assertIn(granted[0], tables.dark_gift_pattern("Muawijhe"))
+
+    def test_no_pattern_gift_spec_for_non_heretics(self):
+        # the data-wise join sweep picks every career for every faction; a
+        # non-Heretic must not be asked for a Pattern Gift
+        dec = D7IconicCareer()
+        ch = strong_character("Capitol")
+        p_randint, p_parity = self._dice()
+        with p_randint, p_parity:
+            dec.pick(ch, "Strain Weaver")
+            choices = auto_choices(dec, ch)
+            spec = next((s for s in dec.choices(ch)
+                         if s["name"] == "lp_reduce"), None)
+            if spec:
+                choices["lp_reduce"] = spec["max"]
+            test = dec.run_test(ch, choices)
+            self.assertTrue(test["passed"], test)
+            specs = {s["name"] for s in dec.choices_after_test(ch)}
+            self.assertNotIn("pattern_gift", specs)
+            dec.apply(ch, {"result": dec.result,
+                           "choices": auto_choices(dec, ch),
+                           "lp_spent": dec.pending_lp})
+        self.assertEqual(ch.iconic_career, "Strain Weaver")
+        self.assertEqual(ch.heretic.gifts, [])
+
+
 if __name__ == "__main__":
     unittest.main()

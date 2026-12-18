@@ -159,8 +159,11 @@ picks the faction. Currently implemented:
   character a **Heretic** of one of the five cults during education or a career,
   with the Secret Kohort talent, a first Dark Gift, Ranks 1-10+, Gifts,
   Endowments, Stigmata and Degeneration, the Positive/Negative/Recruitment
-  Heretic Event Tables, the Sacristan primary career and the Seeker and Master
-  of Rites iconic careers.
+  Heretic Event Tables, the Sacristan primary career and the twelve Heretic
+  iconic careers: Seeker, Master of Rites and the ten cult-specific careers
+  of the Apostles' chapters (Void Weaver, Frozen Soul, Destroyer,
+  Technomancer, Strain Weaver, Dark Carrier, Engineers of Corruption,
+  Reaper, Eater of Souls, Dread Shadow), each restricted to its own cult.
 
 Joining an organisation records a `Character.affiliation`; `event_faction`
 then rolls that organisation's event tables while the birth faction keeps

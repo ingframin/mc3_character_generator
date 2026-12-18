@@ -298,6 +298,15 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                               "kind": "multi", "count": min(n_awards, len(eligible)),
                               "options": eligible})
 
+        if data.get("granted_dark_gift_pattern") and heretic.is_heretic(character):
+            # a cult Iconic Career grants a Dark Gift of its Apostle's
+            # Pattern; the player names which one
+            apostle = data["granted_dark_gift_pattern"]
+            specs.append({"name": "pattern_gift",
+                          "label": f"Dark Gift from the Pattern of {apostle}",
+                          "kind": "select", "count": 1,
+                          "options": tables.dark_gift_pattern(apostle)})
+
         if data.get("may_study_art"):
             specs.append({"name": "study_art",
                           "label": "Study the Art: exchange one career talent "
@@ -340,6 +349,11 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             # grants Dark Gifts instead of talents (p. 58)
             heretic.enter_iconic(character, result.get("patron"),
                                  self._multi(choices, specs["iconic_gifts"]))
+        if career.get("granted_dark_gift_pattern") and heretic.is_heretic(character):
+            gift = self._choice(choices, "pattern_gift", specs["pattern_gift"])
+            character.heretic.gain_gift(gift)
+            character.log(f"{career['career']}: Dark Gift from the Pattern of "
+                          f"{career['granted_dark_gift_pattern']} — {gift}")
         self._apply_benefits(character, career)
         self._apply_career_record(character, career, result)
         self._apply_event(character, career, result)

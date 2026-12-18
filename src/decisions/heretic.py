@@ -309,9 +309,12 @@ def iconic_overlay(character, career: dict, result: dict) -> None:
     """A Heretic iconic career raises the Rank by one and may grant a Gift."""
     if not is_heretic(character):
         return
-    gift = career.get("granted_dark_gift")
-    if gift and gift not in character.heretic.gifts:
-        character.heretic.gain_gift(gift)
+    granted = career.get("granted_dark_gifts")
+    if granted is None and career.get("granted_dark_gift"):
+        granted = [career["granted_dark_gift"]]
+    for gift in granted or []:
+        if gift not in character.heretic.gifts:
+            character.heretic.gain_gift(gift)
     apply_phase_event(character, result)
     heretic_careers = {c["career"] for c in tables.iconic_careers_heretic()}
     if career["career"] in heretic_careers:
