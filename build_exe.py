@@ -5,8 +5,9 @@ Usage, from the repository root, with the virtual environment active:
 
     .venv\\Scripts\\python build_exe.py build
 
-The result is a standalone folder in build\\mc3-character-generator\\
-containing MC3CharacterGenerator.exe, the Python runtime and the data
+The result is a standalone folder in
+build\\mc3-character-generator-release-0.5-beta\\ containing
+MC3CharacterGenerator-release-0.5-beta.exe, the Python runtime and the data
 folders (tables, templates, assets). Zip the whole folder to distribute
 it; the .exe needs its sibling files, it is not a single-file binary.
 
@@ -23,7 +24,7 @@ sys.path.insert(0, "src")
 
 build_options = {
     "build_exe": {
-        "build_exe": "build/mc3-character-generator",
+        "build_exe": "build/mc3-character-generator-release-0.5-beta",
         # data folders are installed next to the executable; the code finds
         # them via sys.executable when frozen (see tables.app_dir)
         "include_files": [
@@ -46,14 +47,14 @@ build_options = {
 executables = [
     Executable(
         script="src/desktop_app.py",
-        target_name="MC3CharacterGenerator",
+        target_name="MC3CharacterGenerator-release-0.5-beta",
         base="gui",  # windowed application, no console
     )
 ]
 
 setup(
     name="mc3-character-generator",
-    version="0.1.0",
+    version="0.5.0b0",
     description="Mutant Chronicles 3rd edition character creation tool",
     options=build_options,
     executables=executables,
