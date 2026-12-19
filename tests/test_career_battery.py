@@ -236,6 +236,7 @@ def play_career(lp, option_id=None, overrides=None):
     specs = {s["name"]: s for s in dec.choices(ch)}
     for name, key in (("sub_career", "sub_options"),
                       ("cartel_career", "cartel_options"),
+                      ("luna_career", "luna_options"),
                       ("unemployed_career", "unemployed_options")):
         if name in specs:
             info[key] = list(specs[name]["options"])
@@ -294,6 +295,7 @@ def probe_option(ctx, option_id):
         specs = {s["name"]: s for s in dec.choices(ch)}
         for name, key in (("sub_career", "sub_options"),
                           ("cartel_career", "cartel_options"),
+                          ("luna_career", "luna_options"),
                           ("unemployed_career", "unemployed_options")):
             if name in specs:
                 info[key] = list(specs[name]["options"])
@@ -393,14 +395,18 @@ def name_matches(recorded, expected):
 
 def override_builds(info):
     """Extra builds a resolved career calls for: every sub-career variant,
-    every Cartel replacement, every allowed unemployment variant. The base
-    build already answers each spec with its first option."""
+    every Cartel replacement, every Luna replacement, every allowed
+    unemployment variant. The base build already answers each spec with its
+    first option."""
     out = []
     for variant in info.get("sub_options", [])[1:]:
         out.append(({"sub_career": variant}, f"sub_career={variant}"))
     for replacement in (info.get("cartel_options") or [])[1:]:
         out.append(({"cartel_career": replacement},
                     f"cartel={replacement}"))
+    for replacement in (info.get("luna_options") or [])[1:]:
+        out.append(({"luna_career": replacement},
+                    f"luna={replacement}"))
     for variant in info.get("unemployed_options", [])[1:]:
         out.append(({"unemployed_career": variant},
                     f"unemployed_career={variant}"))
@@ -799,6 +805,13 @@ class TestPrimaryCareerBattery(unittest.TestCase):
                             self.assertIn(overrides["cartel_career"],
                                           ch.careers)
                             self.assertEqual(ch.affiliation, "Cartel")
+                        elif "luna_career" in overrides:
+                            # a Luna replacement sets no affiliation of its
+                            # own (unlike the Cartel); the character keeps
+                            # whatever affiliation it already had
+                            self.assertIn(overrides["luna_career"],
+                                          ch.careers)
+                            self.assertNotEqual(ch.affiliation, "Luna")
                         elif "unemployed_career" in overrides:
                             self.assertIn(overrides["unemployed_career"],
                                           ch.careers)
@@ -893,6 +906,7 @@ class TestCareerUniverseCoverage(unittest.TestCase):
         cls.offered = set()
         cls.sub_variants = set()
         cls.cartel = set()
+        cls.luna = set()
         cls.unemployed = set()
         cls.result_variants = set()
         for ctx in all_contexts():
@@ -909,6 +923,7 @@ class TestCareerUniverseCoverage(unittest.TestCase):
                     continue
                 cls.sub_variants.update(info.get("sub_options") or [])
                 cls.cartel.update(info.get("cartel_options") or [])
+                cls.luna.update(info.get("luna_options") or [])
                 cls.unemployed.update(info.get("unemployed_options") or [])
                 if info.get("variant"):
                     cls.result_variants.add(info["variant"])
@@ -959,6 +974,13 @@ class TestCareerUniverseCoverage(unittest.TestCase):
                    for entry in entries
                    if entry["career"] not in self.cartel]
         self.assertEqual(missing, [], "Cartel replacements never offered")
+
+    def test_every_luna_replacement_is_reachable(self):
+        missing = [entry["career"]
+                   for entries in tables.career_variants_luna().values()
+                   for entry in entries
+                   if entry["career"] not in self.luna]
+        self.assertEqual(missing, [], "Luna replacements never offered")
 
     def test_every_bauhaus_unemployment_career_is_reachable(self):
         missing = [name for name in tables.unemployment_bauhaus()["variants"]

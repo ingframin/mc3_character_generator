@@ -3,6 +3,7 @@
 import talents
 from errors import DecisionError
 from .career_cartel import CartelCareers
+from .career_luna import LunaCareers
 from .career_tables import career_row, row_skills
 from .event_mech import apply_event_mech, apply_persecution
 from .choices import choice_value, multi_values
@@ -16,6 +17,7 @@ class CareerApplier:
     def apply(self, character, result: dict, choices: dict, specs: dict):
         row, variant = self._resolve_row(character, result, choices)
         row = CartelCareers.adopt(character, result, row, choices)
+        row = LunaCareers.adopt(character, result, row, choices)
         self._apply_attribute_bonuses(character, row)
         self._apply_skills(character, row, choices, specs)
         self._apply_talents_and_signatures(character, choices, specs)

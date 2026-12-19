@@ -87,6 +87,11 @@ def _rural_career(character, prereq: str) -> bool:
                for c in character.careers)
 
 
+def _military_or_rural_career(character, prereq: str) -> bool:
+    """'Military or Rural career': the Dark Eden Stosszahn Rider."""
+    return _military_career(character, prereq) or _rural_career(character, prereq)
+
+
 def _from_mercury(character, prereq: str) -> bool:
     # Mercury is a Heritage Hotspot location in the Capitol book
     return character.environment == "Heritage Hotspot"
@@ -217,6 +222,7 @@ RULES: tuple[Rule, ...] = (
     Rule(lambda prereq: bool(_FAME.match(prereq)), _fame),
     Rule(_equals("Military career"), _military_career),
     Rule(_equals("Rural career"), _rural_career),
+    Rule(_equals("Military or Rural career"), _military_or_rural_career),
     Rule(_equals("Pilgrim career"),
          lambda character, prereq: "Pilgrim" in character.careers),
     Rule(lambda prereq: prereq.startswith("Any of "), _any_of),

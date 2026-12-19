@@ -164,6 +164,34 @@ picks the faction. Currently implemented:
   of the Apostles' chapters (Void Weaver, Frozen Soul, Destroyer,
   Technomancer, Strain Weaver, Dark Carrier, Engineers of Corruption,
   Reaper, Eater of Souls, Dread Shadow), each restricted to its own cult.
+- **Dark Eden** — the Dark Eden source book adds eight setting-specific iconic
+  careers tied to the corporations' covert operations on Earth: **Seeker (Dark
+  Eden)** and **Watchman** (Brotherhood; the Seeker locks to a single Aspect of
+  the Art, the Watchman may study all Aspects), **Earthwatch Sentinel**
+  (Capitol, requires a Military career), **Stosszahn Rider** (Bauhaus, requires
+  a Military or Rural career), **Conquistador Corsair** (Imperial), **Void
+  Walker** (Mishima, excludes martial-arts students), **Kameleon** (Cybertronic,
+  SWI pillar only) and **Crescentian Prophet** (gated behind GM's Permission,
+  since the character generator tracks no Dark Eden regional origin). The book
+  provides no full lifepath system of its own (its p. 9 notes space constraints
+  precluded one).
+- **Luna & Freelancers** — the Luna book adds four iconic careers available to
+  any faction (Badlander and Sewerjack with no prerequisites, Badlands Ranger
+  and Internal Affairs with skill prerequisites) and primary-career
+  replacements offered when the matching core career is rolled: **Cabbie** for
+  Corporate worker, **Engineer** for Medical (first responder), **Archaeologist**
+  and **Media (PR Officer)** for Media (reporter), and the four **Luna PD**
+  careers (Criminal Intelligence, Fire and Rescue, Riot, Tactical Services
+  officers) for Police (beat cop). Unlike the Cartel, taking a Luna replacement
+  sets no affiliation. Two Luna PD careers grant two talents in the book; the
+  primary-career system grants one (noted in the data).
+- **Mutants & Heretics** — this book's mutant rules (Guardian DNA activation,
+  the Physical Mutation Table, Corruption Soak increases) are a campaign-play
+  system, not a character-creation lifepath: mutations manifest during play as
+  Guardian DNA percentage rises, not during lifepath generation. Its Heretics
+  chapter is lore and roleplaying guidance (Apostates and other heretic types);
+  the Dark Soul book already covers Heretic character creation. No new iconic
+  careers or lifepath tables are added from this book.
 
 Joining an organisation records a `Character.affiliation`; `event_faction`
 then rolls that organisation's event tables while the birth faction keeps

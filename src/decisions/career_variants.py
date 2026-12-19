@@ -5,6 +5,7 @@ import tables
 from dice import d6
 from errors import DecisionError
 from .career_cartel import CartelCareers
+from .career_luna import LunaCareers
 from .career_tables import match_career_key, roll_column, roll_in_table
 
 COLUMNS = ("A", "B", "C", "D")
@@ -44,6 +45,7 @@ class CareerVariants:
             if handler:
                 handler(character, resolved)
         CartelCareers.offer(resolved)
+        LunaCareers.offer(resolved)
 
     @staticmethod
     def _mishima(character, resolved: dict):

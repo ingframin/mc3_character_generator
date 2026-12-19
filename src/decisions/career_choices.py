@@ -7,6 +7,7 @@ from data_model import Character
 from . import heretic
 from .brotherhood import aspect_choice_spec
 from .career_cartel import CartelCareers
+from .career_luna import LunaCareers
 from .career_tables import row_skills
 from .choices import talents_for
 
@@ -26,6 +27,7 @@ class CareerChoiceSpecs:
         mech = self.result.get("event_mech") or {}
         specs = (self._sub_career_spec()
                  + CartelCareers.choice_specs(self.result)
+                 + LunaCareers.choice_specs(self.result)
                  + self._trial_outcome_spec(mech)
                  + self._unemployment_specs(character)
                  + self._choice26_spec(mech)
@@ -123,6 +125,9 @@ class CareerChoiceSpecs:
         cartel = CartelCareers.skills(self.result, "elective skills")
         elective_options = elective_options + [s for s in cartel
                                                if s not in elective_options]
+        luna = LunaCareers.skills(self.result, "elective skills")
+        elective_options = elective_options + [s for s in luna
+                                               if s not in elective_options]
         return [{"name": "elective_skills",
                  "label": "Elective skills: choose two",
                  "kind": "multi", "count": 2,
@@ -133,6 +138,9 @@ class CareerChoiceSpecs:
         cartel = talents_for(
             character, CartelCareers.skills(self.result, "mandatory skills"))
         eligible = eligible + [t for t in cartel if t not in eligible]
+        luna = talents_for(
+            character, LunaCareers.skills(self.result, "mandatory skills"))
+        eligible = eligible + [t for t in luna if t not in eligible]
         if not eligible:
             return []
         return [{"name": "talent", "label": "Select one talent",
@@ -149,6 +157,12 @@ class CareerChoiceSpecs:
                       and character.skill(s).expertise >= 1
                       and not character.skill(s).signature]
             sig_options = sig_options + cartel
+            luna = [s for s in
+                    LunaCareers.skills(self.result, "signature skill")
+                    if s not in sig_options
+                    and character.skill(s).expertise >= 1
+                    and not character.skill(s).signature]
+            sig_options = sig_options + luna
             if sig_options and len(character.signature_skills()) < \
                     Character.MAX_SIGNATURE_SKILLS:
                 return [{"name": "signature_skill",

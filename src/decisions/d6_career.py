@@ -13,6 +13,7 @@ from .base import Decision, Pickable, PresentsChoices, Rerollable, Rollable
 from .brotherhood import after_career_phase, apply_aspect_choice
 from .career_apply import CareerApplier
 from .career_cartel import CartelCareers
+from .career_luna import LunaCareers
 from .career_rolling import (CareerRoller, career_event_options,
                              pick_career_event)
 from .career_tables import career_row, career_rows, roll_column
@@ -64,6 +65,10 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         cartel = CartelCareers.continuation(character, option_id)
         if cartel is not None:
             self.result = CareerRoller.with_events(cartel, character)
+            return
+        luna = LunaCareers.continuation(character, option_id)
+        if luna is not None:
+            self.result = CareerRoller.with_events(luna, character)
             return
         if option_id.startswith("continue|"):
             self._pick_named(character, option_id[len("continue|"):],

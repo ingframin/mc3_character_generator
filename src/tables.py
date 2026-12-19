@@ -439,6 +439,12 @@ def career_variants_cartel() -> dict:
     return _load("primary_career_variants_cartel.json")
 
 
+def career_variants_luna() -> dict:
+    """Luna & Freelancers careers: rolled core career -> list of its Luna
+    replacements (Cabbie, Engineer, Archaeologist, Luna PD careers, PR Officer)."""
+    return _load("primary_career_variants_luna.json")
+
+
 def cartel_settlement() -> dict:
     """Cartel property, services, site security and micro-corp tables."""
     return _load("cartel_settlement.json")
