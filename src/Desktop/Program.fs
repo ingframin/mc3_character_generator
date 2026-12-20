@@ -174,16 +174,16 @@ module Program =
     /// Run the desktop window (Photino) wrapping the web app.
     let private runWindow () : unit =
         let app, url = startServer ()
-        // Use Photino's fluent API: property setters before the native window
-        // handle exists can lose the Load() command, resulting in a black
-        // window. The fluent methods queue initialization correctly.
-        let window =
-            (new Photino.NET.PhotinoWindow())
-                .SetTitle("Mutant Chronicles 3rd edition - Character Generator")
-                .SetWidth(1150)
-                .SetHeight(820)
-                .Center()
-                .Load(url)
+        // Photino.NET requires StartUrl to be set BEFORE WaitForClose().
+        // Load() is for navigating an already-created window; StartUrl is the
+        // initial URL the browser control navigates to on startup. Without it,
+        // WaitForClose() throws ArgumentException and the app exits silently.
+        let window = new Photino.NET.PhotinoWindow()
+        window.StartUrl <- url
+        window.Title <- "Mutant Chronicles 3rd edition - Character Generator"
+        window.Width <- 1150
+        window.Height <- 820
+        window.Centered <- true
         window.WaitForClose()
         app.StopAsync().GetAwaiter().GetResult() |> ignore
 
