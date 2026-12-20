@@ -223,7 +223,17 @@ module Program =
         | Some browserPath ->
             let psi = ProcessStartInfo()
             psi.FileName <- browserPath
-            psi.Arguments <- $"--app={url} --new-window"
+            // Use ArgumentList (not Arguments) — Arguments mangles URLs
+            // containing :// and :port separators.
+            // --user-data-dir creates an isolated profile so app mode works
+            // even when the browser is already running (otherwise the URL
+            // just opens as a tab in the existing session).
+            let profileDir =
+                Path.Combine(Path.GetTempPath(), "mc3_browser_profile")
+            Directory.CreateDirectory(profileDir) |> ignore
+            psi.ArgumentList.Add($"--user-data-dir={profileDir}")
+            psi.ArgumentList.Add($"--app={url}")
+            psi.ArgumentList.Add("--new-window")
             psi.UseShellExecute <- false
             try
                 Process.Start(psi) |> Some
@@ -242,11 +252,33 @@ module Program =
                 eprintfn $"Failed to open browser: {ex.Message}"
                 None
 
+    /// Wait until the server responds to HTTP requests (or timeout).
+    let private waitForServer (url: string) (timeoutMs: int) : bool =
+        use client = new System.Net.Http.HttpClient()
+        client.Timeout <- TimeSpan.FromMilliseconds(2000.0)
+        let sw = System.Diagnostics.Stopwatch.StartNew()
+        let mutable ready = false
+        while not ready && sw.ElapsedMilliseconds < int64 timeoutMs do
+            try
+                let resp = client.GetAsync(url).GetAwaiter().GetResult()
+                ready <- resp.IsSuccessStatusCode
+            with _ ->
+                System.Threading.Thread.Sleep(100)
+        ready
+
     /// Run the desktop app: start the server, open the browser, wait for
     /// the browser window to close, then shut down.
     let private runBrowser () : unit =
         let app, url = buildServer ()
         app.StartAsync().GetAwaiter().GetResult() |> ignore
+
+        // Wait for the server to actually accept connections before
+        // opening the browser — StartAsync returns before Kestrel is ready.
+        if not (waitForServer url 10000) then
+            eprintfn $"Server did not become ready at {url} within 10s."
+            app.StopAsync().GetAwaiter().GetResult() |> ignore
+            failwith "Server startup timeout"
+
         eprintfn $"Server listening on {url}"
 
         match openBrowser url with

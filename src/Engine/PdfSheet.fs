@@ -32,10 +32,11 @@ module PdfSheet =
     let private emptyGray = XColor.FromArgb(0x99, 0x99, 0x99)
     let private borderGray = XColor.FromArgb(0x99, 0x99, 0x99)
 
-    // Fonts
-    let private fontRegular size = new XFont("Arial", size, XFontStyleEx.Regular)
-    let private fontBold size = new XFont("Arial", size, XFontStyleEx.Bold)
-    let private fontItalic size = new XFont("Arial", size, XFontStyleEx.Italic)
+    // Fonts — use embedded Liberation Sans (metric-compatible with Arial)
+    // for consistent cross-platform rendering.
+    let private fontRegular size = new XFont(FontResolver.familyName, size, XFontStyleEx.Regular)
+    let private fontBold size = new XFont(FontResolver.familyName, size, XFontStyleEx.Bold)
+    let private fontItalic size = new XFont(FontResolver.familyName, size, XFontStyleEx.Italic)
 
     /// Build the sheet context: attributes with their skills, talents with
     /// their parent skill, and derived statistics.
@@ -112,6 +113,8 @@ module PdfSheet =
 
     /// Render the character sheet PDF. Returns the PDF as a byte array.
     let renderPdf (c: Character) : byte array =
+        // Register the embedded font resolver before creating any fonts.
+        FontResolver.register ()
         let attributes, talents, derived = sheetContext c
 
         // Pre-compute display strings

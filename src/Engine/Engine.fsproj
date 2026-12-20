@@ -17,6 +17,8 @@
     <Compile Include="Model.fs" />
     <Compile Include="Talents.fs" />
     <Compile Include="DerivedStats.fs" />
+    <!-- PDF font resolver (embedded Liberation Sans for cross-platform) -->
+    <Compile Include="FontResolver.fs" />
     <Compile Include="PdfSheet.fs" />
     <!-- Rule engines -->
     <Compile Include="Prerequisites.fs" />
@@ -78,6 +80,10 @@
 
   <ItemGroup>
     <None Include="..\..\data\tables\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="tables\" />
+    <EmbeddedResource Include="Fonts\LiberationSans-Regular.ttf" />
+    <EmbeddedResource Include="Fonts\LiberationSans-Bold.ttf" />
+    <EmbeddedResource Include="Fonts\LiberationSans-Italic.ttf" />
+    <EmbeddedResource Include="Fonts\LiberationSans-BoldItalic.ttf" />
   </ItemGroup>
 
 </Project>
