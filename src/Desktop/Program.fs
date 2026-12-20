@@ -3,22 +3,29 @@ namespace MC3.Desktop
 open System
 open System.IO
 open System.Text.Json.Nodes
+open System.Drawing
+open System.Windows.Forms
 open Giraffe
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Hosting
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
+open Microsoft.Web.WebView2.Core
 open MC3.Engine
 open MC3.Engine.Decisions
 open MC3.Web
 
 /// <summary>
-/// Desktop application: the Giraffe web app in a Photino window. Port of
-/// desktop_app.py.
+/// Desktop application: the Giraffe web app in a native WinForms window
+/// hosting a WebView2 controller. Port of desktop_app.py.
 ///
 /// This is an alternative to running the web app in a normal browser: the
-/// server starts on a free port and opens in a Photino window without an
-/// address bar; closing the window shuts the application down.
+/// server starts on a free port and opens in a borderless WebView2 window
+/// without an address bar; closing the window shuts the application down.
+///
+/// Uses the raw CoreWebView2Controller (not the WinForms WebView2 control)
+/// because the control wrapper and Photino.NET both fail to render on some
+/// Windows 11 Insider builds (black window). The raw controller works.
 ///
 /// --selftest drives a complete character through the engine (the same commands
 /// the web routes issue), without opening any window — the cheapest full-stack
@@ -141,7 +148,7 @@ module Program =
         $"selftest OK: {name}, faction {faction}, age {c.age}, careers: {careers}"
 
     // ------------------------------------------------------------------
-    // Photino window hosting the web app
+    // WebView2 window hosting the web app
     // ------------------------------------------------------------------
 
     /// A free TCP port on the loopback interface.
@@ -152,8 +159,8 @@ module Program =
         listener.Stop()
         port
 
-    /// Build and start the web app on a free port; returns (app, url).
-    let private startServer () : WebApplication * string =
+    /// Build the web app on a free port without starting it; returns (app, url).
+    let private buildServer () : WebApplication * string =
         let port = freePort ()
         let url = $"http://127.0.0.1:{port}"
         let builder = WebApplication.CreateBuilder()
@@ -168,26 +175,85 @@ module Program =
                     RequestPath = "/assets"))
             |> ignore
         app.UseGiraffe(Routes.webApp true) |> ignore
-        app.StartAsync().GetAwaiter().GetResult() |> ignore
         app, url
 
-    /// Run the desktop window (Photino) wrapping the web app.
+    /// Run the desktop window (WinForms + WebView2) wrapping the web app.
     let private runWindow () : unit =
-        let app, url = startServer ()
-        // Photino.NET requires StartUrl to be set BEFORE WaitForClose().
-        // Load() is for navigating an already-created window; StartUrl is the
-        // initial URL the browser control navigates to on startup. Without it,
-        // WaitForClose() throws ArgumentException and the app exits silently.
-        let window = new Photino.NET.PhotinoWindow()
-        window.StartUrl <- url
-        window.Title <- "Mutant Chronicles 3rd edition - Character Generator"
-        window.Width <- 1150
-        window.Height <- 820
-        window.Centered <- true
-        window.WaitForClose()
-        app.StopAsync().GetAwaiter().GetResult() |> ignore
+        let app, url = buildServer ()
+        // Start the server without blocking the main thread.
+        app.StartAsync() |> ignore
+
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(false)
+        use form = new Form()
+        form.Text <- "Mutant Chronicles 3rd edition - Character Generator"
+        form.Width <- 1150
+        form.Height <- 820
+        form.StartPosition <- FormStartPosition.CenterScreen
+
+        let mutable controller : CoreWebView2Controller option = None
+        let mutable closing = false
+
+        let initWebView () =
+            task {
+                try
+                    let userDataFolder =
+                        Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            "mc3_character_generator",
+                            "webview2_profile")
+                    Directory.CreateDirectory(userDataFolder) |> ignore
+                    let! env =
+                        CoreWebView2Environment.CreateAsync(
+                            browserExecutableFolder = null,
+                            userDataFolder = userDataFolder,
+                            options = CoreWebView2EnvironmentOptions())
+                    // Bail out if the form started closing during init
+                    if closing then return ()
+                    let! ctrl =
+                        env.CreateCoreWebView2ControllerAsync(form.Handle)
+                    if closing then
+                        ctrl.Close()
+                        return ()
+                    controller <- Some ctrl
+                    ctrl.Bounds <- Rectangle(0, 0, form.ClientSize.Width, form.ClientSize.Height)
+                    ctrl.IsVisible <- true
+                    ctrl.CoreWebView2.Navigate(url)
+                with ex ->
+                    if not closing then
+                        MessageBox.Show(
+                            $"Failed to initialize WebView2:\n{ex.Message}\n\n" +
+                            "Make sure the Microsoft Edge WebView2 Runtime is installed.",
+                            "WebView2 Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error)
+                        |> ignore
+                        form.Close()
+            }
+            |> ignore
+
+        form.Shown.Add(fun _ -> initWebView ())
+        form.Resize.Add(fun _ ->
+            if not closing then
+                match controller with
+                | Some ctrl ->
+                    ctrl.Bounds <- Rectangle(0, 0, form.ClientSize.Width, form.ClientSize.Height)
+                | None -> ())
+        // Close the controller while the handle is still valid (FormClosing,
+        // not FormClosed — the HWND is already destroyed by FormClosed).
+        form.FormClosing.Add(fun _ ->
+            closing <- true
+            controller |> Option.iter (fun ctrl ->
+                try ctrl.Close() with _ -> ())
+            controller <- None)
+        // Stop the server without blocking the UI thread.
+        form.FormClosed.Add(fun _ ->
+            app.StopAsync() |> ignore)
+
+        Application.Run(form)
 
     [<EntryPoint>]
+    [<STAThread>]
     let main args =
         if args |> Array.contains "--selftest" then
             let result = selftest ()
