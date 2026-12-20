@@ -1,0 +1,54 @@
+[
+  {
+    "career": "Badlander",
+    "faction": "Luna",
+    "prerequisites": [],
+    "difficulty": 1,
+    "mandatory skills": ["Observation", "Survival", "Resistance"],
+    "elective skills": ["Persuade", "Stealth", "Willpower"],
+    "signature skill": ["Survival", "Resistance", "Stealth", "Willpower"],
+    "talents": "Two talents from Survival, Resistance or Willpower",
+    "earnings": 1,
+    "equipment": ["Dagger", "Ronin handgun", "survival kit", "ragtag but functional clothing"],
+    "special": "Badlanders are the folk who cling to life outside the main settlements of Luna. (Luna & Freelancers source book, p. 73.)"
+  },
+  {
+    "career": "Sewerjack",
+    "faction": "Luna",
+    "prerequisites": [],
+    "difficulty": 1,
+    "mandatory skills": ["Ranged Weapons", "Resistance", "Stealth"],
+    "elective skills": ["Close Combat", "Observation", "Resistance"],
+    "signature skill": ["Close Combat", "Observation", "Ranged Weapons", "Stealth"],
+    "talents": "Two talents from Close Combat, Observation, Ranged Weapons or Stealth",
+    "earnings": 2,
+    "equipment": ["Piranha handgun", "torch", "radio", "gas mask"],
+    "special": "Sewerjacks patrol the subterranean regions beneath Luna City, flushing out heretics, criminals and mutants. (Luna & Freelancers source book, p. 73.)"
+  },
+  {
+    "career": "Badlands Ranger",
+    "faction": "Luna",
+    "prerequisites": ["Survival Expertise 1"],
+    "difficulty": 2,
+    "mandatory skills": ["Animal Handling", "Ranged Weapons", "Survival"],
+    "elective skills": ["Resistance", "Stealth", "Willpower"],
+    "signature skill": ["Animal Handling", "Ranged Weapons", "Survival", "Willpower"],
+    "talents": "Two talents from Animal Handling, Ranged Weapons or Survival",
+    "earnings": 3,
+    "equipment": ["Piranha handgun", "M50 assault rifle", "Badlands horse", "survival kit", "Badlands Ranger badge", "armoured trench coat"],
+    "special": "Badlands Rangers are lawmen who operate alone in the wilderness outside Luna City, picking up fugitives. (Luna & Freelancers source book, p. 110.)"
+  },
+  {
+    "career": "Internal Affairs",
+    "faction": "Luna",
+    "prerequisites": ["Observation Expertise 1"],
+    "difficulty": 2,
+    "mandatory skills": ["Observation", "Thievery", "Willpower"],
+    "elective skills": ["Persuade", "Ranged Weapons", "Stealth"],
+    "signature skill": ["Observation", "Persuade", "Thievery", "Willpower"],
+    "talents": "Two talents from Observation, Persuade and Thievery",
+    "earnings": 3,
+    "equipment": ["Piranha handgun", "radio", "Luna PD Internal Affairs badge", "surveillance kit", "armoured trench coat"],
+    "special": "Internal Affairs officers root out corruption and taint within Luna PD itself. (Luna & Freelancers source book, p. 110.)"
+  }
+]

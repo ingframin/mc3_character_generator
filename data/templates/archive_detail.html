@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>Archive: {{ row.name }} - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+
+        <main class="page">
+
+            <h1>Archived character{% if row.name %} &mdash; {{ row.name }}{% endif %}</h1>
+            <p class="statusbar">
+                Archived {{ row.created_at }}{% if row.updated_at != row.created_at %} (edited {{ row.updated_at }}){% endif %}
+                | {% if row.done %}<b>Character complete.</b>{% else %}<b>Character was still in progress.</b>{% endif %}
+                | <a href="{{ url_for('archive.list') }}">Back to archive</a>
+                | <a href="{{ url_for('archive.stats') }}">Statistics</a>
+                | <a href="{{ url_for('archive.export_json', cid=row.id) }}" hx-boost="false">Export as JSON</a>
+                | <a href="{{ url_for('archive.export_pdf', cid=row.id) }}" hx-boost="false">Export as PDF</a>
+            </p>
+            <div class="actions options-grid">
+            <form method="POST" action="{{ url_for('archive.load', cid=row.id) }}">
+                <button type="submit">Load into editor</button>
+            </form>
+            <form method="POST" action="{{ url_for('archive.delete', cid=row.id) }}"
+                  onsubmit="return confirm('Delete archived character {{ row.name | replace("'", "") }}?');">
+                <button type="submit">Delete</button>
+            </form>
+            </div>
+            {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+            <h2>Overview</h2>
+            <table class="sheet">
+                <tr><th>Faction</th><td>{{ c.faction or '-' }}</td>
+                    <th>Heritage</th><td>{{ c.heritage or '-' }}</td></tr>
+                <tr><th>Social status</th><td>{{ c.social_status or '-' }}</td>
+                    <th>Earnings rating</th><td>{{ c.earnings_rating }}</td></tr>
+                <tr><th>Education</th><td>{{ c.education or '-' }}</td>
+                    <th>Environment</th><td>{{ c.environment or '-' }}</td></tr>
+                <tr><th>Age</th><td>{{ c.age }}</td>
+                    <th>Life points</th><td>{{ c.life_points }}</td></tr>
+                <tr><th>Chronicle points</th><td>{{ c.chronicle_points }}</td>
+                    <th>Assets</th><td>{{ derived.assets }}</td></tr>
+                <tr><th>Careers</th><td colspan="3">{{ c.careers | join(', ') or '-' }}</td></tr>
+                {% if c.iconic_career %}
+                <tr><th>Iconic career</th><td colspan="3">{{ c.iconic_career }}</td></tr>
+                {% endif %}
+                <tr><th>Tags</th><td colspan="3">{{ row.tags or '-' }}</td></tr>
+                <tr><th>Archive notes</th><td colspan="3">{{ row.notes or '-' }}</td></tr>
+            </table>
+
+            <h2>Attributes</h2>
+            <table class="sheet">
+                {% for name, value in c.attributes.items() %}
+                <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+            </table>
+
+            <h2>Derived stats</h2>
+            <table class="sheet">
+                <tr><th>Ranged damage bonus</th><td>+{{ derived.ranged_bonus }}</td></tr>
+                <tr><th>Close combat damage bonus</th><td>+{{ derived.close_combat_bonus }}</td></tr>
+                <tr><th>Influence</th><td>+{{ derived.influence }}</td></tr>
+                <tr><th>Mental wounds</th><td>{{ derived.mental_wounds }}</td></tr>
+                <tr><th>Wounds (head/torso/arms/legs)</th>
+                    <td>{{ derived.wounds.head }}/{{ derived.wounds.torso }}/{{ derived.wounds.arms }}/{{ derived.wounds.legs }}</td></tr>
+                <tr><th>Serious / critical wounds</th>
+                    <td>{{ derived.wounds.serious }} / {{ derived.wounds.critical }}</td></tr>
+            </table>
+
+            <h2>Skills</h2>
+            <table class="sheet">
+                <tr><th>Skill</th><th>Expertise</th><th>Focus</th><th>Signature</th></tr>
+                {% for s in row.skills %}
+                <tr><td>{{ s.skill }}</td><td>{{ s.expertise }}</td><td>{{ s.focus }}</td>
+                    <td>{% if s.signature %}Yes{% endif %}</td></tr>
+                {% endfor %}
+            </table>
+
+            <h2>Talents</h2>
+            <p>{{ row.talents | join(', ') or '-' }}</p>
+
+            <h2>Languages</h2>
+            <p>{{ c.languages | join(', ') or '-' }}</p>
+
+            <h2>Equipment</h2>
+            <ul>{% for item in c.equipment %}<li>{{ item }}</li>{% endfor %}</ul>
+
+            <h2>Traits</h2>
+            <p>{{ c.traits | join(', ') or '-' }}</p>
+
+            {% if c.relationship %}
+            <h2>Relationship</h2>
+            <p>{{ c.relationship }}</p>
+            {% endif %}
+
+            <h2>Background / events</h2>
+            <ul>{% for entry in c.background %}<li>{{ entry }}</li>{% endfor %}</ul>
+
+            <h2>Edit</h2>
+            <p class="muted">Skills, talents and the lifepath itself are changed by
+            loading the character into the editor and archiving it again; here the
+            descriptive fields can be edited directly.</p>
+            <form method="POST" action="{{ url_for('archive.edit', cid=row.id) }}" class="edit-form">
+                <div class="choice"><label><b>Name</b></label><br>
+                    <input type="text" name="name" size="50" value="{{ saved.get('name', row.name) }}"></div>
+                <div class="choice"><label><b>Tags</b> (comma-separated, searchable)</label><br>
+                    <input type="text" name="tags" size="50" value="{{ saved.get('tags', row.tags) }}"></div>
+                <div class="choice"><label><b>Notes</b></label><br>
+                    <textarea name="notes" rows="3" cols="60">{{ saved.get('notes', row.notes) }}</textarea></div>
+                <div class="choice"><label><b>Faction</b></label>
+                    <input type="text" name="faction" size="30" value="{{ saved.get('faction', row.faction or '') }}">
+                    <label class="inline"><b>Affiliation</b></label>
+                    <input type="text" name="affiliation" size="30" value="{{ saved.get('affiliation', row.affiliation or '') }}"></div>
+                <div class="choice"><label><b>Heritage</b></label>
+                    <input type="text" name="heritage" size="30" value="{{ saved.get('heritage', row.heritage or '') }}">
+                    <label class="inline"><b>Social status</b></label>
+                    <input type="text" name="social_status" size="30" value="{{ saved.get('social_status', row.social_status or '') }}"></div>
+                <div class="choice"><label><b>Education</b></label>
+                    <input type="text" name="education" size="30" value="{{ saved.get('education', row.education or '') }}">
+                    <label class="inline"><b>Environment</b></label>
+                    <input type="text" name="environment" size="30" value="{{ saved.get('environment', row.environment or '') }}"></div>
+                <div class="choice"><label><b>Iconic career</b></label>
+                    <input type="text" name="iconic_career" size="30" value="{{ saved.get('iconic_career', row.iconic_career or '') }}"></div>
+                <div class="choice">
+                    <label class="inline"><b>Age</b></label>
+                    <input type="number" name="age" min="0" max="999" value="{{ saved.get('age', row.age) }}">
+                    <label class="inline"><b>Life points</b></label>
+                    <input type="number" name="life_points" min="0" max="99" value="{{ saved.get('life_points', row.life_points) }}">
+                    <label class="inline"><b>Chronicle points</b></label>
+                    <input type="number" name="chronicle_points" min="0" max="999" value="{{ saved.get('chronicle_points', row.chronicle_points) }}">
+                    <label class="inline"><b>Earnings rating</b></label>
+                    <input type="number" name="earnings_rating" min="0" max="99" value="{{ saved.get('earnings_rating', row.earnings_rating) }}">
+                </div>
+                <button type="submit">Save changes</button>
+            </form>
+        </main>
+    </body>
+</html>

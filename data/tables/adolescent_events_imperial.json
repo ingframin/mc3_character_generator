@@ -1,0 +1,325 @@
+[
+  {
+    "roll": 2,
+    "event": "Disowned: You, or a member of your immediate family, stand accused of a horrific crime against your clan. Whether true or not, your family’s name is tarnished.",
+    "traits": "Shunned",
+    "effects": "Reduce Social Standing to 1.",
+    "mech": {
+      "trait": "Shunned",
+      "imperial_standing": {
+        "set": 1
+      }
+    }
+  },
+  {
+    "roll": 3,
+    "event": "Genetic Defect: A bizarre genetic quirk marks you as different from those around you.",
+    "traits": "Freak",
+    "effects": "What strange little thing can you do? It should not provide any skill benefit. The defect increases the difficulty of Command, Lifestyle, and Persuade tests amongst people who have seen your bizarre quirk.",
+    "mech": {
+      "trait": "Freak"
+    }
+  },
+  {
+    "roll": 4,
+    "event": "Disabled: A terrible accident in your childhood left you impaired.",
+    "traits": "Disabled",
+    "effects": "All movement related skill tests are one difficulty level harder, but you have gained a strong will. All Mental Strength tests are one difficulty level lower, to a minimum of 1.",
+    "mech": {
+      "trait": "Disabled"
+    }
+  },
+  {
+    "roll": 5,
+    "event": "Diseased: A childhood illness forever plagues you.",
+    "traits": "Sickly",
+    "effects": "The illness is treatable, but incurable. Each day you require one dose of medicine (Restriction 1, Cost 4) or you have one fewer Serious Wound box and one fewer Critical Wound box than normal that day.",
+    "mech": {
+      "trait": "Sickly"
+    }
+  },
+  {
+    "roll": 6,
+    "event": "Switched at Birth: You were born to the core family but exchanged at birth for the child of an affiliated family.",
+    "traits": "Unknown Legacy",
+    "effects": "If you are already a member of your clan’s core family, you were raised amongst an affiliated family instead: reduce Social Standing and Earnings Rating to those of an unnamed affiliated family. If you are not core family, it turns out you actually are. Either way you do not know your true heritage; should it be proven, your Social Standing and Earnings increase to a minimum of those of your clan’s core family.",
+    "mech": {
+      "trait": "Unknown Legacy",
+      "imperial_switched_at_birth": true
+    }
+  },
+  {
+    "roll": 7,
+    "event": "Serious Crime Committed: Guilty or not, you were implicated in a serious crime and convicted of it.",
+    "traits": "Criminal Record",
+    "effects": "Spend 1d6 years in juvenile detention before starting your first career. Gain a Criminal Record.",
+    "mech": {
+      "trait": "Criminal Record",
+      "imperial_criminal_record": true,
+      "age_extra_dice": 1
+    }
+  },
+  {
+    "roll": 8,
+    "event": "Minor Crime Committed: You were convicted of a minor crime.",
+    "traits": "Criminal Record",
+    "effects": "Spend one year in juvenile detention before starting your first career. Gain a Criminal Record.",
+    "mech": {
+      "trait": "Criminal Record",
+      "imperial_criminal_record": true,
+      "age_flat": 1
+    }
+  },
+  {
+    "roll": 9,
+    "event": "Criminal in the Family: A close relative was in prison during your childhood.",
+    "traits": "Connected to Criminals",
+    "effects": "You may freely choose the Criminal Primary Career. You are often a suspect in police enquiries: all Persuade tests made with security or law enforcement are one step more difficult. You gain your criminal relative as an ally.",
+    "mech": {
+      "trait": "Connected to Criminals",
+      "free_career": "Criminal"
+    }
+  },
+  {
+    "roll": 10,
+    "event": "A Lot of Fights: Violence is a universal language, and you are fluent in it.",
+    "traits": "Bully or Doesn’t Like Bullies",
+    "effects": "During the first round of a combat, so long as the enemy does not have surprise, you may take an Exploit Weakness action as a Restricted Action.",
+    "mech": {
+      "trait": "Bully or Doesn’t Like Bullies"
+    }
+  },
+  {
+    "roll": 11,
+    "event": "Allergic Reaction: Your body is intolerant of a number of chemical substances.",
+    "traits": "Industrial Hay Fever",
+    "effects": "All Resistance tests for artificial substances are increased by one level of difficulty. Coagulant provides no bonuses to Treatment or Medicine tests when used on you.",
+    "mech": {
+      "trait": "Industrial Hay Fever"
+    }
+  },
+  {
+    "roll": 12,
+    "event": "Orphaned: Your parents died in a mysterious accident, and you were sent to an orphanage.",
+    "traits": "All By Yourself",
+    "effects": "Reduce your Social Standing by one, to a minimum of zero (or to a minimum of 2 if you are from a Core Family). You gain 1d6 assets when you turn 20, from an estate left to you.",
+    "mech": {
+      "trait": "All By Yourself",
+      "imperial_standing": {
+        "delta": -1,
+        "min": 0,
+        "core_min": 2
+      },
+      "assets_dice": 1
+    }
+  },
+  {
+    "roll": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "event": "Roll on your Clan’s Adolescent Event Table",
+    "effects": "Roll 1d6 on the Adolescence Events Table of your clan."
+  },
+  {
+    "roll": 21,
+    "event": "Gifted Student: Your talent at your studies brought you to the attention of a leading academic.",
+    "traits": "The Jealousy of Others",
+    "effects": "You gain an ally in the form of a leading academic in a particular field you excel at, and may freely choose the Academic Primary Career. However, you also gain a rival in the form of someone jealous of your accomplishments.",
+    "mech": {
+      "trait": "The Jealousy of Others",
+      "free_career": "Academic (researcher)"
+    }
+  },
+  {
+    "roll": 22,
+    "event": "Revealed a Traitor: Your actions – deliberately or inadvertently – revealed a traitor, or the plans of another faction.",
+    "traits": "An Enemy’s Revenge",
+    "effects": "Randomly determine a faction to be the one behind the traitor’s activities. Gain someone in that faction as an enemy. Your success means you get better job opportunities than most: increase your Earnings Rating by one.",
+    "mech": {
+      "trait": "An Enemy’s Revenge",
+      "earnings": 1
+    }
+  },
+  {
+    "roll": 23,
+    "event": "Superb Senses: You have extremely sharp senses, and a knack for spotting trouble.",
+    "traits": "Cautious",
+    "effects": "When determining surprise at the start of a combat, you may re-roll 1d20 on your Observation test.",
+    "mech": {
+      "trait": "Cautious"
+    }
+  },
+  {
+    "roll": 24,
+    "event": "Strong-Willed: Unending disputes with your parents, employers, or your customers have hardened your determination.",
+    "traits": "Stubborn to a Fault",
+    "effects": "You may re-roll 1d20 on any Willpower test.",
+    "mech": {
+      "trait": "Stubborn to a Fault"
+    }
+  },
+  {
+    "roll": 25,
+    "event": "Obsessive Fan: You know way too much about something.",
+    "traits": "Obsessive",
+    "effects": "Gain one Momentum on Education tests to know things about your obsessive topic.",
+    "mech": {
+      "trait": "Obsessive"
+    }
+  },
+  {
+    "roll": 26,
+    "event": "Grass: You helped solve a serious crime. You have a contact in the Gendarmerie.",
+    "traits": "Snitch",
+    "effects": "If you ever gain a Criminal Record, you may reduce your Earnings Rating by one to remove it. Social tests with this contact are one difficulty level lower.",
+    "mech": {
+      "trait": "Snitch"
+    }
+  },
+  {
+    "roll": 27,
+    "event": "Contact Within Another Clan: A friend at school has influence within his own clan. You kept in touch.",
+    "traits": "Social Butterfly",
+    "effects": "You have a contact within the core family of another clan. Roll on the Clan Table to determine which; any result of your own clan indicates that the contact is in another family within the clan.",
+    "mech": {
+      "trait": "Social Butterfly"
+    }
+  },
+  {
+    "roll": 28,
+    "event": "Contact Within The Brotherhood: An old friend of yours joined the Brotherhood. You have endeavoured to stay in contact.",
+    "traits": "Pious",
+    "effects": "You have a contact within the Brotherhood. Roll 1d6 to determine which Directorate the contact is in: 1 – Mystics, 2 – Inquisition, 3-4 – The Mission, 5-6 – The Administration.",
+    "mech": {
+      "trait": "Pious"
+    }
+  },
+  {
+    "roll": 29,
+    "event": "Contact Within Another Corporation: You made a friend from another corporation when you were younger.",
+    "traits": "Well-Travelled",
+    "effects": "You have a contact within a random corporation. Roll on the Heritage Table to determine which corporation, re-rolling results of Imperial and Cybertronic.",
+    "mech": {
+      "trait": "Well-Travelled"
+    }
+  },
+  {
+    "roll": 30,
+    "event": "Inheritance: A relative leaves you money in their will.",
+    "traits": "Annoying Family",
+    "effects": "Gain 1d6 assets at age 20, as long as you do not get a Criminal Record before then.",
+    "mech": {
+      "trait": "Annoying Family",
+      "assets_dice": 1
+    }
+  },
+  {
+    "roll": 31,
+    "event": "Friends in Low Places: You spent a lot of time with the wrong people, and they taught you how to survive on the street.",
+    "traits": "Bad Company",
+    "effects": "You are comfortable around low-lifes and know how to communicate with them. Gain a free Momentum on successful Social tests with criminals, gang members, or people with Social Status 0 or 1. Alternatively, gain a criminal contact.",
+    "mech": {
+      "trait": "Bad Company"
+    }
+  },
+  {
+    "roll": 32,
+    "event": "Top Of Your Class: You were highly proficient in your studies, which makes you highly desirable by employers.",
+    "traits": "Egotistical",
+    "effects": "You may roll twice when determining your Primary Career and choose either of the two results. If you are using entirely point-buy character creation, you may reduce the Life point cost of your first career by one, to a minimum of zero.",
+    "mech": {
+      "trait": "Egotistical"
+    }
+  },
+  {
+    "roll": 33,
+    "event": "Addiction: There is something you cannot get enough of. What is it? You will take risks to satisfy your craving.",
+    "traits": "Addict",
+    "effects": "Availability tests for procuring your addiction are Difficulty 1.",
+    "mech": {
+      "trait": "Addict"
+    }
+  },
+  {
+    "roll": 34,
+    "event": "Foil a Plot: You managed to prevent harm coming to your clan.",
+    "traits": "Noteworthy",
+    "effects": "Raise your Social Standing by one.",
+    "mech": {
+      "trait": "Noteworthy",
+      "imperial_standing": {
+        "delta": 1
+      }
+    }
+  },
+  {
+    "roll": 35,
+    "event": "Influential Godparent: Your godparent has connections everywhere, and they are willing to use them on your behalf.",
+    "traits": "Name-Dropping",
+    "effects": "You may roll twice when determining your Primary Career and choose one of the results. If you are using entirely point-buy character creation, you may reduce the Life point cost of your first career by one, to a minimum of zero. Further, because you get a better job than most, increase your Earnings Rating by one.",
+    "mech": {
+      "trait": "Name-Dropping",
+      "earnings": 1
+    }
+  },
+  {
+    "roll": 36,
+    "event": "Heir Apparent: You are named the heir to your family, once the current head of the family dies.",
+    "traits": "Weight of Responsibility",
+    "effects": "Your Social Standing increases by one, and once the current head of the family dies, you increase your Earnings Rating by one as well. However, you also become the primary target of the family’s enemies, and decisions about the family fall to you.",
+    "mech": {
+      "trait": "Weight of Responsibility",
+      "imperial_standing": {
+        "delta": 1
+      }
+    }
+  },
+  {
+    "roll": 37,
+    "event": "Experimental Subject: You volunteered for a complex medical experiment that you do not entirely understand. You can do something strange, but you are sworn to secrecy about it.",
+    "traits": "Mutant",
+    "effects": "Pick the top talent of any skill tree. You can pay a Chronicle point to use this ability; however you take a D2 mental assault afterwards from the pain it causes.",
+    "mech": {
+      "trait": "Mutant",
+      "mutant_talent": true
+    }
+  },
+  {
+    "roll": 38,
+    "event": "Lottery Win: You won a massive prize, sufficient to make you independently wealthy.",
+    "traits": "Money Solves All Problems",
+    "effects": "Increase your Earnings Rating by two, and gain ten additional assets. You also gain the attention of distant relatives who only show up to borrow money.",
+    "mech": {
+      "trait": "Money Solves All Problems",
+      "earnings": 2,
+      "assets": 10
+    }
+  },
+  {
+    "roll": 39,
+    "event": "Hardened by the Frontier: A life in the colonies can be hard, and you had the worst of it. The punishing life or training has given you a strong body.",
+    "traits": "Unsympathetic to the weak",
+    "effects": "Take your wounds from the next best row in the wounds table.",
+    "mech": {
+      "trait": "Unsympathetic to the weak",
+      "wounds_row_shift": 1
+    }
+  },
+  {
+    "roll": 40,
+    "event": "Mutation: You are changing, you can feel it. There has been something going on inside your body since you were a kid; you have these odd dreams, and one thing about you is different from other people.",
+    "traits": "Mutant",
+    "effects": "Pick the top talent of any skill tree. You can pay a Chronicle point to use this ability. Describe how your mutant heritage allows you to do this.",
+    "mech": {
+      "trait": "Mutant",
+      "mutant_talent": true
+    }
+  }
+]

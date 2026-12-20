@@ -1,0 +1,45 @@
+[
+  {
+    "roll": [2],
+    "status": "Those Who Gather",
+    "Attribute Bonus": ["Physique", "Strength"],
+    "skills": ["Survival"],
+    "earnings": 1
+  },
+  {
+    "roll": [3, 4, 5],
+    "status": "Those Who Renew",
+    "Attribute Bonus": ["Physique", "Intelligence"],
+    "skills": ["Mechanics"],
+    "earnings": 1
+  },
+  {
+    "roll": [6, 7, 8],
+    "status": "Those Who Preserve",
+    "Attribute Bonus": ["Physique", "Mental Strength"],
+    "skills": ["Close Combat"],
+    "earnings": 2
+  },
+  {
+    "roll": [9, 10],
+    "status": "Those Who Organise",
+    "Attribute Bonus": ["Awareness", "Personality"],
+    "skills": ["Observation"],
+    "earnings": 2
+  },
+  {
+    "roll": [11],
+    "status": "Those Who Govern",
+    "Attribute Bonus": ["Intelligence", "Personality"],
+    "skills": ["Education"],
+    "earnings": 2,
+    "household": true
+  },
+  {
+    "roll": [12],
+    "status": "Those Who Counsel",
+    "Attribute Bonus": ["Mental Strength", "Personality"],
+    "skills": ["Persuade"],
+    "earnings": 3
+  }
+]

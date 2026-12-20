@@ -1,0 +1,256 @@
+{
+  "careers": {
+    "Disciple": {
+      "career": "Disciple",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 0, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education"],
+      "elective skills": [],
+      "signature skill": ["Education"],
+      "talents": ["Select one talent from any skill the character possesses"],
+      "equipment": ["Robes"],
+      "earnings": 0,
+      "note": "Brothers without fitting duties enter a period of study and contemplation: Education and any one other skill, one elective skill of the player's choice. Taking it in the first or second Career Phase regains one Life point, as with the Unemployed career."
+    },
+    "Qualifier": {
+      "career": "Qualifier",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+      "mandatory skills": ["Insight", "Observation", "Persuade"],
+      "elective skills": ["Close Combat", "Mysticism", "Ranged Weapons"],
+      "signature skill": ["Athletics", "Close Combat", "Observation", "Persuade"],
+      "talents": ["Select one talent from any skill the character possesses"],
+      "equipment": ["Armoured vestments", "Light civilian shoulder pads", "Dagger"],
+      "earnings": 0,
+      "note": "Qualifiers serve as students and apprentices to Inquisitors: combat-trained, but they seldom enter the field. Some particularly gifted Qualifiers enter the field as Revisors."
+    },
+    "Pilgrim Protector": {
+      "career": "Pilgrim Protector",
+      "attribs": {"Strength": 1, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Ranged Weapons", "Stealth", "Willpower"],
+      "elective skills": ["Acrobatics", "Athletics", "Close Combat"],
+      "signature skill": ["Close Combat", "Ranged Weapons", "Stealth", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Armoured vestments", "combat helmet", "medium military shoulder pads", "Sanctus AC-19 Volcano assault rifle"],
+      "earnings": 0
+    },
+    "Pilgrim Scholar": {
+      "career": "Pilgrim Scholar",
+      "attribs": {"Strength": 0, "Physique": 1, "Agility": 0, "Awareness": 2, "Coordination": 1, "Intelligence": 3, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education", "Sciences", "Willpower"],
+      "elective skills": ["Linguistics", "Mysticism", "Persuade"],
+      "signature skill": ["Education", "Linguistics", "Mysticism", "Sciences"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Personal laboratory or personal library (Education, Linguistics, or Mysticism)"],
+      "earnings": 0
+    },
+    "Pilgrim Machinist": {
+      "career": "Pilgrim Machinist",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Education", "Mechanics", "Willpower"],
+      "elective skills": ["Observation", "Sciences", "Mysticism"],
+      "signature skill": ["Education", "Mechanics", "Mysticism", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Advanced repair kit"],
+      "earnings": 0
+    },
+    "Brotherhood Trooper": {
+      "career": "Brotherhood Trooper",
+      "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Close Combat", "Ranged Weapons", "Willpower"],
+      "elective skills": ["Acrobatics", "Athletics", "Survival"],
+      "signature skill": ["Athletics", "Close Combat", "Ranged Weapons", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Believer Armour", "Sanctus AC-19 Volcano assault rifle"],
+      "earnings": 0
+    },
+    "Paladin": {
+      "career": "Paladin",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+      "mandatory skills": ["Athletics", "Observation", "Persuade"],
+      "elective skills": ["Insight", "Ranged Weapons", "Willpower"],
+      "signature skill": ["Athletics", "Insight", "Persuade", "Ranged Weapons"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Armoured vestments", "light military shoulder pads", "Sanctus MP-21 Nemesis handgun"],
+      "earnings": 0
+    },
+    "Archangel": {
+      "career": "Archangel",
+      "attribs": {"Strength": 0, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 3, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Heavy Weapons", "Ranged Weapons", "Pilot"],
+      "elective skills": ["Mechanics", "Mysticism", "Willpower"],
+      "signature skill": ["Heavy Weapons", "Mysticism", "Pilot", "Willpower"],
+      "talents": ["Select one talent from the Aspect of Mentalism talent tree"],
+      "equipment": ["Ballistic nylon flight suit", "Piranha handgun"],
+      "earnings": 0
+    },
+    "Valkyrie": {
+      "career": "Valkyrie",
+      "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 1, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Acrobatics", "Close Combat", "Mysticism"],
+      "elective skills": ["Persuade", "Ranged Weapons", "Willpower"],
+      "signature skill": ["Acrobatics", "Close Combat", "Mysticism", "Persuade"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Valkyrie combat armour", "Castigator power spear", "P-60 Punisher handgun"],
+      "earnings": 0
+    },
+    "Scribe": {
+      "career": "Scribe",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 3, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education", "Linguistics", "Observation"],
+      "elective skills": ["Insight", "Mysticism", "Willpower"],
+      "signature skill": ["Education", "Insight", "Linguistics", "Mysticism"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Robes", "media kit"],
+      "earnings": 0
+    },
+    "Archivist": {
+      "career": "Archivist",
+      "attribs": {"Strength": 0, "Physique": 1, "Agility": 0, "Awareness": 3, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education", "Insight", "Observation"],
+      "elective skills": ["Linguistics", "Mysticism", "Willpower"],
+      "signature skill": ["Education", "Insight", "Linguistics", "Mysticism"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Robes", "personal library (Education, Linguistics, or Mysticism)"],
+      "earnings": 0
+    },
+    "Craftsman": {
+      "career": "Craftsman",
+      "attribs": {"Strength": 2, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 2, "Intelligence": 2, "Mental Strength": 0, "Personality": 1},
+      "mandatory skills": ["Insight", "Mechanics", "Willpower"],
+      "elective skills": ["Lifestyle", "Observation", "Resistance"],
+      "signature skill": ["Insight", "Lifestyle", "Mechanics", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Work overalls", "basic tool kit"],
+      "earnings": 0
+    },
+    "Preacher": {
+      "career": "Preacher",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 1, "Personality": 2},
+      "mandatory skills": ["Observation", "Persuade", "Willpower"],
+      "elective skills": ["Close Combat", "Insight", "Ranged Weapons"],
+      "signature skill": ["Insight", "Observation", "Persuade", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Armoured vestments", "light civilian shoulder pads", "P-60 Punisher handgun", "Punisher sword"],
+      "earnings": 0
+    },
+    "Server": {
+      "career": "Server",
+      "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+      "mandatory skills": ["Athletics", "Mechanics", "Resistance"],
+      "elective skills": ["Pilot", "Stealth", "Willpower"],
+      "signature skill": ["Athletics", "Mechanics", "Resistance", "Stealth"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Sturdy work uniform", "repair kit"],
+      "earnings": 0
+    },
+    "Administrator": {
+      "career": "Administrator",
+      "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 3, "Coordination": 1, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+      "mandatory skills": ["Acrobatics", "Observation", "Stealth"],
+      "elective skills": ["Close Combat", "Insight", "Thievery"],
+      "signature skill": ["Acrobatics", "Observation", "Stealth", "Thievery"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Armoured vestments", "surveillance kit", "MP-21 Nemesis handgun", "Punisher sword"],
+      "earnings": 0
+    },
+    "Observer": {
+      "career": "Observer",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 2, "Awareness": 3, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 1},
+      "mandatory skills": ["Education", "Observation", "Stealth"],
+      "elective skills": ["Lifestyle", "Linguistics", "Insight"],
+      "signature skill": ["Education", "Lifestyle", "Observation", "Stealth"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Hooded formal robes", "high-quality formal clothing", "surveillance kit"],
+      "earnings": 0
+    },
+    "Analyst": {
+      "career": "Analyst",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 2, "Intelligence": 3, "Mental Strength": 2, "Personality": 1},
+      "mandatory skills": ["Education", "Linguistics", "Observation"],
+      "elective skills": ["Insight", "Sciences", "Willpower"],
+      "signature skill": ["Education", "Insight", "Linguistics", "Mysticism"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Robes", "personal library (Education or Linguistics)", "comptograph"],
+      "earnings": 0
+    },
+    "Advisor": {
+      "career": "Advisor",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 3},
+      "mandatory skills": ["Education", "Lifestyle", "Persuade"],
+      "elective skills": ["Lifestyle", "Observation", "Willpower"],
+      "signature skill": ["Education", "Lifestyle", "Persuade", "Willpower"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["High-quality formal clothing"],
+      "earnings": 0
+    },
+    "Secretary": {
+      "career": "Secretary",
+      "attribs": {"Strength": 0, "Physique": 0, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 3, "Mental Strength": 2, "Personality": 2},
+      "mandatory skills": ["Education", "Linguistics", "Persuade"],
+      "elective skills": ["Education", "Insight", "Persuade"],
+      "signature skill": ["Education", "Insight", "Linguistics", "Persuade"],
+      "talents": ["Select one talent from Mandatory Skills"],
+      "equipment": ["Robes", "personal library (Education or Linguistics)"],
+      "earnings": 0
+    }
+  },
+  "substitutions": {
+    "Unemployed": {
+      "career": "Disciple",
+      "rule": "Any Brotherhood character who rolls or chooses the Unemployed Primary Career must enter the Disciple Primary Career instead."
+    },
+    "Corporate Worker": {
+      "table": [
+        {"roll": [1, 2], "variant": "Scribe"},
+        {"roll": [3, 4], "variant": "Server"},
+        {"roll": [5, 6], "variant": "Secretary"}
+      ],
+      "extra_options": ["Preacher"],
+      "rule": "Brotherhood characters who roll or choose the Corporate Worker Career may enter one of the following careers instead; choose freely from the list, or roll a d6. The Preacher career is also available (its own entry, book page 70)."
+    },
+    "Technical": {
+      "table": [
+        {"roll": [1, 2, 3], "variant": "Pilgrim Machinist"},
+        {"roll": [4, 5, 6], "variant": "Craftsman"}
+      ],
+      "rule": "Brotherhood characters who roll or choose the Technical Career may enter one of the following careers instead; choose freely, or roll a d6."
+    },
+    "Military": {
+      "table": [
+        {"roll": [1, 2, 3], "variant": "Pilgrim Protector"},
+        {"roll": [4, 5, 6], "variant": "Brotherhood Trooper"}
+      ],
+      "mystic_options": ["Archangel", "Valkyrie"],
+      "rule": "Brotherhood characters who roll or choose the Military Career may enter one of the following careers instead; choose freely, or roll a d6. A character with the Mystic talent may choose the Archangel Career; a female character with the Mystic talent may enter the Valkyrie Career instead (the character model tracks no gender, so Valkyrie is offered to every Mystic)."
+    },
+    "Police": {
+      "career": "Paladin",
+      "mystic_options": ["Qualifier"],
+      "rule": "Brotherhood characters who roll or choose the Police Career may enter the Paladin Career instead. Characters with the Mystic talent may choose the Qualifier career instead."
+    },
+    "Criminal": {
+      "forbidden": true,
+      "rule": "Brotherhood characters cannot enter the Criminal Career, though they may have been criminals before joining. The Career is re-rolled if it comes up at random."
+    },
+    "Academic": {
+      "table": [
+        {"roll": [1, 2, 3], "variant": "Pilgrim Scholar"},
+        {"roll": [4, 5, 6], "variant": "Archivist"}
+      ],
+      "rule": "Brotherhood characters who roll or choose the Academic Career may enter one of the following careers instead; choose freely, or roll a d6."
+    },
+    "Corporate Executive": {
+      "table": [
+        {"roll": [1, 2, 3], "variant": "Analyst"},
+        {"roll": [4, 5, 6], "variant": "Advisor"}
+      ],
+      "rule": "Brotherhood characters who roll or choose the Corporate Executive Career may enter one of the following careers instead; choose freely, or roll a d6."
+    },
+    "Intelligence": {
+      "table": [
+        {"roll": [1, 2, 3], "variant": "Administrator"},
+        {"roll": [4, 5, 6], "variant": "Observer"}
+      ],
+      "rule": "Brotherhood characters who roll or choose the Intelligence Career may enter one of the following careers instead; choose freely, or roll a d6."
+    }
+  }
+}

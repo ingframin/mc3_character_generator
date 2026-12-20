@@ -1,0 +1,122 @@
+[
+    {
+        "roll": 1,
+        "career": "Corporate Executive",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 0,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 2,
+            "Mental Strength": 2,
+            "Personality": 3
+        },
+        "mandatory skills": ["Persuade","Lifestyle","Command"],
+        "elective skills": ["Education","Lifestyle","Willpower"],
+        "signature skill":["Persuade","Lifestyle","Command","Education"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":4,
+        "equipment": ["Fashionable quality corporate suit"]
+    },
+    {
+        "roll": 2,
+        "career": "Corporate Executive",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 0,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 2,
+            "Mental Strength": 2,
+            "Personality": 3
+        },
+        "mandatory skills": ["Persuade","Lifestyle","Command"],
+        "elective skills": ["Education","Lifestyle","Willpower"],
+        "signature skill":["Persuade","Lifestyle","Command","Education"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":4,
+        "equipment": ["Fashionable quality corporate suit"]
+    },
+    {
+        "roll": 3,
+        "career": "Ship Crew",
+        "attribs": {
+            "Strength": 1,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 3,
+            "Mental Strength": 2,
+            "Personality": 0
+        },
+        "mandatory skills": ["Survival","Mechanics","Vacuum"],
+        "elective skills": ["Space","Sciences","Pilot"],
+        "signature skill":["Survival","Mechanics","Vacuum","Space"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":3,
+        "equipment": ["Vacuum suit (3 Oxygen Loads), mechanics tool kit, five assets towards the cost of a spaceship"]
+    },
+    {
+        "roll": 4,
+        "career": "Ship Crew",
+        "attribs": {
+            "Strength": 1,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 3,
+            "Mental Strength": 2,
+            "Personality": 0
+        },
+        "mandatory skills": ["Survival","Mechanics","Vacuum"],
+        "elective skills": ["Space","Sciences","Pilot"],
+        "signature skill":["Survival","Mechanics","Vacuum","Space"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":3,
+        "equipment": ["Vacuum suit (3 Oxygen Loads), mechanics tool kit, five assets towards the cost of a spaceship"]
+    },
+    {
+        "roll": 5,
+        "career": "Intelligence (operative)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 0,
+            "Agility": 2,
+            "Awareness": 3,
+            "Coordination": 1,
+            "Intelligence": 2,
+            "Mental Strength": 2,
+            "Personality": 1
+        },
+        "mandatory skills": ["Observation","Stealth","Insight"],
+        "elective skills": ["Mysticism","Linguistics","Thievery"],
+        "signature skill":["Observation","Stealth","Insight","Thievery"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":3,
+        "equipment": ["Fake ID (Restriction 3; choose or roll for a faction and primary career), light handgun, bullet-proof vest, disguise kit."]
+    },
+    {
+        "roll": 6,
+        "career": "Intelligence (operative)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 0,
+            "Agility": 2,
+            "Awareness": 3,
+            "Coordination": 1,
+            "Intelligence": 2,
+            "Mental Strength": 2,
+            "Personality": 1
+        },
+        "mandatory skills": ["Observation","Stealth","Insight"],
+        "elective skills": ["Mysticism","Linguistics","Thievery"],
+        "signature skill":["Observation","Stealth","Insight","Thievery"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":3,
+        "equipment": ["Fake ID (Restriction 3; choose or roll for a faction and primary career), light handgun, bullet-proof vest, disguise kit."]
+    }
+]

@@ -1,0 +1,112 @@
+[
+ {"apostle": "Algeroth",
+  "elective skills": ["Close Combat", "Mechanics"],
+  "specialist skills": ["Close Combat", "Mechanics", "Ranged Weapons"],
+  "endowment": "Implant",
+  "psychopathy": "Cultists of Algeroth become quick-tempered and resort to violence quickly. The cultist must attempt an Average D1 Willpower test when frustrated, slighted, or otherwise impeded by another; failing this test means the character feels compelled to kill the offending person, though not necessarily immediately.",
+  "ranks": {
+   "apprentice": {
+    "requirements": ["Close Combat Expertise 1", "Mechanics Expertise 1",
+                     "Ranged Weapons Expertise 1"],
+    "benefits": ["Two Implants", "One Implant and one Dark Gift"]},
+   "novice": {
+    "requirements": ["Close Combat Expertise 2", "Mechanics Expertise 2",
+                     "Ranged Weapons Expertise 2"],
+    "benefits": ["One Implant or one Dark Gift"]},
+   "symmetrician": {
+    "requirements": ["Close Combat Expertise 2", "Mechanics Expertise 2",
+                     "Ranged Weapons Expertise 2"],
+    "benefits": ["Two Implants", "One Implant and one Dark Gift"]},
+   "weaver": {
+    "requirements": ["Close Combat Expertise 3", "Mechanics Expertise 3",
+                     "Ranged Weapons Expertise 3"],
+    "benefits": ["Two Implants and one Dark Gift"]}}},
+ {"apostle": "Ilian",
+  "elective skills": ["Insight", "Mysticism"],
+  "specialist skills": ["Insight", "Mysticism", "Willpower"],
+  "endowment": "Weaving",
+  "psychopathy": "Cultists of Ilian become cold and distant, viewing themselves as superior to those around them. This superiority complex increases the Repercussion range of all Command and Persuade tests by two.",
+  "ranks": {
+   "apprentice": {
+    "requirements": ["Insight Expertise 1", "Mysticism Expertise 1",
+                     "Stealth Expertise 1"],
+    "benefits": ["Two Dark Gifts", "One Dark Gift and one Weaving"]},
+   "novice": {
+    "requirements": ["Insight Expertise 2", "Mysticism Expertise 2",
+                     "Stealth Expertise 2"],
+    "benefits": ["One Dark Gift or one Weaving"]},
+   "symmetrician": {
+    "requirements": ["Insight Expertise 2", "Mysticism Expertise 2",
+                     "Stealth Expertise 2"],
+    "benefits": ["Two Dark Gifts", "One Dark Gift and one Weaving"]},
+   "weaver": {
+    "requirements": ["Insight Expertise 3", "Mysticism Expertise 3",
+                     "Stealth Expertise 3"],
+    "benefits": ["Two Dark Gifts and one Weaving"]}}},
+ {"apostle": "Demnogonis",
+  "elective skills": ["Resistance", "Treatment"],
+  "specialist skills": ["Medicine", "Resistance", "Sciences"],
+  "endowment": "Pesticum",
+  "psychopathy": "Cultists of Demnogonis become obsessed with the lives of vermin, cultivating colonies of insects and rodents as 'pets'. The Heretic increases the difficulty of Persuade tests when dealing with non-cultists who notice or learn of the infestation.",
+  "ranks": {
+   "apprentice": {
+    "requirements": ["Medicine Expertise 1", "Resistance Expertise 1",
+                     "Treatment Expertise 1"],
+    "benefits": ["One Dark Gift and one Pesticum", "Two Pesticus"]},
+   "novice": {
+    "requirements": ["Medicine Expertise 2", "Resistance Expertise 2",
+                     "Treatment Expertise 2"],
+    "benefits": ["One Dark Gift or one Pesticum"]},
+   "symmetrician": {
+    "requirements": ["Medicine Expertise 2", "Resistance Expertise 2",
+                     "Treatment Expertise 2"],
+    "benefits": ["One Dark Gift and one Pesticum", "Two Pesticus"]},
+   "weaver": {
+    "requirements": ["Medicine Expertise 3", "Resistance Expertise 3",
+                     "Treatment Expertise 3"],
+    "benefits": ["One Dark Gift and two Pesticus"]}}},
+ {"apostle": "Muawijhe",
+  "elective skills": ["Insight", "Willpower"],
+  "specialist skills": ["Insight", "Psychotherapy", "Willpower"],
+  "endowment": "Dark Ink",
+  "psychopathy": "Cultists of Muawijhe become erratic and unpredictable, ranging from mania to depression at a moment's notice. At the start of each scene roll; if a Dark Symmetry Icon is rolled the character becomes depressed, losing a Chronicle point and the ability to bank Momentum, until another Icon makes him manic, gaining a Chronicle point and the ability to bank Momentum again.",
+  "ranks": {
+   "apprentice": {
+    "requirements": ["Observation Expertise 1",
+                     "Psychotherapy Expertise 1"],
+    "benefits": ["One Dark Gift and one Dark Ink", "Two Dark Gifts"]},
+   "novice": {
+    "requirements": ["Observation Expertise 2",
+                     "Psychotherapy Expertise 2"],
+    "benefits": ["One Dark Gift or one Dark Ink"]},
+   "symmetrician": {
+    "requirements": ["Observation Expertise 2",
+                     "Psychotherapy Expertise 2"],
+    "benefits": ["One Dark Gift and one Dark Ink", "Two Dark Gifts"]},
+   "weaver": {
+    "requirements": ["Observation Expertise 3",
+                     "Psychotherapy Expertise 3"],
+    "benefits": ["Two Dark Gifts and one Dark Ink"]}}},
+ {"apostle": "Semai",
+  "elective skills": ["Lifestyle", "Persuade"],
+  "specialist skills": ["Lifestyle", "Persuade", "Stealth"],
+  "endowment": "Dark Ink",
+  "psychopathy": "Cultists of Semai become petty and jealous, feeling only hate towards the successes of others. Whenever an ally generates three or more Momentum on a test, the Heretic suffers one Dread; whenever an ally suffers a Repercussion, he recovers one Dread.",
+  "ranks": {
+   "apprentice": {
+    "requirements": ["Lifestyle Expertise 1", "Persuade Expertise 1",
+                     "Stealth Expertise 1"],
+    "benefits": ["One Dark Gift and one Dark Ink", "Two Dark Gifts"]},
+   "novice": {
+    "requirements": ["Lifestyle Expertise 2", "Persuade Expertise 2",
+                     "Stealth Expertise 2"],
+    "benefits": ["One Dark Gift or one Dark Ink"]},
+   "symmetrician": {
+    "requirements": ["Lifestyle Expertise 2", "Persuade Expertise 2",
+                     "Stealth Expertise 2"],
+    "benefits": ["One Dark Gift and one Dark Ink", "Two Dark Gifts"]},
+   "weaver": {
+    "requirements": ["Lifestyle Expertise 3", "Persuade Expertise 3",
+                     "Stealth Expertise 3"],
+    "benefits": ["Two Dark Gifts and one Dark Ink"]}}}
+]

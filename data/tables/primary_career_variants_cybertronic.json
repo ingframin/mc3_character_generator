@@ -1,0 +1,513 @@
+{
+  "AEM": [
+    {
+      "roll": [1, 2],
+      "division": "LAJ",
+      "VAC": {
+        "career": "LAJ VAC",
+        "attribs": {
+          "Strength": 1,
+          "Physique": 2,
+          "Agility": 0,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 3,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Observation", "Willpower"],
+        "elective skills": ["Ranged Weapons", "Insight", "Sciences"],
+        "signature skill": ["Education", "Observation", "Ranged Weapons", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "P1000 handgun",
+          "light civilian shoulder pads",
+          "bulletproof nylon uniform",
+          "EYE-Tronic",
+          "basic forensics kit"
+        ],
+        "earnings": 1
+      },
+      "TIFF": {
+        "career": "LAJ TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 0,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": ["Education", "Command", "Persuade"],
+        "elective skills": ["Linguistics", "Insight", "Lifestyle"],
+        "signature skill": ["Education", "Command", "Linguistics", "Persuade"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "SARaH system with personal education library",
+          "smart corporate-quality clothing"
+        ],
+        "earnings": 3
+      }
+    },
+    {
+      "roll": [3, 4],
+      "division": "ETP",
+      "VAC": {
+        "career": "ETP VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": ["Education", "Linguistics", "Sciences"],
+        "elective skills": ["Mechanics", "Observation", "Persuade"],
+        "signature skill": ["Education", "Linguistics", "Mechanics", "Sciences"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "SARaH system with personal library (linked to any Mandatory or Elective skill)",
+          "subreal link",
+          "media kit"
+        ],
+        "earnings": 2
+      },
+      "TIFF": {
+        "career": "ETP TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 3
+        },
+        "mandatory skills": ["Education", "Observation", "Persuade"],
+        "elective skills": ["Command", "Linguistics", "Insight"],
+        "signature skill": ["Command", "Education", "Observation", "Persuade"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "SARaH system",
+          "media kit",
+          "bespoke fashionable clothing",
+          "subdermal armour"
+        ],
+        "earnings": 4
+      }
+    },
+    {
+      "roll": 5,
+      "division": "ABC",
+      "VAC": {
+        "career": "ABC VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 3,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Lifestyle", "Willpower"],
+        "elective skills": ["Observation", "Sciences", "Stealth"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills or Observation",
+        "equipment": [
+          "Personal computer",
+          "media kit",
+          "smart corporate-quality clothing"
+        ],
+        "earnings": 1
+      },
+      "TIFF": {
+        "career": "ABC TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 3,
+          "Personality": 1
+        },
+        "mandatory skills": ["Education", "Lifestyle", "Willpower"],
+        "elective skills": ["Education", "Observation", "Sciences"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "Personal computer",
+          "media kit",
+          "smart corporate-quality clothing"
+        ],
+        "earnings": 3
+      }
+    },
+    {
+      "roll": 6,
+      "division": "FEF",
+      "VAC": {
+        "career": "FEF VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 0,
+          "Awareness": 3,
+          "Coordination": 2,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Lifestyle", "Observation", "Sciences"],
+        "elective skills": ["Education", "Lifestyle", "Willpower"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Sciences"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["SARaH system", "comptograph", "three assets"],
+        "earnings": 3
+      },
+      "TIFF": {
+        "career": "FEF TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 3,
+          "Awareness": 1,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 1
+        },
+        "mandatory skills": ["Lifestyle", "Sciences", "Willpower"],
+        "elective skills": ["Observation", "Insight", "Mysticism"],
+        "signature skill": ["Lifestyle", "Observation", "Sciences", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills or Mysticism",
+        "equipment": ["SARaH system", "mathemantic sequencer", "five assets"],
+        "earnings": 4
+      }
+    }
+  ],
+  "RDM": [
+    {
+      "roll": 1,
+      "division": "ARD",
+      "VAC": {
+        "career": "ARD VAC",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 2,
+          "Awareness": 1,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Mechanics", "Observation"],
+        "elective skills": ["Athletics", "Sciences", "Survival"],
+        "signature skill": ["Education", "Observation", "Mechanics", "Survival"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["Basic repair kit", "survival kit"],
+        "earnings": 1
+      },
+      "TIFF": {
+        "career": "ARD TIFF",
+        "attribs": {
+          "Strength": 1,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 3,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 0,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Mechanics", "Sciences"],
+        "elective skills": ["Linguistics", "Observation", "Survival"],
+        "signature skill": ["Education", "Mechanics", "Observation", "Sciences"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["Advanced analytical kit", "CX-Multitool"],
+        "earnings": 2
+      }
+    },
+    {
+      "roll": [2, 4],
+      "division": "EPD",
+      "VAC": {
+        "career": "EPD VAC",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 0,
+          "Personality": 1
+        },
+        "mandatory skills": ["Lifestyle", "Mechanics", "Pilot"],
+        "elective skills": ["Athletics", "Resistance", "Space"],
+        "signature skill": ["Lifestyle", "Mechanics", "Pilot", "Resistance"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["CX-Multitool", "cell-link"],
+        "earnings": 1
+      },
+      "TIFF": {
+        "career": "EPD TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 1,
+          "Personality": 3
+        },
+        "mandatory skills": ["Education", "Observation", "Persuade"],
+        "elective skills": ["Insight", "Lifestyle", "Ranged Weapons"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Persuade"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["SARaH system", "urban survival kit", "P1000 handgun"],
+        "earnings": 2
+      }
+    },
+    {
+      "roll": 5,
+      "division": "CRI",
+      "VAC": {
+        "career": "CRI VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Mechanics", "Sciences", "Treatment"],
+        "elective skills": ["Insight", "Medicine", "Observation"],
+        "signature skill": ["Observation", "Mechanics", "Medicine", "Sciences"],
+        "talents": "Select one talent from Mandatory Skills or Medicine",
+        "equipment": ["CX repair tool", "basic medkit"],
+        "earnings": 3
+      },
+      "TIFF": {
+        "career": "CRI TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 1,
+          "Personality": 2
+        },
+        "mandatory skills": ["Mechanics", "Sciences", "Treatment"],
+        "elective skills": ["Insight", "Medicine", "Observation"],
+        "signature skill": ["Observation", "Mechanics", "Medicine", "Sciences"],
+        "talents": "Select one talent from Mandatory Skills or Medicine",
+        "equipment": ["Personal computer", "basic repair waldo or automed"],
+        "earnings": 4
+      }
+    },
+    {
+      "roll": 6,
+      "division": "EDA",
+      "VAC": {
+        "career": "EDA VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 3,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": ["Education", "Lifestyle", "Observation"],
+        "elective skills": ["Insight", "Mechanics", "Sciences"],
+        "signature skill": ["Education", "Insight", "Lifestyle", "Observation"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": ["SARaH system", "cell link", "personal computer"],
+        "earnings": 3
+      },
+      "TIFF": {
+        "career": "EDA TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 3,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 3,
+          "Personality": 1
+        },
+        "mandatory skills": ["Education", "Observation", "Willpower"],
+        "elective skills": ["Insight", "Mysticism", "Sciences"],
+        "signature skill": ["Education", "Mysticism", "Observation", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills or Mysticism",
+        "equipment": ["DIANA system", "personal computer"],
+        "earnings": 4
+      }
+    }
+  ],
+  "SWI": [
+    {
+      "roll": [1, 2],
+      "division": "MCR",
+      "VAC": {
+        "career": "MCR VAC",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Close Combat", "Ranged Weapons", "Willpower"],
+        "elective skills": ["Acrobatics", "Pilot", "Observation"],
+        "signature skill": ["Close Combat", "Observation", "Ranged Weapons", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "AR3000 assault rifle",
+          "ballistic nylon military uniform",
+          "pair of medium military shoulder pads",
+          "neural filter implant"
+        ],
+        "earnings": 2
+      },
+      "TIFF": {
+        "career": "MCR TIFF",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Acrobatics", "Ranged Weapons", "Willpower"],
+        "elective skills": ["Close Combat", "Pilot", "Unarmed Combat"],
+        "signature skill": ["Acrobatics", "Ranged Weapons", "Unarmed Combat", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills",
+        "equipment": [
+          "AR3501 assault rifle",
+          "electric fists",
+          "titanium plate implants",
+          "neural filter implant",
+          "EYE-Tronic"
+        ],
+        "earnings": 3
+      }
+    },
+    {
+      "roll": [3, 4],
+      "division": "IES",
+      "VAC": {
+        "career": "IES VAC",
+        "attribs": {
+          "Strength": 2,
+          "Physique": 1,
+          "Agility": 2,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": ["Observation", "Ranged Weapons", "Stealth"],
+        "elective skills": ["Close Combat", "Education", "Thievery"],
+        "signature skill": ["Observation", "Ranged Weapons", "Stealth", "Thievery"],
+        "talents": "Select one talent from Mandatory Skills or Thievery",
+        "equipment": [
+          "Subdermal armour",
+          "decent fake ID",
+          "P1000 with silencer",
+          "garrotte",
+          "disguise kit"
+        ],
+        "earnings": 3
+      },
+      "TIFF": {
+        "career": "IES TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 3
+        },
+        "mandatory skills": ["Observation", "Persuade", "Stealth"],
+        "elective skills": ["Education", "Linguistics", "Thievery"],
+        "signature skill": ["Education", "Observation", "Persuade", "Stealth"],
+        "talents": "Select one talent from Mandatory Skills or Education",
+        "equipment": ["Subdermal armour", "flawless fake ID", "automask"],
+        "earnings": 4
+      }
+    },
+    {
+      "roll": [5, 6],
+      "division": "APH",
+      "VAC": {
+        "career": "APH VAC",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Sciences", "Willpower"],
+        "elective skills": ["Linguistics", "Pilot", "Ranged Weapons"],
+        "signature skill": ["Education", "Ranged Weapons", "Sciences", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills or Ranged Weapons",
+        "equipment": ["Personal computer", "SARaH system", "mathemantic sequencer"],
+        "earnings": 3
+      },
+      "TIFF": {
+        "career": "APH TIFF",
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 2,
+          "Mental Strength": 1,
+          "Personality": 3
+        },
+        "mandatory skills": ["Education", "Sciences", "Willpower"],
+        "elective skills": ["Linguistics", "Persuade", "Command"],
+        "signature skill": ["Education", "Ranged Weapons", "Sciences", "Willpower"],
+        "talents": "Select one talent from Mandatory Skills or Ranged Weapons",
+        "equipment": ["Personal computer", "SARaH system", "neural filter implant"],
+        "earnings": 3
+      }
+    }
+  ]
+}

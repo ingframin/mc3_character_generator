@@ -1,0 +1,149 @@
+{
+  "Technical (repairman)": {
+    "table": [
+      {"roll": 1, "variant": "Technical (repairman)"},
+      {"roll": 2, "variant": "Freight Driver"},
+      {"roll": 3, "variant": "Factory Worker"},
+      {"roll": 4, "variant": "Field Mechanic"},
+      {"roll": 5, "variant": "Precision Engineer"},
+      {"roll": 6, "variant": "Designer"}
+    ],
+    "variants": {
+      "Technical (repairman)": "core",
+      "Freight Driver": {
+        "attribs": {"Strength": 2, "Physique": 1, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+        "mandatory skills": ["Mechanics", "Pilot", "Survival"],
+        "elective skills": ["Athletics", "Observation", "Space"],
+        "signature skill": ["Mechanics", "Observation", "Pilot", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Basic tool kit", "truck", "basic survival kit (pick one environment)"],
+        "earnings": 2
+      },
+      "Factory Worker": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 0, "Personality": 1},
+        "mandatory skills": ["Education", "Lifestyle", "Mechanics"],
+        "elective skills": ["Observation", "Persuade", "Pilot"],
+        "signature skill": ["Education", "Lifestyle", "Mechanics", "Observation"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Basic tool kit", "hard-wearing work uniform"],
+        "earnings": 1
+      },
+      "Field Mechanic": {
+        "attribs": {"Strength": 1, "Physique": 2, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 0},
+        "mandatory skills": ["Mechanics", "Resistance", "Survival"],
+        "elective skills": ["Athletics", "Pilot", "Willpower"],
+        "signature skill": ["Athletics", "Mechanics", "Resistance", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Colonial survival kit (any one environment)", "cell phone", "advanced repair kit"],
+        "earnings": 2
+      },
+      "Precision Engineer": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 2, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Education", "Mechanics", "Observation"],
+        "elective skills": ["Insight", "Sciences", "Willpower"],
+        "signature skill": ["Education", "Mechanics", "Observation", "Sciences"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Advanced repair kit", "workshop"],
+        "earnings": 3
+      },
+      "Designer": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 2},
+        "mandatory skills": ["Education", "Mechanics", "Sciences"],
+        "elective skills": ["Observation", "Persuade", "Willpower"],
+        "signature skill": ["Education", "Mechanics", "Persuade", "Sciences"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Media kit", "workshop"],
+        "earnings": 3
+      }
+    }
+  },
+  "Farmer/Frontiersman": {
+    "table": [
+      {"roll": [1, 2, 3], "variant": "Farmer/Frontiersman"},
+      {"roll": 4, "variant": "Drover"},
+      {"roll": 5, "variant": "Scout"},
+      {"roll": 6, "variant": "Lumberman"}
+    ],
+    "variants": {
+      "Farmer/Frontiersman": "core",
+      "Drover": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 0, "Mental Strength": 1, "Personality": 2},
+        "mandatory skills": ["Animal Handling", "Lifestyle", "Pilot"],
+        "elective skills": ["Athletics", "Resistance", "Survival"],
+        "signature skill": ["Animal Handling", "Lifestyle", "Pilot", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Riding animal (any one) or Sabretooth half-track", "survival kit (choose one environment)", "handler's kit (choose one type of animal)"],
+        "earnings": 1
+      },
+      "Scout": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+        "mandatory skills": ["Athletics", "Observation", "Survival"],
+        "elective skills": ["Animal Handling", "Ranged Weapons", "Stealth"],
+        "signature skill": ["Athletics", "Observation", "Stealth", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["SG-35 rifle", "colonist's survival kit (choose one environment)", "binoculars"],
+        "earnings": 2
+      },
+      "Lumberman": {
+        "attribs": {"Strength": 3, "Physique": 2, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+        "mandatory skills": ["Athletics", "Mechanics", "Survival"],
+        "elective skills": ["Close Combat", "Pilot", "Resistance"],
+        "signature skill": ["Athletics", "Close Combat", "Mechanics", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Woodsman's axe", "survival kit (jungle or forest)"],
+        "earnings": 1
+      }
+    }
+  },
+  "Military (basic)": {
+    "officer_rule": true,
+    "table": [
+      {"roll": [1, 2, 3], "variant": "Hussar"},
+      {"roll": 4, "variant": "Guard Order"},
+      {"roll": 5, "variant": "Artillery Korps"},
+      {"roll": 6, "variant": "Dragoon"}
+    ],
+    "variants": {
+      "Hussar": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+        "mandatory skills": ["Athletics", "Close Combat", "Ranged Weapons"],
+        "elective skills": ["Acrobatics", "Survival", "Willpower"],
+        "officer elective skills": ["Command", "Persuade", "Survival"],
+        "signature skill": ["Athletics", "Close Combat", "Ranged Weapons", "Survival"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Hussar Mk. IV armour", "AG-17 'Panzerknacker' rifle"],
+        "earnings": 1
+      },
+      "Guard Order": {
+        "attribs": {"Strength": 2, "Physique": 1, "Agility": 1, "Awareness": 1, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 2},
+        "mandatory skills": ["Close Combat", "Persuade", "Ranged Weapons"],
+        "elective skills": ["Acrobatics", "Stealth", "Willpower"],
+        "officer elective skills": ["Acrobatics", "Command", "Stealth"],
+        "signature skill": ["Close Combat", "Persuade", "Stealth", "Ranged Weapons"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Hussar Mk. V armour", "AG-17 'Panzerknacker' rifle", "sword"],
+        "earnings": 2
+      },
+      "Artillery Korps": {
+        "attribs": {"Strength": 2, "Physique": 1, "Agility": 0, "Awareness": 2, "Coordination": 2, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Gunnery", "Mechanics", "Ranged Weapons"],
+        "elective skills": ["Athletics", "Pilot", "Observation"],
+        "officer elective skills": ["Command", "Observation", "Persuade"],
+        "signature skill": ["Gunnery", "Mechanics", "Observation", "Ranged Weapons"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Hussar Mk. IV armour", "MP-105 pistol"],
+        "earnings": 1
+      },
+      "Dragoon": {
+        "attribs": {"Strength": 1, "Physique": 1, "Agility": 0, "Awareness": 2, "Coordination": 3, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Heavy Weapons", "Pilot", "Ranged Weapons"],
+        "elective skills": ["Gunnery", "Mechanics", "Persuade"],
+        "officer elective skills": ["Command", "Persuade", "Willpower"],
+        "signature skill": ["Heavy Weapons", "Persuade", "Pilot", "Ranged Weapons"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Bulletproof vest", "light military shoulder pads", "MP-105 pistol"],
+        "earnings": 2
+      }
+    }
+  }
+}

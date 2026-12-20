@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Desktop/Desktop.fsproj" />
+    <Project Path="src/Engine/Engine.fsproj" />
+    <Project Path="src/Tests/Tests.fsproj" />
+    <Project Path="src/Web/Web.fsproj" />
+  </Folder>
+</Solution>

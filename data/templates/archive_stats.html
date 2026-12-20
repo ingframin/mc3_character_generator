@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>Archive Statistics - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+
+        <main class="page">
+
+            {% macro bar(label, value, maxv, display) -%}
+            <div class="bar-row">
+                <span class="bar-label" title="{{ label }}">{{ label }}</span>
+                <span class="bar-track"><span class="bar-fill"
+                     style="width: {{ (value / maxv * 100) | round(1) if maxv else 0 }}%"></span></span>
+                <span class="bar-value">{{ display }}</span>
+            </div>
+            {%- endmacro %}
+
+            <h1>Archive Statistics</h1>
+            <p class="statusbar">
+                {{ stats.total }} archived character{{ 's' if stats.total != 1 }}
+                {% if stats.total %} | average age {{ stats.avg_age }}{% endif %}
+                | <a href="{{ url_for('archive.list') }}">Back to archive</a>
+                | <a href="{{ url_for('home') }}">Home</a>
+            </p>
+
+            {% if not stats.total %}
+            <p>The archive is empty. Generate a character and use
+               &ldquo;Archive this character&rdquo; on its sheet.</p>
+            {% else %}
+
+            <h2>Characters by faction</h2>
+            <div class="bars">
+                {% set max_f = stats.by_faction | map(attribute=1) | max %}
+                {% for name, n in stats.by_faction %}
+                {{ bar(name, n, max_f, n) }}
+                {% endfor %}
+            </div>
+
+            <h2>Characters by social status</h2>
+            <div class="bars">
+                {% set max_s = stats.by_status | map(attribute=1) | max %}
+                {% for name, n in stats.by_status %}
+                {{ bar(name, n, max_s, n) }}
+                {% endfor %}
+            </div>
+
+            <h2>Age distribution</h2>
+            <div class="bars">
+                {% set max_a = stats.age_bands | map(attribute=1) | max %}
+                {% for label, n in stats.age_bands %}
+                {{ bar(label, n, max_a, n) }}
+                {% endfor %}
+            </div>
+
+            <h2>Most common skills</h2>
+            <div class="bars">
+                {% set max_k = stats.top_skills | map(attribute=1) | max %}
+                {% for name, n, avg in stats.top_skills %}
+                {{ bar(name, n, max_k, n ~ ' (avg rank ' ~ avg ~ ')') }}
+                {% endfor %}
+            </div>
+
+            <h2>Most common talents</h2>
+            <div class="bars">
+                {% set max_t = stats.top_talents | map(attribute=1) | max %}
+                {% for name, n in stats.top_talents %}
+                {{ bar(name, n, max_t, n) }}
+                {% endfor %}
+            </div>
+
+            <h2>Most common careers</h2>
+            <div class="bars">
+                {% set max_c = stats.top_careers | map(attribute=1) | max %}
+                {% for name, n in stats.top_careers %}
+                {{ bar(name, n, max_c, n) }}
+                {% endfor %}
+            </div>
+
+            <h2>Average attributes</h2>
+            <div class="bars">
+                {% set max_v = stats.avg_attributes | map(attribute=1) | max %}
+                {% for name, v in stats.avg_attributes %}
+                {{ bar(name, v, max_v, v) }}
+                {% endfor %}
+            </div>
+
+            {% endif %}
+        </main>
+    </body>
+</html>

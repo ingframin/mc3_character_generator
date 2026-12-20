@@ -1,0 +1,74 @@
+{
+ "Corporate Worker": {
+  "commoner": {
+   "variant": "Salaryman",
+   "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2,
+               "Coordination": 2, "Intelligence": 1, "Mental Strength": 2, "Personality": 2},
+   "mandatory skills": ["Lifestyle", "Observation", "Stealth"],
+   "elective skills": ["Persuade", "Willpower", "Education"],
+   "signature skill": ["Lifestyle", "Observation", "Persuade", "Education"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["One corporate quality suit or a basic urban survival kit"],
+   "earnings": 1
+  },
+  "samurai": {
+   "variant": "Junior Manager",
+   "attribs": {"Strength": 1, "Physique": 1, "Agility": 0, "Awareness": 2,
+               "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+   "mandatory skills": ["Lifestyle", "Education", "Persuade"],
+   "elective skills": ["Command", "Willpower", "Close Combat"],
+   "signature skill": ["Command", "Lifestyle", "Persuade", "Education"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["One good quality suit", "Shinken"],
+   "earnings": 3
+  }
+ },
+ "Military": {
+  "commoner": {
+   "variant": "Ashigaru",
+   "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 2,
+               "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+   "mandatory skills": ["Athletics", "Close Combat", "Ranged Weapons"],
+   "elective skills": ["Survival", "Acrobatics", "Resistance"],
+   "signature skill": ["Athletics", "Close Combat", "Ranged Weapons", "Survival"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["Ashigaru Padding", "Yari Shogun Assault Rifle"],
+   "earnings": 2
+  },
+  "samurai": {
+   "variant": "Bushi",
+   "attribs": {"Strength": 2, "Physique": 1, "Agility": 2, "Awareness": 0,
+               "Coordination": 1, "Intelligence": 1, "Mental Strength": 2, "Personality": 2},
+   "mandatory skills": ["Education", "Close Combat", "Willpower"],
+   "elective skills": ["Acrobatics", "Lifestyle", "Observation"],
+   "signature skill": ["Education", "Close Combat", "Acrobatics", "Observation"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["Ballistic Nylon training clothes", "pair of medium military shoulder pads", "Shinken"],
+   "earnings": 4
+  }
+ },
+ "Police": {
+  "commoner": {
+   "variant": "Watchmen",
+   "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2,
+               "Coordination": 1, "Intelligence": 0, "Mental Strength": 3, "Personality": 1},
+   "mandatory skills": ["Athletics", "Observation", "Persuade"],
+   "elective skills": ["Stealth", "Close Combat", "Treatment"],
+   "signature skill": ["Athletics", "Observation", "Persuade", "Close Combat"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["Symbol of status", "baton"],
+   "earnings": 2
+  },
+  "samurai": {
+   "variant": "Magistrate",
+   "attribs": {"Strength": 1, "Physique": 1, "Agility": 2, "Awareness": 2,
+               "Coordination": 1, "Intelligence": 0, "Mental Strength": 2, "Personality": 2},
+   "mandatory skills": ["Athletics", "Observation", "Persuade"],
+   "elective skills": ["Command", "Close Combat", "Ranged Weapons"],
+   "signature skill": ["Athletics", "Observation", "Persuade", "Ranged Weapons"],
+   "talents": ["Select one talent from Mandatory Skills"],
+   "equipment": ["Ballistic Nylon uniform", "heavy civilian shoulder pads", "wakizashi"],
+   "earnings": 2
+  }
+ }
+}

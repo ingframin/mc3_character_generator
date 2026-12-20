@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Leaf modules: no internal dependencies -->
+    <Compile Include="Errors.fs" />
+    <Compile Include="Dice.fs" />
+    <!-- Data access -->
+    <Compile Include="Tables.fs" />
+    <!-- Domain model (depends on Tables, Errors) -->
+    <Compile Include="Status.fs" />
+    <Compile Include="FactionState.fs" />
+    <Compile Include="Model.fs" />
+    <Compile Include="Talents.fs" />
+    <Compile Include="DerivedStats.fs" />
+    <Compile Include="PdfSheet.fs" />
+    <!-- Rule engines -->
+    <Compile Include="Prerequisites.fs" />
+    <!-- Decision state machine -->
+    <Compile Include="Decisions/Choices.fs" />
+    <Compile Include="Decisions/Base.fs" />
+    <Compile Include="Decisions/EventMech.fs" />
+    <Compile Include="Decisions/D1Attributes.fs" />
+    <Compile Include="Decisions/D2FactionHeritage.fs" />
+    <Compile Include="Decisions/D3SocialStatus.fs" />
+    <Compile Include="Decisions/D3MishimaSocialStatus.fs" />
+    <Compile Include="Decisions/D3CapitolSocialStatus.fs" />
+    <Compile Include="Decisions/D3BauhausSocialStatus.fs" />
+    <Compile Include="Decisions/D3CybertronicSocialStatus.fs" />
+    <Compile Include="Decisions/D3ImperialClan.fs" />
+    <Compile Include="Decisions/D3WhitestarSocialStatus.fs" />
+    <Compile Include="Decisions/D4Environment.fs" />
+    <Compile Include="Decisions/D4ImperialEnvironment.fs" />
+    <Compile Include="Decisions/D4WhitestarEnvironment.fs" />
+    <Compile Include="Decisions/D5Education.fs" />
+    <Compile Include="Decisions/D5MishimaEducation.fs" />
+    <Compile Include="Decisions/D5CapitolEducation.fs" />
+    <Compile Include="Decisions/D5BauhausEducation.fs" />
+    <Compile Include="Decisions/D5CybertronicEducation.fs" />
+    <Compile Include="Decisions/D5ImperialEducation.fs" />
+    <Compile Include="Decisions/D5WhitestarEducation.fs" />
+    <Compile Include="Decisions/CareerTables.fs" />
+    <Compile Include="Decisions/CareerRules.fs" />
+    <Compile Include="Decisions/Brotherhood.fs" />
+    <Compile Include="Decisions/Heretic.fs" />
+    <Compile Include="Decisions/CareerCartel.fs" />
+    <Compile Include="Decisions/CareerLuna.fs" />
+    <Compile Include="Decisions/CareerVariants.fs" />
+    <Compile Include="Decisions/CareerRolling.fs" />
+    <Compile Include="Decisions/CareerOptions.fs" />
+    <Compile Include="Decisions/CareerChoices.fs" />
+    <Compile Include="Decisions/CareerApply.fs" />
+    <Compile Include="Decisions/D6Career.fs" />
+    <Compile Include="Decisions/CareerWhitestar.fs" />
+    <Compile Include="Decisions/D6CybertronicCareer.fs" />
+    <Compile Include="Decisions/D6ImperialCareer.fs" />
+    <Compile Include="Decisions/CareerHub.fs" />
+    <Compile Include="Decisions/D7IconicCareer.fs" />
+    <Compile Include="Decisions/D7IconicFail.fs" />
+    <Compile Include="Decisions/D8CartelSettlement.fs" />
+    <Compile Include="Decisions/D8FinalCustomisation.fs" />
+    <Compile Include="Decisions/Factories.fs" />
+    <Compile Include="Decisions/Registry.fs" />
+    <!-- Controller -->
+    <Compile Include="Lifepath.fs" />
+    <!-- Persistence -->
+    <Compile Include="Archive.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\tables\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="tables\" />
+  </ItemGroup>
+
+</Project>

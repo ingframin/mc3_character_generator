@@ -1,0 +1,15 @@
+{
+ "Sacristan": {
+  "roll": 0,
+  "career": "Sacristan",
+  "attribs": {"Strength": 2, "Physique": 2, "Agility": 1, "Awareness": 2,
+              "Coordination": 1, "Intelligence": 2, "Mental Strength": 1,
+              "Personality": 0},
+  "mandatory skills": ["Education", "Observation", "Willpower"],
+  "elective skills": ["Athletics", "Close Combat", "Mysticism"],
+  "signature skill": ["Athletics", "Education", "Observation", "Willpower"],
+  "talents": ["Select one talent from Mandatory Skills"],
+  "equipment": ["Knife", "dark robes", "book of Heretical lore"],
+  "earnings": 1
+ }
+}

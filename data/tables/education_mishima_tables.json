@@ -1,0 +1,28 @@
+{
+ "commoner": [
+  {"roll": 2, "education": "Pick Result From Commoner Education"},
+  {"roll": 3, "education": "Technical Pre-Career Training"},
+  {"roll": 4, "education": "Creative Pre-Career Training"},
+  {"roll": 5, "education": "Teenage Draft"},
+  {"roll": 6, "education": "Rural/Colonial Education"},
+  {"roll": 7, "education": "Technical OTJ Training"},
+  {"roll": 8, "education": "Clerical Education"},
+  {"roll": 9, "education": "Teenage Draft"},
+  {"roll": 10, "education": "Technical Pre-Career Training"},
+  {"roll": 11, "education": "Taught By A Sage"},
+  {"roll": 12, "education": "Pick Result From Commoner Education"}
+ ],
+ "samurai": [
+  {"roll": 2, "education": "Pick Result From Samurai Education"},
+  {"roll": 3, "education": "Management Experience"},
+  {"roll": 4, "education": "Post Graduate Technical"},
+  {"roll": 5, "education": "Management Experience"},
+  {"roll": 6, "education": "Bushido Training"},
+  {"roll": 7, "education": "Management Experience"},
+  {"roll": 8, "education": "Officer Trained"},
+  {"roll": 9, "education": "Post Graduate Scientific"},
+  {"roll": 10, "education": "Management Experience"},
+  {"roll": 11, "education": "Temple Upbringing"},
+  {"roll": 12, "education": "Pick Result From Samurai Education"}
+ ]
+}

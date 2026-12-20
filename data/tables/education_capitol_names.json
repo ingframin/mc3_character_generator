@@ -1,0 +1,15 @@
+{
+  "columns": [
+    {"roll": 1, "A": "Streetwise", "B": "Athletic Scholarship", "C": "Post Graduate Technical"},
+    {"roll": 2, "A": "Technical OTJ Training", "B": "Technical Pre-Career Training", "C": "Post Graduate Scientific"},
+    {"roll": 3, "A": "Rural/Colonial Education", "B": "Creative Pre-Career Training", "C": "Creative Education"},
+    {"roll": 4, "A": "Clerical Education", "B": "Military Academy", "C": "Officer Trained"},
+    {"roll": 5, "A": "Teenage Draft", "B": "Managerial Experience", "C": "Managerial Education"},
+    {"roll": 6, "A": "Pick Result From Column A", "B": "Brotherhood Educated", "C": "Brotherhood Apprenticeship"}
+  ],
+  "streetwise_table": [
+    {"roll": [1, 2], "education": "School of Hard Knocks"},
+    {"roll": [3, 4], "education": "The 'Family' Business"},
+    {"roll": [5, 6], "education": "Sports Fanatic"}
+  ]
+}

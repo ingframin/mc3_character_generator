@@ -1,0 +1,120 @@
+[
+    {
+        "roll": 1,
+        "career": "Medical (first responder)",
+        "attribs": {
+            "Strength": 1,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 0,
+            "Intelligence": 2,
+            "Mental Strength": 3,
+            "Personality": 1
+        },
+        "mandatory skills": ["Treatment","Athletics","Medicine"],
+        "elective skills": ["Psychotherapy","Animal Handling","Survival"],
+        "signature skill":["Treatment","Medicine","Psychotherapy","Survival"],
+        "talents": ["Select one talent from Mandatory Skills","Psychotherapy"],
+        "earnings":3,
+        "equipment": ["Hospital class medkit and ballistic nylon medical uniform"]
+    },
+    {
+        "roll": 2,
+        "career": "Medical (first responder)",
+        "attribs": {
+            "Strength": 1,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 0,
+            "Intelligence": 2,
+            "Mental Strength": 3,
+            "Personality": 1
+        },
+        "mandatory skills": ["Treatment","Athletics","Medicine"],
+        "elective skills": ["Psychotherapy","Animal Handling","Survival"],
+        "signature skill":["Treatment","Medicine","Psychotherapy","Survival"],
+        "talents": ["Select one talent from Mandatory Skills","Psychotherapy"],
+        "earnings":3,
+        "equipment": ["Hospital class medkit and ballistic nylon medical uniform"]
+    },
+    {
+        "roll": 3,
+        "career": "Academic (researcher)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 3,
+            "Mental Strength": 2,
+            "Personality": 1
+        },
+        "mandatory skills": ["Education","Persuade","Sciences"],
+        "elective skills": ["Linguistics","Education","Treatment"],
+        "signature skill":["Education","Persuade","Sciences","Linguistics"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":2,
+        "equipment": ["B&E kit (player’s choice) or disguise kit"]
+    },
+    {
+        "roll": 4,
+        "career": "Academic (researcher)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 1,
+            "Agility": 1,
+            "Awareness": 2,
+            "Coordination": 1,
+            "Intelligence": 3,
+            "Mental Strength": 2,
+            "Personality": 1
+        },
+        "mandatory skills": ["Education","Persuade","Sciences"],
+        "elective skills": ["Linguistics","Education","Treatment"],
+        "signature skill":["Education","Persuade","Sciences","Linguistics"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings":2,
+        "equipment": ["B&E kit (player’s choice) or disguise kit"]
+    },
+    {
+        "roll": 5,
+        "career": "Media (reporter)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 1,
+            "Agility": 2,
+            "Awareness": 3,
+            "Coordination": 0,
+            "Intelligence": 2,
+            "Mental Strength": 1,
+            "Personality": 2
+        },
+        "mandatory skills": ["Education","Persuade","Insight"],
+        "elective skills": ["Linguistics","Willpower","Stealth"],
+        "signature skill":["Education","Persuade","Insight","Stealth"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Media kit or surveillance kit"]
+    },
+    {
+        "roll": 6,
+        "career": "Media (reporter)",
+        "attribs": {
+            "Strength": 0,
+            "Physique": 1,
+            "Agility": 2,
+            "Awareness": 3,
+            "Coordination": 0,
+            "Intelligence": 2,
+            "Mental Strength": 1,
+            "Personality": 2
+        },
+        "mandatory skills": ["Education","Persuade","Insight"],
+        "elective skills": ["Linguistics","Willpower","Stealth"],
+        "signature skill":["Education","Persuade","Insight","Stealth"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Media kit or surveillance kit"]
+    }
+]

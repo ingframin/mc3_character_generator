@@ -1,0 +1,8 @@
+[
+  {"roll": [2], "status": "Thrall", "Attribute Bonus": ["Agility", "Strength"], "skills": ["Resistance"], "earnings": 0},
+  {"roll": [3, 4, 5], "status": "Commoner", "Attribute Bonus": ["Physique", "Strength"], "skills": ["Survival"], "earnings": 1},
+  {"roll": [6, 7, 8], "status": "Retainer", "Attribute Bonus": ["Awareness", "Mental Strength"], "skills": ["Education"], "earnings": 2},
+  {"roll": [9, 10], "status": "Nobility", "Attribute Bonus": ["Physique", "Personality"], "skills": ["Close Combat"], "earnings": 3},
+  {"roll": [11], "status": "Noble: Great House", "Attribute Bonus": [], "skills": [], "earnings": 4},
+  {"roll": [12], "status": "Noble: Electoral House", "Attribute Bonus": [], "skills": [], "earnings": 5}
+]

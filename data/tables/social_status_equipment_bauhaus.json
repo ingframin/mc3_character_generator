@@ -1,0 +1,38 @@
+[
+  {
+    "status": "Thrall",
+    "Items of Interest": ["Battered deck of cards", "several worn paperback novels", "postcard from family in another city", "battered hip flask"],
+    "Apparel": "Basic, second-hand clothing",
+    "Rented Lodgins": "Single room in a worker's tenement"
+  },
+  {
+    "status": "Commoner",
+    "Items of Interest": ["Mini-torch", "pocket knife (slicer)", "lighter", "military-issue wristwatch", "polished army boots", "mementos from parents' Pilgrimage"],
+    "Apparel": "Basic, hard-wearing clothing, some new",
+    "Rented Lodgins": "Small apartment in a commoner's tenement"
+  },
+  {
+    "status": "Retainer",
+    "Items of Interest": ["Belt buckle or shoulder pad with employer's sigil", "old video of an ancestor meeting someone important", "several sets of military dog-tags", "parent's old wrench (cudgel)"],
+    "Apparel": "Modest wardrobe of respectable, subdued clothing",
+    "Rented Lodgins": "Comfortable apartment in an exclusive building, or quarters in the Retainer's wing of a noble's palace"
+  },
+  {
+    "status": "Nobility",
+    "Items of Interest": ["Statuette of a famous ancestor or previous Cardinal", "VIP card from a prestigious club", "well-used duelling sabre owned by a grandparent", "family portrait"],
+    "Apparel": "Large wardrobe of stylish, fashionable clothing",
+    "Rented Lodgins": "Quarters in the family palace; at least one lavish apartment in another major city"
+  },
+  {
+    "status": "Noble: Great House",
+    "Items of Interest": ["See your Great House's item of interest"],
+    "Apparel": "Extensive wardrobe of bespoke-tailored clothing",
+    "Rented Lodgins": "Suite in the family palace, and several lavish apartments in other major cities"
+  },
+  {
+    "status": "Noble: Electoral House",
+    "Items of Interest": ["See your Electoral House's item of interest"],
+    "Apparel": "Extensive wardrobe of bespoke-tailored clothing, finer and more expensive",
+    "Rented Lodgins": "Larger suite in the family palace, and larger apartments in other major cities"
+  }
+]

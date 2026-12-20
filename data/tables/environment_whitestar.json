@@ -1,0 +1,38 @@
+[
+  {
+    "roll": 1,
+    "Environment": "Luna City",
+    "Whitestar": "Whitestar Bunker on Luna",
+    "region": "Whitestar Bunker – Luna City"
+  },
+  {
+    "roll": 2,
+    "Environment": "Heritage World",
+    "Whitestar": "Motherland",
+    "region": "Motherland"
+  },
+  {
+    "roll": 3,
+    "Environment": "Heritage Foothold",
+    "Whitestar": "Central Europe",
+    "region": "Central Europe"
+  },
+  {
+    "roll": 4,
+    "Environment": "Heritage Hotspot",
+    "Whitestar": "Western Europe, Scandinavia, or the Urals: roll again on the relevant column of the Heritage Table",
+    "heritage column": "Heritage Hotspot"
+  },
+  {
+    "roll": 5,
+    "Environment": "Orbital / Minor Heritage Location",
+    "Whitestar": "Luna Monitoring Station, Asteroid Belt, or Reclamation Vessel: roll again on the relevant column of the Heritage Table",
+    "heritage column": "Orbital / Minor Heritage Location"
+  },
+  {
+    "roll": 6,
+    "Environment": "Sequestered Core",
+    "Whitestar": "Bunker: roll again on the relevant column of the second table",
+    "heritage column": "Core Bunker"
+  }
+]

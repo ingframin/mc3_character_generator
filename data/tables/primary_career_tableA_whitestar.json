@@ -1,0 +1,74 @@
+[
+ {
+   "roll": 1,
+   "career": "Unemployed",
+   "core": "Unemployed",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 2,
+   "career": "Organisation",
+   "data_note": "sub-table: Administrator / Allotment Minister / Facilities Divisor / Commissioner",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 3,
+   "career": "Renewal (Technical)",
+   "data_note": "sub-table: Technical (Repairman) / Factory Worker / Patchwork Mekhanik / Kuznets / Inzhener",
+   "attribs": {"Strength": 0, "Physique": 1, "Agility": 2, "Awareness": 1, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 4,
+   "career": "Gathering",
+   "data_note": "sub-table: Farmer/Frontiersman / Okhotnik / Razvedchik / Pilot",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 5,
+   "career": "Pick result from Column A",
+   "data_note": "the book prints 'Pick Result from Column A'",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ },
+ {
+   "roll": 6,
+   "career": "Roll on Column B",
+   "data_note": "the book prints 'Roll on Table B'",
+   "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+   "mandatory skills": [],
+   "elective skills": [],
+   "signature skill": [],
+   "talents": [],
+   "equipment": [],
+   "earnings": 0
+ }
+]

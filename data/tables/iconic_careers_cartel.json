@@ -1,0 +1,31 @@
+[
+    {
+        "career": "Siege Perilous Art User",
+        "faction": "Cartel",
+        "affiliation": "Cartel",
+        "prerequisites": ["Member of Siege Perilous", "Mystic talent", "GM's permission"],
+        "difficulty": 2,
+        "mandatory skills": ["Mysticism", "Observation", "Stealth"],
+        "elective skills": ["Insight", "Stealth", "Willpower"],
+        "signature skill": ["Insight", "Mysticism", "Observation", "Stealth"],
+        "talents": "One Mysticism talent, one from Insight, Observation, Stealth or Willpower",
+        "earnings": 1,
+        "equipment": ["Disguise", "concealed pistol",
+                      "nondescript safe house apartment (paid for a month)"],
+        "special": "You must secure the GM's express permission to play a Siege Perilous Art User character as they may not be suitable for all campaigns. Note that Siege Perilous Art User characters are actively hunted by the Brotherhood (and would be by law enforcement if they knew who they were), and will have extremely difficult lives. Mysticism talents include Arts talents. A Siege Perilous Art User must pick a single Aspect of the Arts, and may only take talents and abilities from that Aspect's talent tree."
+    },
+    {
+        "career": "Cartel Advisor",
+        "faction": "Cartel",
+        "affiliation": "Cartel",
+        "prerequisites": ["Persuasion Expertise 1"],
+        "difficulty": 1,
+        "mandatory skills": ["Command", "Observation", "Persuade"],
+        "elective skills": ["Lifestyle", "Linguistics", "Persuade"],
+        "signature skill": ["Linguistics", "Observation", "Persuade", "Willpower"],
+        "talents": "One from Persuade, any one from Command, Linguistics or Observation",
+        "earnings": 3,
+        "equipment": ["Supply of headache medication"],
+        "special": "Advisors are accepted, even if not always trusted to get the best possible settlement for all parties concerned. Factions should react appropriately when one is called in, and it is seen as exceptionally bad form to assassinate a Cartel Advisor."
+    }
+]

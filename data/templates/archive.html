@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>Character Archive - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+
+        <main class="page">
+
+            <h1>Character Archive</h1>
+            <p class="statusbar">
+                {{ rows | length }} archived character{{ 's' if rows | length != 1 }}
+                | <a href="{{ url_for('archive.stats') }}">Statistics</a>
+                | <a href="{{ url_for('home') }}">Home</a>
+            </p>
+            {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+            <form method="GET" action="{{ url_for('archive.list') }}" class="searchbar">
+                <input type="text" name="q" value="{{ q }}" size="40"
+                       placeholder="Name, faction, status, skill, talent, tag, note...">
+                <select name="faction">
+                    <option value="">Any faction</option>
+                    {% for f in factions %}
+                    <option value="{{ f }}" {% if faction == f %}selected{% endif %}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+                <input type="submit" value="Search">
+                {% if q or faction %}<a href="{{ url_for('archive.list') }}">Clear</a>{% endif %}
+            </form>
+
+            {% if rows %}
+            <table class="sheet archive">
+                <tr><th>Name</th><th>Faction</th><th>Status</th><th>Age</th>
+                    <th>Careers</th><th>Tags</th><th>Archived</th><th></th></tr>
+                {% for row in rows %}
+                <tr>
+                    <td><a href="{{ url_for('archive.detail', cid=row.id) }}">{{ row.name }}</a></td>
+                    <td>{{ row.faction or '-' }}</td>
+                    <td>{{ row.social_status or '-' }}</td>
+                    <td>{{ row.age }}</td>
+                    <td>{{ row.careers_list | join(', ') or '-' }}</td>
+                    <td>{{ row.tags or '-' }}</td>
+                    <td>{{ row.updated_at }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('archive.detail', cid=row.id) }}">View / edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No archived characters match.
+               Generate a character and use &ldquo;Archive this character&rdquo;
+               on its sheet.</p>
+            {% endif %}
+        </main>
+    </body>
+</html>

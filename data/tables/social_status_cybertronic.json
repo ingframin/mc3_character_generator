@@ -1,0 +1,62 @@
+[
+  {
+    "roll": 1,
+    "status": "VAC, AEM",
+    "type": "VAC",
+    "pillar": "AEM",
+    "Attribute Bonus": ["Intelligence", "Mental Strength"],
+    "skills": ["Education", "Lifestyle"],
+    "earnings": 1,
+    "earnings_dice": 2
+  },
+  {
+    "roll": 2,
+    "status": "VAC, RDM",
+    "type": "VAC",
+    "pillar": "RDM",
+    "Attribute Bonus": ["Agility", "Strength"],
+    "skills": ["Mechanics", "Resistance"],
+    "earnings": 1,
+    "earnings_dice": 2
+  },
+  {
+    "roll": 3,
+    "status": "VAC, SWI",
+    "type": "VAC",
+    "pillar": "SWI",
+    "Attribute Bonus": ["Awareness", "Physique"],
+    "skills": ["Observation", "Athletics"],
+    "earnings": 1,
+    "earnings_dice": 2
+  },
+  {
+    "roll": 4,
+    "status": "TIFF, AEM",
+    "type": "TIFF",
+    "pillar": "AEM",
+    "Attribute Bonus": ["Intelligence", "Personality"],
+    "skills": ["Lifestyle", "Persuade"],
+    "earnings": 3,
+    "earnings_dice": 1
+  },
+  {
+    "roll": 5,
+    "status": "TIFF, RDM",
+    "type": "TIFF",
+    "pillar": "RDM",
+    "Attribute Bonus": ["Intelligence", "Personality"],
+    "skills": ["Persuade", "Sciences"],
+    "earnings": 3,
+    "earnings_dice": 1
+  },
+  {
+    "roll": 6,
+    "status": "TIFF, SWI",
+    "type": "TIFF",
+    "pillar": "SWI",
+    "Attribute Bonus": ["Agility", "Coordination"],
+    "skills": ["Close Combat", "Ranged Weapons"],
+    "earnings": 3,
+    "earnings_dice": 1
+  }
+]

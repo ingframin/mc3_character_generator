@@ -1,0 +1,11 @@
+[
+    {"name":"Agility", "value":5,"skills":["Acrobatics","Close Combat","Unarmed Combat","Stealth"]},
+    {"name":"Awareness", "value":5, "skills":["Observation","Insight","Thievery"]},
+    {"name":"Coordination", "value":5, "skills":["Ranged Weapons","Heavy Weapons","Gunnery","Pilot","Space"]},
+    {"name":"Intelligence", "value":5, "skills":["Education","Linguistics","Sciences","Mechanics","Survival",
+        "Vacuum","Treatment","Medicine","Psychotherapy"]},
+    {"name":"Mental Strength", "value":5, "skills":["Willpower","Mysticism"]},
+    {"name":"Personality", "value":5,"skills":["Animal Handling","Lifestyle","Persuade","Command"]},
+    {"name":"Physique", "value":5, "skills":["Resistance"]},
+    {"name":"Strength", "value":5, "skills":["Athletics"]}
+]

@@ -1,0 +1,194 @@
+{
+  "Corporate worker": [
+    {
+      "career": "Cabbie",
+      "replaces": "Corporate worker",
+      "source": "Luna & Freelancers p. 72-73",
+      "block": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 2,
+          "Personality": 2
+        },
+        "mandatory skills": ["Mechanics", "Observation", "Pilot"],
+        "elective skills": ["Persuade", "Psychotherapy", "Willpower"],
+        "signature skill": ["Mechanics", "Observation", "Pilot"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 1,
+        "equipment": ["Cab driver's license", "used car (on loan from cab company)"]
+      }
+    }
+  ],
+  "Medical (first responder)": [
+    {
+      "career": "Engineer",
+      "replaces": "Medical (first responder)",
+      "source": "Luna & Freelancers p. 73",
+      "block": {
+        "attribs": {
+          "Strength": 1,
+          "Physique": 1,
+          "Agility": 1,
+          "Awareness": 1,
+          "Coordination": 2,
+          "Intelligence": 3,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Mechanics", "Sciences"],
+        "elective skills": ["Observation", "Vacuum", "Willpower"],
+        "signature skill": ["Education", "Mechanics", "Sciences", "Vacuum"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 3,
+        "equipment": ["Comptograph or personal laboratory"]
+      }
+    }
+  ],
+  "Media (reporter)": [
+    {
+      "career": "Archaeologist",
+      "replaces": "Media (reporter)",
+      "source": "Luna & Freelancers p. 73",
+      "block": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 3,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": ["Education", "Linguistics", "Observation", "Persuade"],
+        "elective skills": ["Athletics", "Sciences", "Willpower"],
+        "signature skill": ["Education", "Linguistics", "Observation", "Willpower"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 3,
+        "equipment": ["Archaeology excavation toolkit", "personal library"]
+      }
+    },
+    {
+      "career": "Media (PR Officer)",
+      "replaces": "Media (reporter)",
+      "source": "Luna & Freelancers p. 110",
+      "block": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 2,
+          "Personality": 3
+        },
+        "mandatory skills": ["Education", "Lifestyle", "Persuade"],
+        "elective skills": ["Linguistics", "Observation", "Willpower"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 3,
+        "equipment": ["Luna PD uniform", "cell phone", "media kit"]
+      }
+    }
+  ],
+  "Police (beat cop)": [
+    {
+      "career": "Police (Criminal Intelligence Officer)",
+      "replaces": "Police (beat cop)",
+      "source": "Luna & Freelancers p. 109",
+      "block": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 0,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 1,
+          "Intelligence": 2,
+          "Mental Strength": 3,
+          "Personality": 2
+        },
+        "mandatory skills": ["Observation", "Stealth", "Thievery"],
+        "elective skills": ["Insight", "Linguistics", "Ranged Weapons"],
+        "signature skill": ["Observation", "Ranged Weapons", "Stealth", "Thievery"],
+        "talents": ["Select one talent from Mandatory Skills (book says two; the primary-career system grants one)"],
+        "earnings": 3,
+        "equipment": ["Piranha handgun", "fake ID", "disguise kit"]
+      }
+    },
+    {
+      "career": "Police (Fire and Rescue Officer)",
+      "replaces": "Police (beat cop)",
+      "source": "Luna & Freelancers p. 109",
+      "block": {
+        "attribs": {
+          "Strength": 0,
+          "Physique": 2,
+          "Agility": 2,
+          "Awareness": 1,
+          "Coordination": 1,
+          "Intelligence": 1,
+          "Mental Strength": 2,
+          "Personality": 0
+        },
+        "mandatory skills": ["Athletics", "Observation", "Willpower"],
+        "elective skills": ["Mechanics", "Pilot", "Resistance"],
+        "signature skill": ["Athletics", "Observation", "Resistance", "Willpower"],
+        "talents": ["Select one talent from Mandatory Skills (book says two; the primary-career system grants one)"],
+        "earnings": 2,
+        "equipment": ["Luna PD Fire and Rescue uniform", "Rebreather"]
+      }
+    },
+    {
+      "career": "Police (Riot Officer)",
+      "replaces": "Police (beat cop)",
+      "source": "Luna & Freelancers p. 109",
+      "block": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 3,
+          "Coordination": 2,
+          "Intelligence": 0,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": ["Athletics", "Close Combat", "Observation"],
+        "elective skills": ["Acrobatics", "Ranged Weapons", "Treatment"],
+        "signature skill": ["Athletics", "Close Combat", "Observation", "Ranged Weapons"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 2,
+        "equipment": ["Hardback armour", "Luna PD uniform", "baton", "riot shield"]
+      }
+    },
+    {
+      "career": "Police (Tactical Services Officer)",
+      "replaces": "Police (beat cop)",
+      "source": "Luna & Freelancers p. 109-110",
+      "block": {
+        "attribs": {
+          "Strength": 2,
+          "Physique": 2,
+          "Agility": 1,
+          "Awareness": 2,
+          "Coordination": 2,
+          "Intelligence": 1,
+          "Mental Strength": 1,
+          "Personality": 0
+        },
+        "mandatory skills": ["Athletics", "Observation", "Ranged Weapons"],
+        "elective skills": ["Close Combat", "Pilot", "Treatment"],
+        "signature skill": ["Athletics", "Observation", "Ranged Weapons", "Treatment"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "earnings": 2,
+        "equipment": ["Hardback armour", "Luna PD uniform", "CAR-24 close assault rifle with smoke grenades and torch attachment"]
+      }
+    }
+  ]
+}

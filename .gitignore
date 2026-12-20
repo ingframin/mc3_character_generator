@@ -1,5 +1,25 @@
-chargen
-dist
-__pycache__
+# .NET build artifacts
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+
+# Python (legacy, not used on this branch)
+__pycache__/
 *.pyc
-*.pdf
+.venv/
+*.egg-info/
+
+# Reference copy of Python source (working directory, not for commit)
+reference/
+
+# App data
+archive/
+*.db
+selftest_result.txt
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>Character Sheet - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+        <main class="page">
+            <h1>Character Sheet{% if c.name %} &mdash; {{ c.name }}{% endif %}</h1>
+            <p class="statusbar">
+                Life points: <b>{{ c.life_points }}</b> |
+                {% if not done %}<a href="{{ url_for('undo') }}">Undo last step</a> |{% endif %}
+                <a href="{{ url_for('home') }}">Start over</a>
+                {% if done %} | <b>Character complete.</b>{% else %} | <b>Character still in progress.</b>{% endif %}
+                | <a href="{{ url_for('sheet_pdf') }}" hx-boost="false">Download PDF</a>
+                | <a href="{{ url_for('export') }}" hx-boost="false">Export as JSON</a>
+                | <a href="{{ url_for('archive.save') }}">Archive this character</a>
+                | <a href="{{ url_for('archive.list') }}">Character archive</a>
+            </p>
+
+            <h2>Overview</h2>
+            <table class="sheet">
+                <tr><th>Faction</th><td>{{ c.faction or '-' }}</td>
+                    <th>Heritage</th><td>{{ c.heritage or '-' }}</td></tr>
+                <tr><th>Social status</th><td>{{ c.social_status or '-' }}</td>
+                    <th>Earnings rating</th><td>{{ c.earnings_rating }}</td></tr>
+                <tr><th>Education</th><td>{{ c.education or '-' }}</td>
+                    <th>Environment</th><td>{{ c.environment or '-' }}</td></tr>
+                <tr><th>Age</th><td>{{ c.age }}</td>
+                    <th>Life points</th><td>{{ c.life_points }}</td></tr>
+                <tr><th>Chronicle points</th><td>{{ c.chronicle_points }}</td>
+                    <th>Assets</th><td>{{ derived.assets }}</td></tr>
+                <tr><th>Careers</th><td colspan="3">{{ c.careers | join(', ') or '-' }}</td></tr>
+            </table>
+
+            <h2>Attributes</h2>
+            <table class="sheet">
+                {% for name, value in c.attributes.items() %}
+                <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+            </table>
+
+            <h2>Derived stats</h2>
+            <table class="sheet">
+                <tr><th>Ranged damage bonus</th><td>+{{ derived.ranged_bonus }}</td></tr>
+                <tr><th>Close combat damage bonus</th><td>+{{ derived.close_combat_bonus }}</td></tr>
+                <tr><th>Influence</th><td>+{{ derived.influence }}</td></tr>
+                <tr><th>Mental wounds</th><td>{{ derived.mental_wounds }}</td></tr>
+                <tr><th>Wounds (head/torso/arms/legs)</th>
+                    <td>{{ derived.wounds.head }}/{{ derived.wounds.torso }}/{{ derived.wounds.arms }}/{{ derived.wounds.legs }}</td></tr>
+                <tr><th>Serious / critical wounds</th>
+                    <td>{{ derived.wounds.serious }} / {{ derived.wounds.critical }}</td></tr>
+            </table>
+
+            <h2>Skills</h2>
+            <table class="sheet">
+                <tr><th>Skill</th><th>Expertise</th><th>Focus</th><th>Signature</th></tr>
+                {% for name, s in c.skills.items() if s.expertise or s.focus %}
+                <tr><td>{{ name }}</td><td>{{ s.expertise }}</td><td>{{ s.focus }}</td>
+                    <td>{% if s.signature %}Yes{% endif %}</td></tr>
+                {% endfor %}
+            </table>
+
+            <h2>Talents</h2>
+            <p>{{ c.talents | join(', ') or '-' }}</p>
+
+            <h2>Languages</h2>
+            <p>{{ c.languages | join(', ') or '-' }}</p>
+
+            <h2>Equipment</h2>
+            <ul>{% for item in c.equipment %}<li>{{ item }}</li>{% endfor %}</ul>
+
+            <h2>Traits</h2>
+            <p>{{ c.traits | join(', ') or '-' }}</p>
+
+            {% if c.relationship %}
+            <h2>Relationship</h2>
+            <p>{{ c.relationship }}</p>
+            {% endif %}
+
+            <h2>Background / events</h2>
+            <ul>{% for entry in c.background %}<li>{{ entry }}</li>{% endfor %}</ul>
+
+            {% if c.notes %}
+            <h2>Notes</h2>
+            <ul>{% for entry in c.notes %}<li>{{ entry }}</li>{% endfor %}</ul>
+            {% endif %}
+
+            {% if done %}
+            <div class="actions options-grid" style="margin-top: 24px;">
+                <button type="button"
+                        onclick="location.href='{{ url_for('archive.save') }}'">
+                    Archive this character</button>
+            </div>
+            {% endif %}
+        </main>
+    </body>
+</html>

@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="TestHelpers.fs" />
+    <Compile Include="TestHookRegistration.fs" />
+    <Compile Include="TestLatentBugFixes.fs" />
+    <Compile Include="TestDice.fs" />
+    <Compile Include="TestTables.fs" />
+    <Compile Include="TestStatus.fs" />
+    <Compile Include="TestDataModel.fs" />
+    <Compile Include="TestFactionState.fs" />
+    <Compile Include="TestTalents.fs" />
+    <Compile Include="TestDerivedStats.fs" />
+    <Compile Include="TestChoices.fs" />
+    <Compile Include="TestPrerequisites.fs" />
+    <Compile Include="TestEventMech.fs" />
+    <Compile Include="TestLifepath.fs" />
+    <Compile Include="TestReplayDeterminism.fs" />
+    <Compile Include="TestFreeMethod.fs" />
+    <Compile Include="TestIconicCareer.fs" />
+    <Compile Include="TestCareerRules.fs" />
+    <Compile Include="TestCareerEvents.fs" />
+    <Compile Include="TestCareerBattery.fs" />
+    <Compile Include="TestD3ImperialClan.fs" />
+    <Compile Include="TestDarkEdenLuna.fs" />
+    <Compile Include="TestErrataFixes.fs" />
+    <Compile Include="TestExport.fs" />
+    <Compile Include="TestArchive.fs" />
+    <Compile Include="TestWebAppForms.fs" />
+    <Compile Include="TestWebAppErrors.fs" />
+    <Compile Include="TestWebAppArchive.fs" />
+    <Compile Include="TestDownloads.fs" />
+    <Compile Include="TestDesktopApp.fs" />
+    <Compile Include="TestPdfSheet.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\Engine.fsproj" />
+    <ProjectReference Include="..\Web\Web.fsproj" />
+    <ProjectReference Include="..\Desktop\Desktop.fsproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\tables\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="tables\" />
+  </ItemGroup>
+
+</Project>

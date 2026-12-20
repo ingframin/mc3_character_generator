@@ -1,0 +1,57 @@
+[
+  {
+    "earnings": 1,
+    "Items of Interest": [
+      "Collection of songs from a popular subreality musician",
+      "season pass for public transit",
+      "chrome pin of the Cybertronic emblem",
+      "mini-torch"
+    ],
+    "Apparel": "Basic, practical work clothes",
+    "Rented Lodgins": "A small room with a worker's dormitory in a Cybertronic facility"
+  },
+  {
+    "earnings": 2,
+    "Items of Interest": [
+      "Old work goggles",
+      "a photograph of someone you knew before you joined Cybertronic (VACs only)",
+      "a half-filled request form to transfer to another facility",
+      "a basic repair kit",
+      "a book of discount coupons",
+      "a poster of a celebrity or pin-up"
+    ],
+    "Apparel": "Smart work clothes in good condition",
+    "Rented Lodgins": "A small apartment in a quiet tenement"
+  },
+  {
+    "earnings": 3,
+    "Items of Interest": [
+      "Employee performance reward (two assets)",
+      "chrome collar pin or cufflinks with Cybertronic logo",
+      "lifetime subscription to an entertainment node in subreality",
+      "mini-torch"
+    ],
+    "Apparel": "Several smart, but unremarkable, suits",
+    "Rented Lodgins": "A modest apartment in a decent part of the city"
+  },
+  {
+    "earnings": 4,
+    "Items of Interest": [
+      "VIP access to an exclusive club within subreality",
+      "collection of memory-recordings from subreal celebrities",
+      "a new model of a CW400 sword or P1000 pistol obtained weeks before release"
+    ],
+    "Apparel": "A range of smart, utilitarian suits in a distinctive Cybertronic style",
+    "Rented Lodgins": "A large comfortable apartment in an higher-class complex"
+  },
+  {
+    "earnings": 5,
+    "Items of Interest": [
+      "A portrait or sculpture from another corporation",
+      "producer credits on at least three subreality productions",
+      "piece of recovered ancient technology (inoperable)"
+    ],
+    "Apparel": "An extensive wardrobe of bespoke Cybertronic-styled clothing",
+    "Rented Lodgins": "An extensive suite in an exclusive complex reserved for top Cybertronic employees"
+  }
+]

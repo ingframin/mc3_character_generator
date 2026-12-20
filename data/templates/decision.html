@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>{{ title }} - Mutant Chronicles</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+        <main class="layout">
+            {% include "sidebar.html" %}
+            <div class="content">
+            <h1>{{ title }}</h1>
+            <p>{{ prompt }}</p>
+            <p class="statusbar">
+                Life points available: <b>{{ lp_available }}</b>
+                {% if pending_lp %} ({{ pending_lp }} committed){% endif %}
+                | Age: {{ age }}
+                {% if faction %} | Faction: {{ faction }}{% endif %}
+                | <a href="{{ url_for('character_sheet') }}">Character sheet</a>
+                | <a href="{{ url_for('undo') }}">Undo last step</a>
+            </p>
+            {% if error %}<div class="error">{{ error }}</div>{% endif %}
+            {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+
+            {% if result %}
+            <h2>Result</h2>
+            <table class="result">
+                {% for label, value in result_lines %}
+                <tr><th>{{ label }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+            </table>
+            {% if test_info %}
+            <p>Entry test: {{ test_info.skill }} ({{ test_info.attribute }}) &mdash; TN {{ test_info.tn }}
+               against D{{ test_info.difficulty }}; rolled {{ test_info.dice[0] }} and {{ test_info.dice[1] }}
+               for {{ test_info.successes }} successes &mdash;
+               {% if test_info.passed %}<b>PASSED</b>{% else %}<b>FAILED</b>{% endif %}</p>
+            {% if not test_info.passed %}
+            <div class="error">
+                You failed the entry test. You enter a Primary Career instead &mdash;
+                any Life points spent on difficulty reduction are lost.
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+
+            {% if options and (not result or picking) %}
+                {% if can_roll %}
+                <div class="actions">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="roll">
+                        <button type="submit">Roll</button>
+                    </form>
+                </div>
+                {% endif %}
+                <h2>{{ options_heading }}</h2>
+                <form method="POST" class="actions options-grid">
+                    <input type="hidden" name="action" value="option">
+                    {% for opt in options %}
+                    <button type="submit" name="option_id" value="{{ opt.id }}"
+                            {% if opt.lp > lp_available %}disabled{% endif %}>
+                        {% if opt.logo %}<img class="faction-logo" src="{{ url_for('static', filename='factions/' ~ opt.logo ~ '.png') }}" alt="">{% endif %}
+                        {{ opt.label }}{% if opt.lp %} ({{ opt.lp }} LP){% endif %}
+                        {% if opt.note %} [{{ opt.note }}]{% endif %}
+                        {% if opt.lp > lp_available %} &mdash; not enough Life points{% endif %}
+                    </button>
+                    {% endfor %}
+                </form>
+            {% endif %}
+
+            {% if result %}
+                {% if rerolls %}
+                <h2>Re-roll</h2>
+                <form method="POST" class="actions options-grid">
+                    <input type="hidden" name="action" value="reroll">
+                    {% for rl in rerolls %}
+                    <button type="submit" name="reroll_id" value="{{ rl.id }}"
+                            {% if rl.lp > lp_available %}disabled{% endif %}>
+                        {{ rl.label }} ({{ rl.lp }} LP)
+                        {% if rl.lp > lp_available %} &mdash; not enough Life points{% endif %}
+                    </button>
+                    {% endfor %}
+                </form>
+                {% endif %}
+                {% if extras %}
+                <h2>Extra actions</h2>
+                <form method="POST" class="actions options-grid">
+                    <input type="hidden" name="action" value="extra">
+                    {% for ex in extras %}
+                    <button type="submit" name="extra_id" value="{{ ex.id }}">{{ ex.label }}</button>
+                    {% endfor %}
+                </form>
+                {% endif %}
+            {% endif %}
+
+            {% if choices or (result and form_action == 'apply') %}
+            <h2>{% if form_action == 'test' %}Entry test{% else %}Choices{% endif %}</h2>
+            <form method="POST" class="choices-form" data-rules='{{ form_rules | tojson }}'>
+                <input type="hidden" name="action" value="{{ form_action }}">
+                {% for spec in choices %}
+                <div class="choice"{% if spec.show_if %} data-show-if='{{ spec.show_if | tojson }}'{% endif %}>
+                    <label><b>{{ spec.label }}</b></label><br>
+                    {% if spec.kind == 'select' %}
+                    <select name="{{ spec.name }}" data-required="1">
+                        <option value=""></option>
+                        {% for o in spec.options %}<option value="{{ o }}" {% if saved.get(spec.name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+                    </select>
+                    {% elif spec.kind == 'multi' %}
+                    {% for o in spec.options %}
+                    <label class="inline"><input type="checkbox" name="{{ spec.name }}" value="{{ o }}"
+                           {% if spec.count %}data-count="{{ spec.count }}"{% endif %}
+                           {% if o in (saved.get(spec.name) or []) %}checked{% endif %}> {{ o }}</label>
+                    {% endfor %}
+                    <br><small>{% if spec.count %}Choose {{ spec.count }} exactly &mdash; {% endif %}<span class="multicount" data-for="{{ spec.name }}"></span></small>
+                    {% elif spec.kind == 'number' %}
+                    <input type="number" name="{{ spec.name }}"
+                           min="{{ spec.min | default(0) }}" max="{{ spec.max | default(99) }}"
+                           value="{{ saved.get(spec.name, spec.min | default(0)) }}">
+                    {% elif spec.kind == 'text' %}
+                    <input type="text" name="{{ spec.name }}" size="60" value="{{ saved.get(spec.name, '') }}">
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" disabled>
+                    {% if form_action == 'test' %}Take the entry test{% else %}Confirm{% endif %}
+                </button>
+            </form>
+            {% endif %}
+            </div>
+        </main>
+        <script>
+        (function () {
+            "use strict";
+            var form = document.querySelector("form.choices-form");
+            if (!form) return;
+            var rules = JSON.parse(form.dataset.rules || "{}");
+            var submitBtn = form.querySelector("button[type=submit]");
+
+            function checkedBoxes(name) {
+                return Array.from(form.querySelectorAll('input[type=checkbox][name="' + name + '"]'))
+                    .filter(function (c) { return c.checked; });
+            }
+            function counterFor(name) {
+                return form.querySelector(".multicount[data-for='" + name + "']");
+            }
+            function numValue(name) {
+                var el = form.querySelector('[name="' + name + '"]');
+                return el ? (parseInt(el.value, 10) || 0) : 0;
+            }
+
+            // ---- conditional picks (show_if): only the answers the chosen
+            // mode needs are visible and required ----
+            function updateVisibility() {
+                form.querySelectorAll("[data-show-if]").forEach(function (div) {
+                    var cond = JSON.parse(div.dataset.showIf || "{}");
+                    var visible = Object.keys(cond).every(function (name) {
+                        var el = form.querySelector('[name="' + name + '"]');
+                        return el && el.value === cond[name];
+                    });
+                    div.hidden = !visible;
+                });
+            }
+
+            // ---- submit gating: no wrong or incomplete submissions ----
+            function gate() {
+                if (!submitBtn) return;
+                var ok = true;
+                form.querySelectorAll("select[data-required]").forEach(function (sel) {
+                    var holder = sel.closest("[data-show-if]");
+                    if (holder && holder.hidden) return;
+                    if (!sel.value) ok = false;
+                });
+                form.querySelectorAll("input[type=checkbox][data-count]").forEach(function (cb) {
+                    var need = parseInt(cb.dataset.count, 10);
+                    if (checkedBoxes(cb.name).length !== need) ok = false;
+                });
+                submitBtn.disabled = !ok;
+            }
+            form.querySelectorAll("select").forEach(function (sel) {
+                sel.addEventListener("change", function () {
+                    updateVisibility();
+                    gate();
+                });
+            });
+
+            // ---- exact-count checkbox groups ----
+            form.querySelectorAll("input[type=checkbox][data-count]").forEach(function (cb) {
+                cb.addEventListener("change", function () {
+                    var need = parseInt(cb.dataset.count, 10);
+                    var checked = checkedBoxes(cb.name);
+                    if (cb.checked && checked.length > need) {
+                        cb.checked = false;
+                        checked = checkedBoxes(cb.name);
+                    }
+                    var c = counterFor(cb.name);
+                    if (c) c.textContent = checked.length + " of " + need + " selected";
+                    gate();
+                });
+                var c = counterFor(cb.name);
+                if (c) c.textContent = checkedBoxes(cb.name).length
+                    + " of " + cb.dataset.count + " selected";
+            });
+
+            // ---- number fields ----
+            form.querySelectorAll("input[type=number]").forEach(function (el) {
+                el.addEventListener("change", function () {
+                    var min = parseInt(el.min, 10) || 0;
+                    var max = parseInt(el.max, 10);
+                    var v = parseInt(el.value, 10) || 0;
+                    if (!isNaN(max) && v > max) el.value = max;
+                    if (v < min) el.value = min;
+                    el.dispatchEvent(new CustomEvent("recompute"));
+                    gate();
+                });
+                el.addEventListener("recompute", updateBudget);
+            });
+
+            // ---- mutual exclusion pairs (e.g. the two +1 attributes) ----
+            (rules.exclude_pairs || []).forEach(function (pair) {
+                pair.forEach(function (name) {
+                    var el = form.querySelector('[name="' + name + '"]');
+                    if (!el) return;
+                    el.dataset.orig = JSON.stringify(
+                        Array.from(el.options).map(function (o) { return o.value; })
+                            .filter(function (v) { return v; }));
+                });
+                function rebuild(sel, values, keep) {
+                    while (sel.options.length) sel.remove(0);
+                    values.forEach(function (v) {
+                        var o = document.createElement("option");
+                        o.value = v; o.text = v;
+                        sel.add(o);
+                    });
+                    sel.value = (values.indexOf(keep) !== -1) ? keep : (values[0] || "");
+                }
+                function sync() {
+                    var a = form.querySelector('[name="' + pair[0] + '"]');
+                    var b = form.querySelector('[name="' + pair[1] + '"]');
+                    if (!a || !b) return;
+                    rebuild(b, JSON.parse(b.dataset.orig)
+                        .filter(function (v) { return v !== a.value; }), b.value);
+                    rebuild(a, JSON.parse(a.dataset.orig)
+                        .filter(function (v) { return v !== b.value; }), a.value);
+                    gate();
+                }
+                pair.forEach(function (name) {
+                    var el = form.querySelector('[name="' + name + '"]');
+                    if (el) el.addEventListener("change", sync);
+                });
+                sync();
+            });
+
+            // ---- Life point budget (lp_cp / lp_assets / lp_skills) ----
+            function updateBudget() {
+                if (rules.lp_total === undefined) return;
+                var cp = form.querySelector('[name="lp_cp"]');
+                var assets = form.querySelector('[name="lp_assets"]');
+                if (cp) {
+                    var cpMax = parseInt(cp.max, 10);
+                    if (!isNaN(cpMax) && numValue("lp_cp") > cpMax) cp.value = cpMax;
+                }
+                if (assets && rules.lp_total !== undefined) {
+                    var room = Math.max(0, rules.lp_total - numValue("lp_cp"));
+                    var aMax = parseInt(assets.max, 10);
+                    if (!isNaN(aMax)) room = Math.min(room, aMax);
+                    if (numValue("lp_assets") > room) assets.value = room;
+                }
+                var left = rules.lp_total - numValue("lp_cp") - numValue("lp_assets");
+                var checked = checkedBoxes("lp_skills");
+                var over = checked.length - Math.max(0, left);
+                for (var i = 0; i < over && checked.length; i++) {
+                    checked.shift().checked = false;
+                }
+                var c = counterFor("lp_skills");
+                if (c) c.textContent = checkedBoxes("lp_skills").length + " selected, "
+                    + Math.max(0, rules.lp_total - numValue("lp_cp")
+                               - numValue("lp_assets")) + " Life points left";
+            }
+            form.querySelectorAll('input[name="lp_skills"]').forEach(function (cb) {
+                cb.addEventListener("change", function () { updateBudget(); gate(); });
+            });
+
+            updateVisibility();
+            updateBudget();
+            gate();
+        })();
+        </script>
+    </body>
+</html>

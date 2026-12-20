@@ -1,0 +1,104 @@
+{
+    "Police (beat cop)": [
+        {
+            "career": "Cartel Investigator",
+            "replaces": "Police (beat cop)",
+            "bureau": "Bureau of Internal Investigation (Police)",
+            "block": {
+                "attribs": {
+                    "Strength": 0,
+                    "Physique": 2,
+                    "Agility": 1,
+                    "Awareness": 2,
+                    "Coordination": 2,
+                    "Intelligence": 1,
+                    "Mental Strength": 2,
+                    "Personality": 2
+                },
+                "mandatory skills": ["Observation", "Persuade", "Stealth"],
+                "elective skills": ["Ranged Weapons", "Treatment", "Willpower"],
+                "signature skill": ["Ranged Weapons", "Observation", "Persuade", "Willpower"],
+                "talents": ["Select one talent from Mandatory Skills"],
+                "earnings": 3,
+                "equipment": ["Investigator badge in flip wallet",
+                              "shoulder holster with Piranha handgun",
+                              "bulletproof vest"]
+            }
+        }
+    ],
+    "Corporate Executive": [
+        {
+            "career": "Consultant",
+            "replaces": "Corporate Executive",
+            "bureau": "Delegation (Corporate)",
+            "block": {
+                "attribs": {
+                    "Strength": 0,
+                    "Physique": 0,
+                    "Agility": 0,
+                    "Awareness": 2,
+                    "Coordination": 1,
+                    "Intelligence": 3,
+                    "Mental Strength": 2,
+                    "Personality": 3
+                },
+                "mandatory skills": ["Education", "Lifestyle", "Linguistics"],
+                "elective skills": ["Medicine", "Persuade", "Sciences"],
+                "signature skill": ["Education", "Lifestyle", "Medicine", "Sciences"],
+                "talents": ["Select one talent from Mandatory Skills"],
+                "earnings": 4,
+                "equipment": ["Expensive bespoke suit",
+                              "endless supply of business cards"]
+            }
+        },
+        {
+            "career": "Lobbyist",
+            "replaces": "Corporate Executive",
+            "bureau": "Delegation (Corporate)",
+            "block": {
+                "attribs": {
+                    "Strength": 0,
+                    "Physique": 0,
+                    "Agility": 0,
+                    "Awareness": 3,
+                    "Coordination": 1,
+                    "Intelligence": 2,
+                    "Mental Strength": 2,
+                    "Personality": 3
+                },
+                "mandatory skills": ["Lifestyle", "Observation", "Persuade"],
+                "elective skills": ["Linguistics", "Persuade", "Willpower"],
+                "signature skill": ["Education", "Lifestyle", "Persuade", "Willpower"],
+                "talents": ["Select one talent from Mandatory Skills"],
+                "earnings": 4,
+                "equipment": ["Fashionable quality suit",
+                              "standing order with telegram provider"]
+            }
+        }
+    ],
+    "Military (basic)": [
+        {
+            "career": "Bodyguard",
+            "replaces": "Military (basic)",
+            "bureau": "Delegation (Military)",
+            "block": {
+                "attribs": {
+                    "Strength": 2,
+                    "Physique": 2,
+                    "Agility": 1,
+                    "Awareness": 3,
+                    "Coordination": 2,
+                    "Intelligence": 0,
+                    "Mental Strength": 1,
+                    "Personality": 0
+                },
+                "mandatory skills": ["Close Combat", "Observation", "Ranged Weapons"],
+                "elective skills": ["Athletics", "Mechanics", "Ranged Weapons"],
+                "signature skill": ["Athletics", "Close Combat", "Observation", "Ranged Weapons"],
+                "talents": ["Select one talent from Mandatory Skills"],
+                "earnings": 3,
+                "equipment": ["Shoulder holster with pistol", "bulletproof vest"]
+            }
+        }
+    ]
+}

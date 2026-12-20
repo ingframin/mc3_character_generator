@@ -1,0 +1,80 @@
+{
+  "AEM": [
+    {
+      "roll": 1,
+      "education": "Clerical Education"
+    },
+    {
+      "roll": 2,
+      "education": "Clerical Education"
+    },
+    {
+      "roll": 3,
+      "education": "Technical Pre-Career Training"
+    },
+    {
+      "roll": 4,
+      "education": "Managerial Experience"
+    },
+    {
+      "roll": 5,
+      "education": "Managerial Education"
+    },
+    {
+      "roll": 6,
+      "education": "Post-Graduate Technical"
+    }
+  ],
+  "RDM": [
+    {
+      "roll": 1,
+      "education": "Technical OTJ Training"
+    },
+    {
+      "roll": 2,
+      "education": "Rural/Colonial Education"
+    },
+    {
+      "roll": 3,
+      "education": "Technical Pre-Career Training"
+    },
+    {
+      "roll": 4,
+      "education": "Creative Pre-Career Training"
+    },
+    {
+      "roll": 5,
+      "education": "Post-Graduate Technical"
+    },
+    {
+      "roll": 6,
+      "education": "Creative Education"
+    }
+  ],
+  "SWI": [
+    {
+      "roll": 1,
+      "education": "Clerical Education"
+    },
+    {
+      "roll": 2,
+      "education": "Teenage Draft"
+    },
+    {
+      "roll": 3,
+      "education": "Teenage Draft"
+    },
+    {
+      "roll": 4,
+      "education": "Military Academy"
+    },
+    {
+      "roll": 5,
+      "education": "Military Academy"
+    },
+    {
+      "roll": 6,
+      "education": "Officer Trained"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "Corporate worker": {
+    "fame": 0,
+    "table": [
+      {"roll": [1, 2], "variant": "Corporate Worker"},
+      {"roll": 3, "variant": "Accountant"},
+      {"roll": 4, "variant": "Attorney"},
+      {"roll": 5, "variant": "Salesman"},
+      {"roll": 6, "variant": "Secretary"}
+    ],
+    "variants": {
+      "Corporate Worker": "core",
+      "Accountant": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 3, "Mental Strength": 2, "Personality": 1},
+        "mandatory skills": ["Education", "Lifestyle", "Persuade"],
+        "elective skills": ["Observation", "Sciences", "Lifestyle"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Expensive business suit", "comptograph", "five assets"],
+        "earnings": 3
+      },
+      "Attorney": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+        "mandatory skills": ["Education", "Persuade", "Observation"],
+        "elective skills": ["Education", "Lifestyle", "Insight"],
+        "signature skill": ["Education", "Persuade", "Willpower", "Lifestyle"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Expensive business suit", "personal library (Education)", "M8 Slingshot handgun in concealed holster"],
+        "earnings": 3
+      },
+      "Salesman": {
+        "attribs": {"Strength": 1, "Physique": 1, "Agility": 0, "Awareness": 1, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 3},
+        "mandatory skills": ["Observation", "Persuade", "Willpower"],
+        "elective skills": ["Insight", "Lifestyle", "Command"],
+        "signature skill": ["Insight", "Observation", "Persuade", "Willpower"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Expensive business suit", "cell phone", "case full of brochures", "M8 Slingshot in concealed holster"],
+        "earnings": 3
+      },
+      "Secretary": {
+        "attribs": {"Strength": 0, "Physique": 0, "Agility": 1, "Awareness": 3, "Coordination": 1, "Intelligence": 2, "Mental Strength": 2, "Personality": 2},
+        "mandatory skills": ["Education", "Observation", "Willpower"],
+        "elective skills": ["Lifestyle", "Linguistics", "Stealth"],
+        "signature skill": ["Education", "Observation", "Willpower", "Stealth"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Smart business suit", "pager", "tape recorder"],
+        "earnings": 2
+      }
+    }
+  },
+  "Athlete": {
+    "fame": 1,
+    "table": [
+      {"roll": [1, 2], "variant": "Sportsman"},
+      {"roll": [3, 4], "variant": "Prize Fighter"},
+      {"roll": [5, 6], "variant": "Stunt Man"}
+    ],
+    "variants": {
+      "Sportsman": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 1, "Intelligence": 0, "Mental Strength": 1, "Personality": 2},
+        "mandatory skills": ["Athletics", "Acrobatics", "Resistance"],
+        "elective skills": ["Close Combat", "Persuade", "Willpower"],
+        "signature skill": ["Athletics", "Acrobatics", "Close Combat", "Resistance"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Athletic padding (bullet-proof vest, light civilian shoulder pads)"],
+        "earnings": 2
+      },
+      "Prize Fighter": {
+        "attribs": {"Strength": 2, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 1, "Intelligence": 0, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Athletics", "Close Combat", "Unarmed Combat"],
+        "elective skills": ["Acrobatics", "Close Combat", "Willpower"],
+        "signature skill": ["Athletics", "Acrobatics", "Close Combat", "Unarmed Combat"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Brass knuckles"],
+        "earnings": 2
+      },
+      "Stunt Man": {
+        "attribs": {"Strength": 1, "Physique": 2, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 1, "Mental Strength": 1, "Personality": 0},
+        "mandatory skills": ["Acrobatics", "Athletics", "Pilot"],
+        "elective skills": ["Close Combat", "Unarmed Combat", "Willpower"],
+        "signature skill": ["Acrobatics", "Athletics", "Close Combat", "Pilot"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Corporate quality suit", "urban survival kit"],
+        "earnings": 3
+      }
+    }
+  },
+  "Military (basic)": {
+    "fame": 0,
+    "table": [
+      {"roll": [1, 2, 3], "variant": "Military (Basic)"},
+      {"roll": [4, 5], "variant": "Airborne Cavalry"},
+      {"roll": 6, "variant": "CAF Pilot"}
+    ],
+    "variants": {
+      "Military (Basic)": "core",
+      "Airborne Cavalry": {
+        "attribs": {"Strength": 1, "Physique": 2, "Agility": 2, "Awareness": 1, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+        "mandatory skills": ["Acrobatics", "Close Combat", "Ranged Weapons"],
+        "elective skills": ["Athletics", "Pilot", "Willpower"],
+        "signature skill": ["Acrobatics", "Close Combat", "Ranged Weapons", "Willpower"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Tortoise Mk. 1 armour", "M50 assault rifle"],
+        "earnings": 2
+      },
+      "CAF Pilot": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 3, "Intelligence": 1, "Mental Strength": 2, "Personality": 0},
+        "mandatory skills": ["Heavy Weapons", "Ranged Weapons", "Pilot"],
+        "elective skills": ["Acrobatics", "Mechanics", "Survival"],
+        "signature skill": ["Heavy Weapons", "Pilot", "Ranged Weapons", "Willpower"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Ballistic nylon flight suit", "M8 Slingshot handgun", "rebreather"],
+        "earnings": 2
+      }
+    }
+  },
+  "Police (beat cop)": {
+    "fame": 0,
+    "table": [
+      {"roll": [1, 2, 3], "variant": "Police (Beat Cop)"},
+      {"roll": 4, "variant": "Armed Interdiction Officer"},
+      {"roll": 5, "variant": "Bodyguard"},
+      {"roll": 6, "variant": "Private Investigator"}
+    ],
+    "variants": {
+      "Police (Beat Cop)": "core",
+      "Armed Interdiction Officer": {
+        "attribs": {"Strength": 2, "Physique": 1, "Agility": 2, "Awareness": 1, "Coordination": 2, "Intelligence": 0, "Mental Strength": 2, "Personality": 1},
+        "mandatory skills": ["Athletics", "Observation", "Ranged Weapons"],
+        "elective skills": ["Close Combat", "Persuade", "Resistance"],
+        "signature skill": ["Athletics", "Close Combat", "Observation", "Ranged Weapons"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Hardback armour", "CAR-24 SMG", "cudgel"],
+        "earnings": 2
+      },
+      "Bodyguard": {
+        "attribs": {"Strength": 2, "Physique": 1, "Agility": 2, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Acrobatics", "Close Combat", "Observation"],
+        "elective skills": ["Athletics", "Unarmed Combat", "Ranged Weapons"],
+        "signature skill": ["Acrobatics", "Close Combat", "Observation", "Resistance"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Ballistic nylon suit", "brass knuckles", "M13 Bolter"],
+        "earnings": 2
+      },
+      "Private Investigator": {
+        "attribs": {"Strength": 1, "Physique": 2, "Agility": 1, "Awareness": 2, "Coordination": 2, "Intelligence": 0, "Mental Strength": 1, "Personality": 2},
+        "mandatory skills": ["Insight", "Observation", "Resistance"],
+        "elective skills": ["Acrobatics", "Persuade", "Ranged Weapons"],
+        "signature skill": ["Insight", "Observation", "Ranged Weapons", "Resistance"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Ballistic nylon trenchcoat", "M13 Bolter", "media kit"],
+        "earnings": 2
+      }
+    }
+  },
+  "Media (reporter)": {
+    "fame": 1,
+    "table": [
+      {"roll": 1, "variant": "Media (Reporter)"},
+      {"roll": 2, "variant": "Radio Jockey"},
+      {"roll": 3, "variant": "Talent Agent"},
+      {"roll": 4, "variant": "Photographer"},
+      {"roll": 5, "variant": "Fashion Designer"},
+      {"roll": 6, "variant": "Political Campaigner"}
+    ],
+    "variants": {
+      "Media (Reporter)": "core",
+      "Radio Jockey": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 3},
+        "mandatory skills": ["Observation", "Persuade", "Mechanics"],
+        "elective skills": ["Linguistics", "Insight", "Willpower"],
+        "signature skill": ["Linguistics", "Mechanics", "Observation", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Media kit or surveillance kit"],
+        "earnings": 3
+      },
+      "Talent Agent": {
+        "attribs": {"Strength": 0, "Physique": 2, "Agility": 1, "Awareness": 2, "Coordination": 0, "Intelligence": 3, "Mental Strength": 1, "Personality": 2},
+        "mandatory skills": ["Education", "Persuade", "Lifestyle"],
+        "elective skills": ["Insight", "Stealth", "Willpower"],
+        "signature skill": ["Education", "Insight", "Lifestyle", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Fashionable smart clothing", "fashionable formal clothing", "cell phone", "membership at three VIP clubs"],
+        "earnings": 3
+      },
+      "Photographer": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 3, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 1},
+        "mandatory skills": ["Education", "Observation", "Stealth"],
+        "elective skills": ["Insight", "Pilot", "Willpower"],
+        "signature skill": ["Education", "Insight", "Observation", "Stealth"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Camera", "video camera", "media kit"],
+        "earnings": 3
+      },
+      "Fashion Designer": {
+        "note": "no attribute table printed in the book; attribute bonuses are zero",
+        "attribs": {"Strength": 0, "Physique": 0, "Agility": 0, "Awareness": 0, "Coordination": 0, "Intelligence": 0, "Mental Strength": 0, "Personality": 0},
+        "mandatory skills": ["Education", "Lifestyle", "Persuade"],
+        "elective skills": ["Insight", "Linguistics", "Observation"],
+        "signature skill": ["Education", "Lifestyle", "Observation", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Media kit", "ultra-fashionable clothing"],
+        "earnings": 3
+      },
+      "Political Campaigner": {
+        "attribs": {"Strength": 0, "Physique": 1, "Agility": 1, "Awareness": 2, "Coordination": 1, "Intelligence": 2, "Mental Strength": 1, "Personality": 3},
+        "mandatory skills": ["Command", "Observation", "Persuade"],
+        "elective skills": ["Insight", "Lifestyle", "Willpower"],
+        "signature skill": ["Command", "Insight", "Observation", "Persuade"],
+        "talents": ["Select one talent from Mandatory Skills"],
+        "equipment": ["Fashionable smart clothing", "cell phone"],
+        "earnings": 4
+      }
+    }
+  }
+}

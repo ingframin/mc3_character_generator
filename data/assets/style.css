@@ -1,0 +1,504 @@
+/* Mutant Chronicles character generator - UI theme
+   Dark steel background with amber accent, tuned for text readability. */
+
+:root {
+    --bg: #14171d;
+    --surface: #1e232c;
+    --surface-2: #262c37;
+    --border: #3a4150;
+    --text: #e8e6e1;
+    --muted: #b0b6c2;
+    --accent: #d9a441;
+    --accent-hover: #f0bd5e;
+    --accent-press: #b98a35;
+    --accent-text: #1b1b1b;
+    --link: #7ab8f5;
+    --link-hover: #b3d1fa;
+    --danger: #ffa396;
+    --danger-bg: #3b2126;
+    --danger-border: #7a3b41;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: Verdana, "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 10px;
+    margin: 0;
+}
+
+main.page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* ---------- sidebar layout ---------- */
+
+main.layout {
+    max-width: 1150px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+main.layout .content {
+    min-width: 0;
+}
+
+aside.sidebar {
+    position: sticky;
+    top: 10px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 14px;
+}
+
+aside.sidebar h2 {
+    font-size: 1em;
+    margin: 14px 0 4px 0;
+    padding-bottom: 2px;
+}
+
+aside.sidebar p {
+    margin: 4px 0;
+    color: var(--text);
+}
+
+aside.sidebar small {
+    color: var(--muted);
+}
+
+aside.sidebar ul {
+    margin: 4px 0;
+    padding-left: 18px;
+}
+
+.lp-box {
+    background-color: var(--surface-2);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    text-align: center;
+    padding: 10px 6px 8px 6px;
+}
+
+.lp-box .lp-label {
+    display: block;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 12px;
+}
+
+.lp-box .lp-value {
+    display: block;
+    color: var(--accent);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.lp-box small {
+    display: block;
+    color: var(--danger);
+}
+
+table.side {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.side th,
+table.side td {
+    border-bottom: 1px solid var(--border);
+    padding: 2px 4px;
+    text-align: left;
+    font-weight: normal;
+}
+
+table.side th {
+    color: var(--muted);
+}
+
+table.side td {
+    text-align: right;
+    white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+    main.layout {
+        grid-template-columns: 1fr;
+    }
+
+    aside.sidebar {
+        position: static;
+    }
+}
+
+h1 {
+    color: var(--accent);
+    font-size: 1.9em;
+    text-align: center;
+    margin: 0.4em 0;
+}
+
+h2 {
+    color: var(--accent);
+    font-size: 1.25em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin: 1.4em 0 0.6em 0;
+}
+
+a {
+    color: var(--link);
+}
+
+a:hover {
+    color: var(--link-hover);
+}
+
+img.logo {
+    display: block;
+    margin: 0 auto 10px auto;
+    max-width: 420px;
+    width: 100%;
+    height: auto;
+}
+
+/* ---------- buttons ---------- */
+
+button {
+    background-color: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 4px;
+    padding: 10px 18px;
+    margin: 3px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--accent-hover);
+}
+
+button:active {
+    background-color: var(--accent-press);
+}
+
+button:disabled,
+button[disabled] {
+    background-color: #3a3f4a;
+    color: #8a8f9a;
+    cursor: not-allowed;
+    border: 1px solid var(--border);
+}
+
+#button-menu {
+    text-align: center;
+    margin: 2em 0;
+}
+
+#button-menu button {
+    width: 280px;
+    margin: 6px;
+}
+
+/* ---------- status and error messages ---------- */
+
+.statusbar {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 14px;
+}
+
+.error {
+    background-color: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+
+.notice {
+    background-color: var(--surface-2);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+
+/* ---------- forms ---------- */
+
+input,
+select,
+textarea {
+    background-color: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 16px;
+    font-family: inherit;
+    max-width: 100%;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+}
+
+input[type="number"] {
+    width: 90px;
+    text-align: center;
+    font-weight: 700;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--accent);
+    transform: scale(1.25);
+    margin-right: 4px;
+}
+
+input[type="submit"] {
+    background-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 700;
+    cursor: pointer;
+    padding: 10px 18px;
+    width: auto;
+}
+
+input[type="submit"]:hover {
+    background-color: var(--accent-hover);
+}
+
+.choice {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 10px 0;
+}
+
+.choice label b {
+    color: var(--accent);
+}
+
+label.inline {
+    display: inline-block;
+    margin: 4px 14px 4px 0;
+}
+
+.actions {
+    margin: 12px 0;
+}
+
+/* Button sets in decisions (options, re-rolls, extra actions) are laid out
+   as a uniform grid instead of ragged inline buttons, so labels of very
+   different lengths still align neatly. auto-fill keeps column widths
+   consistent whether a step offers one button or twenty. */
+.actions.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 6px;
+    align-items: stretch;
+}
+
+.actions.options-grid button {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.actions.options-grid form {
+    display: contents;
+}
+
+/* Faction logos shown inside option buttons (Decision 2).
+   Buttons containing a logo become flex containers so the icon and
+   label stay vertically centered together even when the label wraps. */
+.actions.options-grid button:has(.faction-logo) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 8px;
+}
+
+.actions.options-grid button .faction-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+/* ---------- tables ---------- */
+
+table.result,
+table.sheet {
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+
+table.result th,
+table.result td,
+table.sheet th,
+table.sheet td {
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+table.result th,
+table.sheet th {
+    background-color: var(--surface);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+table.sheet {
+    width: 100%;
+    max-width: 760px;
+}
+
+table.sheet tbody tr:nth-child(even) td {
+    background-color: var(--surface);
+}
+
+/* ---------- attribute grid ---------- */
+
+.grid-container {
+    display: grid;
+    grid-template-columns: minmax(160px, 220px) minmax(110px, 130px);
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 20px auto;
+    width: fit-content;
+}
+
+.grid-container3 {
+    display: grid;
+    grid-template-columns: minmax(160px, 220px) minmax(100px, 120px) minmax(100px, 120px);
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 20px auto;
+    width: fit-content;
+}
+
+.grid-item {
+    padding: 8px;
+    font-size: 18px;
+    text-align: right;
+}
+
+.grid-item input {
+    width: 100%;
+}
+
+/* ---------- character archive ---------- */
+
+.searchbar {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+
+.searchbar input[type="text"] {
+    margin-right: 6px;
+}
+
+.searchbar select {
+    margin-right: 6px;
+}
+
+table.archive td.actions {
+    white-space: nowrap;
+}
+
+.edit-form .choice input[type="text"] {
+    margin: 2px 8px 2px 0;
+}
+
+p.muted,
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ---------- bar charts (archive statistics) ---------- */
+
+.bars {
+    margin: 8px 0 16px 0;
+    max-width: 760px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) 130px;
+    gap: 10px;
+    align-items: center;
+    margin: 4px 0;
+}
+
+.bar-label {
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar-track {
+    display: block;
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    height: 14px;
+}
+
+.bar-fill {
+    display: block;
+    background-color: var(--accent);
+    border-radius: 2px;
+    height: 100%;
+    min-width: 2px;
+}
+
+.bar-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ---------- home page copyright note ---------- */
+
+.copyrightnote p {
+    color: var(--muted);
+    width: 70%;
+    text-align: justify;
+    font-size: 14px;
+    padding: 12px;
+    margin: 5% auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-color: var(--surface);
+}

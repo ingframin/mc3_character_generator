@@ -1,0 +1,14 @@
+[
+    {"min": null, "max": 9,  "head": 2, "torso": 5,  "arms": 2, "legs": 3, "serious": 4, "critical": 2},
+    {"min": 10, "max": 11, "head": 2, "torso": 6,  "arms": 2, "legs": 4, "serious": 4, "critical": 2},
+    {"min": 12, "max": 13, "head": 2, "torso": 6,  "arms": 3, "legs": 4, "serious": 5, "critical": 3},
+    {"min": 14, "max": 15, "head": 3, "torso": 7,  "arms": 3, "legs": 5, "serious": 5, "critical": 3},
+    {"min": 16, "max": 17, "head": 3, "torso": 7,  "arms": 4, "legs": 5, "serious": 6, "critical": 3},
+    {"min": 18, "max": 19, "head": 3, "torso": 8,  "arms": 4, "legs": 6, "serious": 6, "critical": 4},
+    {"min": 20, "max": 21, "head": 4, "torso": 8,  "arms": 5, "legs": 6, "serious": 7, "critical": 4},
+    {"min": 22, "max": 23, "head": 4, "torso": 9,  "arms": 5, "legs": 7, "serious": 7, "critical": 4},
+    {"min": 24, "max": 25, "head": 4, "torso": 9,  "arms": 6, "legs": 7, "serious": 8, "critical": 5},
+    {"min": 26, "max": 27, "head": 5, "torso": 10, "arms": 6, "legs": 8, "serious": 8, "critical": 5},
+    {"min": 28, "max": 29, "head": 5, "torso": 10, "arms": 7, "legs": 8, "serious": 9, "critical": 5},
+    {"min": 30, "max": null, "head": 5, "torso": 11, "arms": 7, "legs": 9, "serious": 9, "critical": 6}
+]

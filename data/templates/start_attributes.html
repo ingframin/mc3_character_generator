@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "historyCacheSize": 0}'>
+        <title>Mutant Chronicles 3rd edition - Starting Attributes</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+    </head>
+    <body hx-boost="true">
+        <main class="layout">
+            {% include "sidebar.html" %}
+            <div class="content">
+            <h1>{{ title }}</h1>
+            <p>{{ prompt }}</p>
+            <p class="statusbar" style="text-align:center">
+                Life points: <b>{{ lp_available }}</b>
+            </p>
+            <div class="error" {% if not error %}hidden{% endif %}>{{ error or "" }}</div>
+            <form action="{{ url_for('decision_page', key='d1') }}" method="POST" id="attribs">
+                <input type="hidden" name="action" value="apply">
+                <div class="grid-container">
+                    {% for attribute in attributes %}
+                    <div class="grid-item">
+                        <label for="attr-{{ loop.index }}">{{ attribute.name }}</label>
+                    </div>
+                    <div class="grid-item">
+                        <input type="number" id="attr-{{ loop.index }}" name="{{ attribute.name }}"
+                               value="{{ saved.get(attribute.name, attribute.value) }}"
+                               max="6" min="4">
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="actions" style="text-align:center">
+                    <input type="submit" id="submit_btn" value="Validate Attributes">
+                    <p><small id="total_msg"></small></p>
+                </div>
+            </form>
+            <div style="text-align:center">
+                <button type="button" id="next_btn"
+                        onclick="window.location.href='{{ url_for('decision_page', key='d2') }}'">
+                    Next: Faction and Heritage</button>
+            </div>
+            </div>
+        </main>
+    </body>
+    <script>
+        var inputs = document.querySelectorAll('#attribs input[type=number]');
+        var initialLP = {{ initial_lp }};
+        var submitBtn = document.getElementById("submit_btn");
+        var nextBtn = document.getElementById("next_btn");
+
+        function total() {
+            var t = 0;
+            inputs.forEach(function (i) { t += parseInt(i.value, 10) || 0; });
+            return t;
+        }
+        function validate() {
+            var t = total();
+            var max = 40 + initialLP;
+            var ok = (t >= 40) && (t <= max);
+            var msg;
+            {% if free %}
+            msg = "Total attribute points: " + t
+                + " (the free method has no Life points: the total must be "
+                + "exactly 40)";
+            {% else %}
+            msg = "Total attribute points: " + t
+                + " (one Life point is spent for each point above 40"
+                + "; the total must be between 40 and " + max + ")";
+            {% endif %}
+            var totalMsg = document.getElementById("total_msg");
+            totalMsg.textContent = msg;
+            // red above 40 (Life points being spent), yellow below 40
+            // (below the minimum), green at exactly 40; bright variants
+            // tuned for the dark theme's readability
+            totalMsg.style.color = t > 40 ? "#ff8080"
+                : (t < 40 ? "#ffff66" : "#80ff80");
+            submitBtn.disabled = !ok;
+        }
+        inputs.forEach(function (i) { i.addEventListener("input", validate); });
+        validate();
+
+        function disable_next() {
+            nextBtn.setAttribute("disabled", "disabled");
+        }
+        if ('{{ next_ok }}' == 'false') {
+            disable_next();
+        }
+    </script>
+</html>
