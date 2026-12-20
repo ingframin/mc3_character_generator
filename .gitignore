@@ -8,3 +8,10 @@ __pycache__
 *.egg-info
 extracted/
 src/archive/
+
+# Files used only on experimental_functional_style
+reference/
+src/Desktop/
+src/Engine/
+src/Tests/
+src/Web/
