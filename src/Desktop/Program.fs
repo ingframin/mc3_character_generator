@@ -1,31 +1,26 @@
 namespace MC3.Desktop
 
 open System
+open System.Diagnostics
 open System.IO
+open System.Runtime.InteropServices
 open System.Text.Json.Nodes
-open System.Drawing
-open System.Windows.Forms
 open Giraffe
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Hosting
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
-open Microsoft.Web.WebView2.Core
 open MC3.Engine
 open MC3.Engine.Decisions
 open MC3.Web
 
 /// <summary>
-/// Desktop application: the Giraffe web app in a native WinForms window
-/// hosting a WebView2 controller. Port of desktop_app.py.
+/// Desktop application: the Giraffe web app opened in a Chromium browser
+/// window (app mode, no address bar). Port of desktop_app.py.
 ///
 /// This is an alternative to running the web app in a normal browser: the
-/// server starts on a free port and opens in a borderless WebView2 window
-/// without an address bar; closing the window shuts the application down.
-///
-/// Uses the raw CoreWebView2Controller (not the WinForms WebView2 control)
-/// because the control wrapper and Photino.NET both fail to render on some
-/// Windows 11 Insider builds (black window). The raw controller works.
+/// server starts on a free port and opens in a Chromium app window; closing
+/// the window shuts the application down. Works on Windows, Linux and macOS.
 ///
 /// --selftest drives a complete character through the engine (the same commands
 /// the web routes issue), without opening any window — the cheapest full-stack
@@ -148,7 +143,7 @@ module Program =
         $"selftest OK: {name}, faction {faction}, age {c.age}, careers: {careers}"
 
     // ------------------------------------------------------------------
-    // WebView2 window hosting the web app
+    // Browser launcher: opens the web app in a Chromium app window
     // ------------------------------------------------------------------
 
     /// A free TCP port on the loopback interface.
@@ -177,88 +172,101 @@ module Program =
         app.UseGiraffe(Routes.webApp true) |> ignore
         app, url
 
-    /// Run the desktop window (WinForms + WebView2) wrapping the web app.
-    let private runWindow () : unit =
+    /// Candidate Chromium-based browser paths for the current OS.
+    /// Port of _browser_candidates() from desktop_app.py.
+    let private browserCandidates () : string list =
+        if RuntimeInformation.IsOSPlatform(OSPlatform.Windows) then
+            let pf = Environment.GetEnvironmentVariable("ProgramFiles")
+            let pfx86 = Environment.GetEnvironmentVariable("ProgramFiles(x86)")
+            let local = Environment.GetEnvironmentVariable("LOCALAPPDATA")
+            [ yield! [ pf; pfx86; local ]
+              |> List.choose (Option.ofObj)
+              |> List.collect (fun baseDir ->
+                  [ Path.Combine(baseDir, "Microsoft", "Edge", "Application", "msedge.exe")
+                    Path.Combine(baseDir, "Google", "Chrome", "Application", "chrome.exe")
+                    Path.Combine(baseDir, "BraveSoftware", "Brave-Browser", "Application", "brave.exe") ])
+            ] |> List.distinct
+        elif RuntimeInformation.IsOSPlatform(OSPlatform.Linux) then
+            // Check common install locations and PATH
+            let pathDirs =
+                (Environment.GetEnvironmentVariable("PATH")
+                 |> Option.ofObj
+                 |> Option.defaultValue "")
+                    .Split(':', StringSplitOptions.RemoveEmptyEntries)
+            let names = [ "chromium"; "chromium-browser"; "google-chrome"
+                          "google-chrome-stable"; "brave-browser"; "brave" ]
+            [ for dir in pathDirs do
+              for name in names do
+                  yield Path.Combine(dir, name) ]
+            @ [ "/usr/bin/chromium"; "/usr/bin/chromium-browser"
+                "/usr/bin/google-chrome"; "/usr/bin/google-chrome-stable"
+                "/usr/bin/brave-browser"; "/snap/bin/chromium"
+                "/opt/google/chrome/chrome" ]
+        elif RuntimeInformation.IsOSPlatform(OSPlatform.OSX) then
+            [ "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+              "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+              "/Applications/Chromium.app/Contents/MacOS/Chromium" ]
+        else
+            []
+
+    /// Find an installed Chromium-based browser, or None.
+    let private findBrowser () : string option =
+        browserCandidates ()
+        |> List.tryFind File.Exists
+
+    /// Open a URL in a browser. If a Chromium browser is found, use app mode
+    /// (--app=URL, no address bar/tabs). Otherwise fall back to the OS default
+    /// browser. Returns the browser process if one was started directly.
+    let private openBrowser (url: string) : Process option =
+        match findBrowser () with
+        | Some browserPath ->
+            let psi = ProcessStartInfo()
+            psi.FileName <- browserPath
+            psi.Arguments <- $"--app={url} --new-window"
+            psi.UseShellExecute <- false
+            try
+                Process.Start(psi) |> Some
+            with ex ->
+                eprintfn $"Failed to launch {browserPath}: {ex.Message}"
+                None
+        | None ->
+            // Fall back to the OS default browser
+            eprintfn "No Chromium browser found; opening in default browser."
+            try
+                let psi = ProcessStartInfo()
+                psi.FileName <- url
+                psi.UseShellExecute <- true
+                Process.Start(psi) |> Some
+            with ex ->
+                eprintfn $"Failed to open browser: {ex.Message}"
+                None
+
+    /// Run the desktop app: start the server, open the browser, wait for
+    /// the browser window to close, then shut down.
+    let private runBrowser () : unit =
         let app, url = buildServer ()
-        // Start the server without blocking the main thread.
-        app.StartAsync() |> ignore
+        app.StartAsync().GetAwaiter().GetResult() |> ignore
+        eprintfn $"Server listening on {url}"
 
-        Application.EnableVisualStyles()
-        Application.SetCompatibleTextRenderingDefault(false)
-        use form = new Form()
-        form.Text <- "Mutant Chronicles 3rd edition - Character Generator"
-        form.Width <- 1150
-        form.Height <- 820
-        form.StartPosition <- FormStartPosition.CenterScreen
+        match openBrowser url with
+        | Some proc ->
+            // Wait for the browser process to exit (window closed)
+            proc.WaitForExit()
+        | None ->
+            // No process to wait on; wait for Ctrl+C
+            eprintfn "Press Ctrl+C to exit."
+            while true do
+                System.Threading.Thread.Sleep(1000)
 
-        let mutable controller : CoreWebView2Controller option = None
-        let mutable closing = false
-
-        let initWebView () =
-            task {
-                try
-                    let userDataFolder =
-                        Path.Combine(
-                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                            "mc3_character_generator",
-                            "webview2_profile")
-                    Directory.CreateDirectory(userDataFolder) |> ignore
-                    let! env =
-                        CoreWebView2Environment.CreateAsync(
-                            browserExecutableFolder = null,
-                            userDataFolder = userDataFolder,
-                            options = CoreWebView2EnvironmentOptions())
-                    // Bail out if the form started closing during init
-                    if closing then return ()
-                    let! ctrl =
-                        env.CreateCoreWebView2ControllerAsync(form.Handle)
-                    if closing then
-                        ctrl.Close()
-                        return ()
-                    controller <- Some ctrl
-                    ctrl.Bounds <- Rectangle(0, 0, form.ClientSize.Width, form.ClientSize.Height)
-                    ctrl.IsVisible <- true
-                    ctrl.CoreWebView2.Navigate(url)
-                with ex ->
-                    if not closing then
-                        MessageBox.Show(
-                            $"Failed to initialize WebView2:\n{ex.Message}\n\n" +
-                            "Make sure the Microsoft Edge WebView2 Runtime is installed.",
-                            "WebView2 Error",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error)
-                        |> ignore
-                        form.Close()
-            }
-            |> ignore
-
-        form.Shown.Add(fun _ -> initWebView ())
-        form.Resize.Add(fun _ ->
-            if not closing then
-                match controller with
-                | Some ctrl ->
-                    ctrl.Bounds <- Rectangle(0, 0, form.ClientSize.Width, form.ClientSize.Height)
-                | None -> ())
-        // Close the controller while the handle is still valid (FormClosing,
-        // not FormClosed — the HWND is already destroyed by FormClosed).
-        form.FormClosing.Add(fun _ ->
-            closing <- true
-            controller |> Option.iter (fun ctrl ->
-                try ctrl.Close() with _ -> ())
-            controller <- None)
-        // Stop the server without blocking the UI thread.
-        form.FormClosed.Add(fun _ ->
-            app.StopAsync() |> ignore)
-
-        Application.Run(form)
+        app.StopAsync().GetAwaiter().GetResult() |> ignore
 
     [<EntryPoint>]
-    [<STAThread>]
     let main args =
         if args |> Array.contains "--selftest" then
             let result = selftest ()
             Console.Out.WriteLine(result)
             0
         else
-            runWindow ()
+            runBrowser ()
             0

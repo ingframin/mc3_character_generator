@@ -17,8 +17,9 @@ open MC3.Engine.Decisions
 /// (a fresh Random each run), so it is repeated to catch intermittent gaps.
 ///
 /// Divergence: the Python browser-detection tests (_browser_candidates /
-/// find_browser) have no counterpart — the F# shell uses Photino, which owns
-/// its own window and needs no browser lookup, so there is nothing to port.
+/// find_browser) have no counterpart — the F# browser detection is a simple
+/// file-existence check over OS-specific candidate paths, tested implicitly
+/// by the desktop app working on each platform.
 /// </summary>
 module TestDesktopApp =
 
