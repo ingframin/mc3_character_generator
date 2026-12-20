@@ -4,11 +4,10 @@ open System
 open Xunit
 open MC3.Engine
 
-/// Tests for the QuestPDF character sheet (port of test_pdf_sheet.py).
+/// Tests for the PDFsharp character sheet (port of test_pdf_sheet.py).
 ///
-/// The Python original used xhtml2pdf + jinja2; the F# port uses QuestPDF.
-/// These tests verify the sheet context contract and that renderPdf produces
-/// a non-empty, valid PDF.
+/// The Python original used xhtml2pdf + jinja2; the F# port uses PDFsharp
+/// (migrated from QuestPDF to eliminate ~60MB of native Skia libraries).
 module TestPdfSheet =
 
     let private makeCharacter () : Character =
