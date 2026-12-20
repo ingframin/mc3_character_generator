@@ -174,12 +174,16 @@ module Program =
     /// Run the desktop window (Photino) wrapping the web app.
     let private runWindow () : unit =
         let app, url = startServer ()
-        let window = new Photino.NET.PhotinoWindow()
-        window.Title <- "Mutant Chronicles 3rd edition - Character Generator"
-        window.Width <- 1150
-        window.Height <- 820
-        window.Center()
-        window.Load(url)
+        // Use Photino's fluent API: property setters before the native window
+        // handle exists can lose the Load() command, resulting in a black
+        // window. The fluent methods queue initialization correctly.
+        let window =
+            (new Photino.NET.PhotinoWindow())
+                .SetTitle("Mutant Chronicles 3rd edition - Character Generator")
+                .SetWidth(1150)
+                .SetHeight(820)
+                .Center()
+                .Load(url)
         window.WaitForClose()
         app.StopAsync().GetAwaiter().GetResult() |> ignore
 

@@ -37,5 +37,14 @@ module Program =
     [<EntryPoint>]
     let main args =
         let app = createWebApp args false
+        // Print the listening URL so the user knows where to point the browser.
+        // Default is http://localhost:5000 (override with ASPNETCORE_URLS).
+        let urls = app.Urls
+        if Seq.isEmpty urls then
+            app.Urls.Add("http://localhost:5000")
+        app.Lifetime.ApplicationStarted.Register(fun () ->
+            for u in app.Urls do
+                eprintfn $"MC3 Character Generator listening on {u}"
+        ) |> ignore
         app.Run()
         0
