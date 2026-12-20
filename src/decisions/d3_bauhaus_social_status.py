@@ -129,6 +129,15 @@ class D3BauhausSocialStatus(D3SocialStatus):
                         {"options": house["skill_options"]})]
                 result = {**result, "data": row, "house": chosen}
                 data = {**data, "result": result}
+            else:
+                # BUG FIX: the original left result["house"] as the ROLLED
+                # house name when "(standard Nobility benefits)" was chosen,
+                # so the house extras guard below (result["house"] != standard)
+                # was true and the rolled house's talent/earnings/assets were
+                # still applied. The fix: record the standard choice as the
+                # house so the extras are correctly skipped.
+                result = {**result, "house": "(standard Nobility benefits)"}
+                data = {**data, "result": result}
         super().apply(character, data)
         result = data["result"]
         if tier and result.get("house") and \

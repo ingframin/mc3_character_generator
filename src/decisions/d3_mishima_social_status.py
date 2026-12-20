@@ -35,13 +35,28 @@ class D3MishimaSocialStatus(D3SocialStatus):
                  "action": "pick"} for row in self._rows()]
 
     def choices(self, character) -> list[dict]:
-        specs = super().choices(character)
         if self.result and self.result.get("alternatives"):
-            specs.insert(0, {"name": "status_variant",
-                             "label": "Rolled 6-8: choose your status/caste",
-                             "kind": "select", "count": 1,
-                             "options": self.result["alternatives"]})
-        return specs
+            # BUG FIX: the original built the item spec from the primary
+            # (rolled) status via super().choices(), but apply() validates
+            # against the CHOSEN status's items. When the caste choice switches
+            # between disjoint item lists (Guildsman vs Ronin/Life), a
+            # primary-list item failed validation. The fix: offer the union of
+            # all alternatives' items so every shown option is valid for at
+            # least one choice; apply() validates against the chosen status.
+            all_items = []
+            for status in self.result["alternatives"]:
+                equip = self._equipment_row(status)
+                for item in equip["Items of Interest"]:
+                    if item not in all_items:
+                        all_items.append(item)
+            specs = [{"name": "status_variant",
+                      "label": "Rolled 6-8: choose your status/caste",
+                      "kind": "select", "count": 1,
+                      "options": self.result["alternatives"]},
+                     {"name": "item", "label": "Pick one item of interest",
+                      "kind": "select", "count": 1, "options": all_items}]
+            return specs
+        return super().choices(character)
 
     def apply(self, character, data: dict):
         result = data["result"]
