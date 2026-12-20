@@ -105,6 +105,58 @@ module Views =
         if System.String.IsNullOrEmpty message then []
         else [ div [ _class className ] [ str message ] ]
 
+    /// The sidebar shown on lifepath pages: Life points, character summary,
+    /// attributes, skills and talents. Port of templates/sidebar.html.
+    /// The CSS grid (main.layout) expects this as the first column — without
+    /// it the content div lands in the 280px sidebar column.
+    let private sidebar (c: Character) (lpAvailable: int) (pendingLp: int) =
+        aside [ _class "sidebar" ] [
+            div [ _class "lp-box" ] [
+                span [ _class "lp-label" ] [ str "Life points" ]
+                span [ _class "lp-value" ] [ str (string lpAvailable) ]
+                if pendingLp > 0 then
+                    small [] [ str $"{pendingLp} committed in this step" ]
+            ]
+            h2 [] [ str "Character" ]
+            let statusText = c.socialStatus |> Option.defaultValue "-"
+            let factionText = c.faction |> Option.defaultValue "-"
+            p [] [
+                str factionText
+                match c.heritage with
+                | Some h when Some h <> c.faction -> str $" ({h})"
+                | _ -> ()
+                br []
+                str $"Status: {statusText}"
+                br []
+                str $"Age: {c.age}"
+            ]
+            h2 [] [ str "Attributes" ]
+            table [ _class "side" ] [
+                for (name, value) in c.attributes |> Map.toList do
+                    tr [] [ th [] [ str name ]; td [] [ str (string value) ] ]
+            ]
+            let trainedSkills =
+                c.skills
+                |> Map.toList
+                |> List.filter (fun (_, s) -> s.expertise > 0 || s.focus > 0 || s.signature)
+            if not (List.isEmpty trainedSkills) then
+                h2 [] [ str "Skills (E/F)" ]
+                table [ _class "side" ] [
+                    for (name, s) in trainedSkills do
+                        tr [] [
+                            th [] [ str (if s.signature then $"{name} ★" else name) ]
+                            td [] [ str $"{s.expertise} / {s.focus}" ]
+                        ]
+                ]
+                small [] [ str "★ = Signature Skill" ]
+            if not (List.isEmpty c.talents) then
+                h2 [] [ str "Talents" ]
+                ul [] [
+                    for t in c.talents do
+                        li [] [ str t ]
+                ]
+        ]
+
     // ------------------------------------------------------------------
     // Landing page
     // ------------------------------------------------------------------
@@ -210,6 +262,7 @@ module Views =
             pageHead ctx.title
             body [] [
                 main [ _class "layout" ] [
+                    sidebar c ctx.lpAvailable ctx.pendingLp
                     div [ _class "content" ] [
                         h1 [] [ str ctx.title ]
                         p [] [ str ctx.prompt ]
@@ -294,6 +347,7 @@ module Views =
             pageHead ctx.title
             body [] [
                 main [ _class "layout" ] [
+                    sidebar ctx.character ctx.lpAvailable ctx.pendingLp
                     div [ _class "content" ] [
                         h1 [] [ str ctx.title ]
                         p [] [ str ctx.prompt ]
