@@ -199,10 +199,10 @@ supplying status, education and career tables, and `CareerVariants.resolve`
 runs the birth faction's career handler before the affiliation's, so a
 Whitestar Brother still rolls Whitestar sub-career tables.
 
-## Download the release-0.6-beta desktop app
+## Download the release-0.7-beta desktop app
 Pre-built Windows package of this branch: **
-[Download MC3CharacterGenerator-release-0.6-beta.zip](https://github.com/ingframin/mc3_character_generator/raw/release-0.6-beta/MC3CharacterGenerator-release-0.6-beta.zip)**.
-Extract the whole zip and run `MC3CharacterGenerator-release-0.6-beta.exe`
+[Download MC3CharacterGenerator-release-0.7-beta.zip](https://github.com/ingframin/mc3_character_generator/raw/release-0.7-beta/MC3CharacterGenerator-release-0.7-beta.zip)**.
+Extract the whole zip and run `MC3CharacterGenerator-release-0.7-beta.exe`
 (a Chromium-based browser — Edge, Chrome or Brave — must be installed;
 Edge ships with Windows 10/11).
 
@@ -212,8 +212,8 @@ with cx_Freeze:
 ```
 .venv\Scripts\python build_exe.py build
 ```
-The result is the folder `build\mc3-character-generator-release-0.6-beta\`
-containing `MC3CharacterGenerator-release-0.6-beta.exe` plus its runtime
+The result is the folder `build\mc3-character-generator-release-0.7-beta\`
+containing `MC3CharacterGenerator-release-0.7-beta.exe` plus its runtime
 files (about 70 MB). Distribute
 the whole folder (e.g. as a zip); the .exe needs its sibling files and will
 not run on its own. The executable opens the web UI in an Edge/Chrome
@@ -222,7 +222,7 @@ machine-wide or per-user) must be installed on the target machine (Edge
 ships with Windows 10/11). A quick check of a built
 copy:
 ```
-build\mc3-character-generator-release-0.6-beta\MC3CharacterGenerator-release-0.6-beta.exe --selftest
+build\mc3-character-generator-release-0.7-beta\MC3CharacterGenerator-release-0.7-beta.exe --selftest
 ```
 runs the complete character creation once through the webapp without
 opening a window and reports the result (in a file `selftest_result.txt`

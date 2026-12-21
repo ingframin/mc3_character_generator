@@ -161,8 +161,8 @@ From the repository root, with the virtual environment installed:
 The build takes a minute or two. The output is a self-contained folder:
 
 ```text
-build\mc3-character-generator-release-0.6-beta\
-    MC3CharacterGenerator-release-0.6-beta.exe     <- the application
+build\mc3-character-generator-release-0.7-beta\
+    MC3CharacterGenerator-release-0.7-beta.exe     <- the application
     python315.dll, lib\...                         <- the Python runtime
     tables\                                        <- lifepath tables (JSON)
     templates\                                     <- HTML pages
@@ -172,11 +172,11 @@ build\mc3-character-generator-release-0.6-beta\
 **Verify the build before distributing:**
 
 ```text
-> build\mc3-character-generator-release-0.6-beta\MC3CharacterGenerator-release-0.6-beta.exe --selftest
+> build\mc3-character-generator-release-0.7-beta\MC3CharacterGenerator-release-0.7-beta.exe --selftest
 ```
 
 A windowed executable has no console, so the result is written to
-`build\mc3-character-generator-release-0.6-beta\selftest_result.txt`:
+`build\mc3-character-generator-release-0.7-beta\selftest_result.txt`:
 
 ```text
 selftest OK: unnamed, faction Bauhaus, age 23, careers: Corporate worker, Police (beat cop)
@@ -188,7 +188,7 @@ sure the browser window opens (the self-test deliberately opens nothing).
 Notes about the build:
 
 - The .exe is **not** a single file: it needs its sibling files. Always
-  distribute the whole `mc3-character-generator-release-0.6-beta` folder.
+  distribute the whole `mc3-character-generator-release-0.7-beta` folder.
 - The build folder is rebuilt in place; if a build seems stale or broken,
   delete `build\` and run the command again.
 - `build\` and `.venv\` are gitignored — never commit their contents.
@@ -196,7 +196,7 @@ Notes about the build:
 ## Distributing the executable
 
 1. Build and verify as above (self-test + one interactive run).
-2. Zip the **whole folder** `build\mc3-character-generator-release-0.6-beta\`,
+2. Zip the **whole folder** `build\mc3-character-generator-release-0.7-beta\`,
    not just the .exe. The archive is roughly 70 MB uncompressed; the zip is
    smaller.
 3. Requirements on the target machine: Windows 10/11 and a Chromium-based
@@ -204,7 +204,7 @@ Notes about the build:
    installed.
 4. Tell your users to unzip it anywhere (not inside a system-protected
    folder like `Program Files`, where writing files next to the .exe may be
-   blocked) and run `MC3CharacterGenerator-release-0.6-beta.exe`.
+   blocked) and run `MC3CharacterGenerator-release-0.7-beta.exe`.
 
 ## Project layout
 
@@ -264,7 +264,7 @@ anything from a CDN and works fully offline.
 | Desktop app: exits with "No Chromium-based browser found" (the .exe writes `browser_error.txt` next to itself instead) | No Edge/Chrome/Brave found. `src\desktop_app.py` checks the standard machine-wide and per-user (`%LOCALAPPDATA%`) install locations of Edge, Chrome and Brave itself. Install Edge (ships with Windows 10/11) or Chrome, or add another location in `_browser_candidates()` in `src\desktop_app.py`. |
 | Desktop app: a browser tab opens instead of a clean window | You are looking at `flapp.py` (browser mode, port 5000). The desktop app is `src\desktop_app.py`. |
 | Webapp: `Address already in use` on port 5000 | Another instance is running. Stop it (`Ctrl+C`) or use the desktop app instead, which picks a free port automatically. |
-| The process stays alive after closing the window | Rare; press `Ctrl+C` in the terminal. For the .exe, end `MC3CharacterGenerator-release-0.6-beta.exe` in the Task Manager. Always close the app window before shutting down the machine. |
+| The process stays alive after closing the window | Rare; press `Ctrl+C` in the terminal. For the .exe, end `MC3CharacterGenerator-release-0.7-beta.exe` in the Task Manager. Always close the app window before shutting down the machine. |
 | "Choose exactly 2" pick won't let me tick a third box | Intended behaviour: the UI prevents invalid choices instead of reporting an error afterwards. Untick one first. |
 | A build .exe fails the self-test or crashes at startup | Delete the `build\` folder and rebuild: `rmdir /s /q build` then `.venv\Scripts\python build_exe.py build`. |
 | Antivirus complains about the .exe | Unsigned Pythons binaries often trigger heuristics. This is a hobby project without code signing; the zip must come from a source you trust. |
