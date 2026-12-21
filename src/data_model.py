@@ -64,6 +64,11 @@ class Character:
         self.age: int = 16
         self.free_careers: list[str] = []
         self.careers: list[str] = []
+        #: the career events already had, by event text: a career event never
+        #: happens twice in one lifepath, so later event rolls reroll it (see
+        #: career_rolling). Kept as texts, not roll numbers, so the same
+        #: number on a different faction's event table stays allowed.
+        self.used_career_events: list[str] = []
         self.unemployed_phases = 0
         self.iconic_career: str | None = None
         self.relationship: str | None = None
@@ -181,6 +186,14 @@ class Character:
     def log(self, entry: str):
         self.background.append(entry)
 
+    def record_career_event(self, event: str) -> None:
+        """Record a career event as had. A career event never happens twice
+        in one lifepath, so later event rolls reroll an event already in
+        this list (career_rolling.CareerRoller.roll_event). Replay rebuilds
+        the list by re-running the applies that record it."""
+        if event not in self.used_career_events:
+            self.used_career_events.append(event)
+
     def spend_lp(self, amount: int, reason: str = ""):
         if amount > self.life_points:
             raise not_enough_life_points(self.life_points, reason)
@@ -281,6 +294,7 @@ class Character:
             "age": self.age,
             "free_careers": list(self.free_careers),
             "careers": list(self.careers),
+            "used_career_events": list(self.used_career_events),
             "iconic_career": self.iconic_career,
             "relationship": self.relationship,
             "caste": self.caste,

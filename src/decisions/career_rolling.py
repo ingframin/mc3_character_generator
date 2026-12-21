@@ -15,7 +15,8 @@ class CareerRoller:
     """Builds the decision result dict for a rolled/picked career row.
     All random parts (age dice, sub-career rolls, 2d20 event, Mishima
     persecution) are rolled here and stored in the result so replay
-    stays deterministic."""
+    stays deterministic. The event roll rerolls events the character
+    already had: a career event never happens twice in one lifepath."""
 
     @classmethod
     def with_events(cls, resolved: dict, character) -> dict:
@@ -31,9 +32,27 @@ class CareerRoller:
         return resolved
 
     @staticmethod
-    def roll_event(character, resolved: dict) -> dict:
-        """Roll the 2d20 faction career event for a career phase."""
-        return CareerRoller.event_for(character, resolved, d20() + d20())
+    def roll_event(character, resolved: dict, roll=None) -> dict:
+        """Roll the 2d20 faction career event for a career phase.
+
+        A career event never happens twice in one lifepath: a roll whose
+        event the character already had is rerolled until a fresh event
+        comes up. Events are compared by their text, so the same number on
+        a different faction's table (a different event) stays allowed, while
+        two numbers of one table row (one event) count as the same event.
+        `roll` supplies the 2d20 sum; the iconic career passes its own dice.
+        The loop is bounded — loaded dice that keep repeating old events get
+        their last roll accepted."""
+        if roll is None:
+            def roll():
+                return d20() + d20()
+        used = set(character.used_career_events)
+        for _ in range(100):  # bounded; practically always resolves at once
+            ev_roll = roll()
+            event = tables.career_event_for(ev_roll, character.event_faction)
+            if event["event"] not in used:
+                return CareerRoller.event_for(character, resolved, ev_roll)
+        return CareerRoller.event_for(character, resolved, ev_roll)
 
     @staticmethod
     def event_for(character, resolved: dict, ev_roll: int) -> dict:

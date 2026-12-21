@@ -221,10 +221,13 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 "successes": successes, "passed": successes >= difficulty}
 
     def _roll_career_event(self, character):
-        """The career event of a passed entry test (pre-resolved for replay)."""
+        """The career event of a passed entry test (pre-resolved for replay).
+        Rolled through the shared builder so the no-repeat rule applies; the
+        dice are this module's own (its tests patch them)."""
         self.result["age_years"] = d6() + 1
         self.result.update(
-            CareerRoller.event_for(character, self.result, d20() + d20()))
+            CareerRoller.roll_event(character, self.result,
+                                    lambda: d20() + d20()))
 
     # -- the free method: no entry test, the career event is picked --------
 
@@ -622,6 +625,7 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                           "(free method: no entry test)")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
+        character.record_career_event(result["event"])
 
     @staticmethod
     def _apply_event(character, career: dict, result: dict):

@@ -62,7 +62,11 @@ command surface the frontend calls.
   `add_language()`, `add_equipment()`, `add_assets()`, `add_trait()`,
   `log()`, `spend_lp()`, `adjust_earnings()`, `cap_earnings()`,
   `status_rank()`, `is_noble()`, `set_status()`, `shift_status()`,
-  `demote_status()`, `adopt_affiliation()`, properties `clan`, `caste`,
+  `demote_status()`, `adopt_affiliation()`, `record_career_event()` (marks a
+  career event as had — a career event never happens twice in one lifepath,
+  so later event rolls reroll it; kept as event texts in
+  `used_career_events` so the same number on another faction's table stays
+  allowed), properties `clan`, `caste`,
   `event_faction`, `to_dict()`. Faction state objects hang off the instance:
   `.mishima .capitol .bauhaus .cybertronic .whitestar .brotherhood .heretic
   .cartel .imperial`.
@@ -182,7 +186,7 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `prerequisites.py` | `FACTIONS`, `Rule`, `RULES`, `prereq_met(character, text)` | the `_rule` factories and regexes |
 | `career_hub.py` | `CareerHub` (key `hub`) | — |
 | `career_tables.py` | `COLUMNS`, `is_meta_row()`, `career_rows()`, `career_row()`, `row_skills()`, `free_career_names()`, `row_for_roll()`, `roll_in_table()`, `match_career_key()`, `roll_column()`, `roll_column_restricted()` | — |
-| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result)` (rolls the 2d20), `CareerRoller.event_for(character, result, roll)` (the shared event builder: lookup, mech, persecution, Heretic phase event) | — |
+| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result, roll=None)` (rolls the 2d20, rerolling events the character already had — a career event never repeats in a lifepath; `roll` lets the iconic career pass its own dice), `CareerRoller.event_for(character, result, roll)` (the shared event builder: lookup, mech, persecution, Heretic phase event), `career_event_options(character)`, `pick_career_event(result, character, option_id)` (free-method pick) | — |
 | `career_variants.py` | `CareerVariants.resolve(character, resolved)` + `_HANDLERS` | `_core_career()`, `_whitestar_blocks()`, per-faction handlers |
 | `career_options.py` | `CareerOptions(phase).for_character(character)` | `_bauhaus_options()`, `_standard_options()` |
 | `career_choices.py` | `CareerChoiceSpecs(result, phase).for_character(character)` | — |

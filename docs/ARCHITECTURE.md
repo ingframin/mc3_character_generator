@@ -139,7 +139,7 @@ flowchart TD
         R1 --> VAR["Resolve sub-career variants (faction tables,<br/>then affiliation handlers); age +1d6 years"]
         R2 --> VAR
         R3 --> VAR
-        VAR --> EV["Career event: roll 2d20 on the<br/>event faction's Career Event Table"]
+        VAR --> EV["Career event: roll 2d20 on the<br/>event faction's Career Event Table<br/>(rerolled if the event was already had)"]
         EV -->|"1 Life point"| RER["Re-roll the career event"]
         RER --> EV
         EV --> CH["Choices: skill training, talents,<br/>signature skill, Aspect of the Art"]

@@ -169,6 +169,7 @@ class CareerApplier:
                 raise DecisionError("Choose one effect for the Reserve duty event")
         character.log(f"Career event ({result['event_roll']}): {result['event']}. "
                       f"{result['event_effects']}")
+        character.record_career_event(result["event"])
 
     @staticmethod
     def _regain_lp_if_unemployed(character):
