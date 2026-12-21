@@ -384,6 +384,40 @@ Known limits: the Heretic overlay's own event tables (parity check,
 recruitment, positive/negative) still roll automatically in the free method,
 and Life points granted by events or unemployment accumulate without spends.
 
+## The per-year career-event rule
+
+The books conflict on career events: one rule says one event per career,
+another says one event per year spent in the career (which lasts 1+1d6
+years). The home page's checkbox chooses which rule a lifepath uses; the
+choice rides on the method URLs (`?event_per_year=1`) and lives on
+`Character.event_per_year` (default off, serialized in `Lifepath.to_dict()`
+so archives replay exactly; archives without the key load with the rule off).
+
+Under the rule a career rolls **one full event per year spent**: the count
+is the career's years (the rolled 1+1d6, the unemployment variant's fixed 2,
+or an iconic career's `age_override`), snapshotted before the events' own
+age effects mutate it. The result keeps its flat event keys for the **first**
+event; the later events go to `result["additional_events"]` (a list of the
+same-shaped dicts), so old archives and all single-event consumers keep
+working unchanged. Further mechanics:
+
+- The no-repeat rule spans the whole career: one shared used-set across the
+  career's events, seeded from `Character.used_career_events`.
+- The Mishima persecution check rolls per event; the Heretic parity check
+  rolls once per career (with the first event) — it belongs to the phase.
+- Event choice mechs (trial outcome, Reserve duty) get one spec per event:
+  the first keeps the plain choices name, later ones are suffixed
+  (`trial_outcome_2`, …) via `event_choice_name()`.
+- The free method picks one event per year (`result["event_count"]`); the
+  pending pick stays open until the set is complete, and "choose a different
+  event" clears the whole set for a re-pick.
+- The 1-LP re-roll re-rolls the **first** event only; the career's other
+  events join the used-set so the re-roll cannot repeat them.
+
+`career_rolling.event_views(result)` is the shared reader that returns all
+of a result's events as flat-key dicts; the apply paths (`career_apply`,
+`d7`) and the choice specs loop over it.
+
 ## Request flow in the web frontend
 
 The Flask routes in `webapp/app.py` only translate HTTP ↔ controller:

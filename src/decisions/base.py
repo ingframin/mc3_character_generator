@@ -166,8 +166,15 @@ class Decision(ABC):
     def result_lines(self) -> list[tuple[str, str]]:
         if not self.result:
             return []
-        return [(k, str(v)) for k, v in self.result.items()
-                if not isinstance(v, (dict, list))]
+        lines = [(k, str(v)) for k, v in self.result.items()
+                 if not isinstance(v, (dict, list))]
+        # the per-year rule's later career events (a list of dicts, hidden
+        # by the scalar filter above) get one display line each
+        for index, view in enumerate(self.result.get("additional_events")
+                                     or []):
+            lines.append((f"event {index + 2} (roll {view['event_roll']})",
+                          f"{view['event']} {view['event_effects']}"))
+        return lines
 
     def require_result(self) -> dict | None:
         """The result to apply, or a DecisionError if one is still needed."""

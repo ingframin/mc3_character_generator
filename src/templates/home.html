@@ -17,11 +17,19 @@
             Mutant Chronicles Character Generator
         </h1>
         <div id="button-menu">
-            <button onclick="location.href='{{ url_for('standard_generation') }}'" type="button"> Standard method</button>
+            <p>
+                <label>
+                    <input type="checkbox" id="event-per-year"/>
+                    Career events: one full event per year spent in a career
+                    (the books also say one event per career; tick to use the
+                    per-year rule instead)
+                </label>
+            </p>
+            <button onclick="startMethod('{{ url_for('standard_generation') }}')" type="button"> Standard method</button>
             
-            <button onclick="location.href='{{ url_for('points_system') }}'" type="button"> 12 Life Points</button>
+            <button onclick="startMethod('{{ url_for('points_system') }}')" type="button"> 12 Life Points</button>
             
-            <button onclick="location.href='{{ url_for('free_character') }}'" type="button"> Free method </button>
+            <button onclick="startMethod('{{ url_for('free_character') }}')" type="button"> Free method </button>
 
             <button onclick="location.href='{{ url_for('archive.list') }}'" type="button"> Character archive </button>
 
@@ -29,6 +37,17 @@
             <button onclick="location.href='/close'" type="button"> Close application </button>
             {% endif %}
         </div>
+
+        <script>
+            // the career-event rule checkbox rides along on the method URLs
+            function startMethod(url) {
+                var box = document.getElementById("event-per-year");
+                if (box && box.checked) {
+                    url += (url.indexOf("?") === -1 ? "?" : "&") + "event_per_year=1";
+                }
+                location.href = url;
+            }
+        </script>
 
         <div class="copyrightnote">
             <p>

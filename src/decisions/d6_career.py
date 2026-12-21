@@ -15,6 +15,7 @@ from .career_apply import CareerApplier
 from .career_cartel import CartelCareers
 from .career_luna import LunaCareers
 from .career_rolling import (CareerRoller, career_event_options,
+                             clear_picked_events, event_views,
                              pick_career_event)
 from .career_tables import career_row, career_rows, roll_column
 from .career_choices import CareerChoiceSpecs
@@ -116,14 +117,35 @@ class D6Career(Rollable, Pickable, Rerollable, PresentsChoices, Decision):
         if reroll_id != "event" or not self.result:
             raise DecisionError("Nothing to re-roll")
         if character.free:
-            # re-open the event pick instead of rolling a new event
+            # re-open the event pick instead of rolling a new event; the
+            # picked events are cleared so the full set is chosen again
+            # (one per year under the per-year rule)
+            clear_picked_events(self.result)
             self.result["stage"] = "event"
             return
-        self.result.update(CareerRoller.roll_event(character, self.result))
+        # one Life point re-rolls the FIRST career event only; the per-year
+        # rule's later events stay. The re-roll must not repeat them (they
+        # will be applied), so they join the used set.
+        used = set(character.used_career_events)
+        used.update(view["event"]
+                    for view in self.result.get("additional_events") or [])
+        heretic.clear_event(self.result)
+        self.result.update(CareerRoller.roll_event(character, self.result,
+                                                   used=used))
 
     # -- the free method: the career event is picked from its table -------
 
-    pending_prompt = "Choose a career event"
+    @property
+    def pending_prompt(self) -> str:
+        """The pending pick's heading; under the per-year rule it shows the
+        pick progress (one event per year spent in the career)."""
+        result = self.result or {}
+        count = result.get("event_count") or 1
+        if count > 1:
+            picked = len(event_views(result))
+            return (f"Choose a career event "
+                    f"({min(picked + 1, count)} of {count})")
+        return "Choose a career event"
 
     def pending_pick(self, character) -> bool:
         return bool(character.free and self.result

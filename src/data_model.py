@@ -37,13 +37,17 @@ class Character:
     MAX_SIGNATURE_SKILLS = 3
 
     def __init__(self, life_points: int = 5, point_buy: bool = False,
-                 free: bool = False):
+                 free: bool = False, event_per_year: bool = False):
         self.name = ""
         self.life_points = life_points
         self.point_buy = point_buy
         #: the free method: every table result is picked (none rolled, no Life
         #: point costs); only the starting attributes keep their own rules
         self.free = free
+        #: the optional rule for the books' career-event conflict: one full
+        #: career event per YEAR spent in a career (the rolled 1+1d6 years),
+        #: instead of one event per career. Chosen on the starting screen.
+        self.event_per_year = event_per_year
         self.chronicle_points = 0
         self.attributes: dict[str, int] = {a["name"]: a["value"] for a in tables.attributes()}
         self.skills: dict[str, Skill] = {}
@@ -272,6 +276,7 @@ class Character:
             "name": self.name,
             "life_points": self.life_points,
             "free": self.free,
+            "event_per_year": self.event_per_year,
             "chronicle_points": self.chronicle_points,
             "attributes": dict(self.attributes),
             "skills": {n: {"expertise": s.expertise, "focus": s.focus, "signature": s.signature}

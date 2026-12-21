@@ -23,11 +23,12 @@ from errors import DecisionError, not_enough_life_points
 
 class Lifepath:
     def __init__(self, life_points: int = 5, point_buy: bool = False,
-                 free: bool = False):
+                 free: bool = False, event_per_year: bool = False):
         self.initial_lp = life_points
         self.point_buy = point_buy
         self.free = free
-        self.character = Character(life_points, point_buy, free)
+        self.event_per_year = event_per_year
+        self.character = Character(life_points, point_buy, free, event_per_year)
         self.history: list[dict] = []
         self.notice: str | None = None
         self.current: Decision | None = build(FIRST_STEP, self.character, life_points)
@@ -190,7 +191,8 @@ class Lifepath:
     def rebuild(self):
         """Replay the history onto a fresh Character (deterministic)."""
         records = self.history
-        self.character = Character(self.initial_lp, self.point_buy, self.free)
+        self.character = Character(self.initial_lp, self.point_buy, self.free,
+                                   self.event_per_year)
         self.history = []
         for record in records:
             decision = build(record["key"], self.character, self.initial_lp)
@@ -206,6 +208,7 @@ class Lifepath:
             "initial_lp": self.initial_lp,
             "point_buy": self.point_buy,
             "free": self.free,
+            "event_per_year": self.event_per_year,
             "done": self.done,
             "history": copy.deepcopy(self.history),
             "character": self.character.to_dict(),
@@ -217,7 +220,8 @@ class Lifepath:
     @classmethod
     def from_dict(cls, data: dict) -> "Lifepath":
         lifepath = cls(data["initial_lp"], data.get("point_buy", False),
-                       data.get("free", False))
+                       data.get("free", False),
+                       data.get("event_per_year", False))
         lifepath.history = data["history"]
         lifepath.rebuild()
         return lifepath

@@ -264,10 +264,11 @@ class TestSerialization(unittest.TestCase):
     def test_the_export_has_the_documented_shape(self):
         data = self.lifepath.to_dict()
         self.assertEqual(set(data),
-                         {"initial_lp", "point_buy", "free", "done",
-                          "history", "character"})
+                         {"initial_lp", "point_buy", "free", "event_per_year",
+                          "done", "history", "character"})
         self.assertEqual(data["initial_lp"], 5)
         self.assertFalse(data["free"])
+        self.assertFalse(data["event_per_year"])
 
     def test_the_exported_history_is_a_copy(self):
         data = self.lifepath.to_dict()

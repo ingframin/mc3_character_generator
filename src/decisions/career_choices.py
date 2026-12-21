@@ -8,6 +8,7 @@ from . import heretic
 from .brotherhood import aspect_choice_spec
 from .career_cartel import CartelCareers
 from .career_luna import LunaCareers
+from .career_rolling import event_choice_name, event_views
 from .career_tables import row_skills
 from .choices import talents_for
 
@@ -24,13 +25,12 @@ class CareerChoiceSpecs:
         if not self.result:
             return []
         row = self.result["data"]
-        mech = self.result.get("event_mech") or {}
         specs = (self._sub_career_spec()
                  + CartelCareers.choice_specs(self.result)
                  + LunaCareers.choice_specs(self.result)
-                 + self._trial_outcome_spec(mech)
+                 + self._trial_outcome_specs()
                  + self._unemployment_specs(character)
-                 + self._choice26_spec(mech)
+                 + self._choice26_specs()
                  + self._elective_specs(character, row)
                  + self._talent_spec(character, row)
                  + self._signature_specs(character, row))
@@ -47,14 +47,22 @@ class CareerChoiceSpecs:
                  "kind": "select", "count": 1,
                  "options": list(self.result["sub_variants"].keys())}]
 
-    @staticmethod
-    def _trial_outcome_spec(mech: dict) -> list[dict]:
-        if not mech.get("trial_choice"):
-            return []
-        return [{"name": "trial_outcome",
-                 "label": "Trial outcome (event 18: Caught)",
-                 "kind": "select", "count": 1,
-                 "options": ["win", "lose"]}]
+    def _trial_outcome_specs(self) -> list[dict]:
+        """One trial-outcome spec per career event whose mech asks for it.
+        The per-year rule can roll several events; the first keeps the plain
+        choices name, the later ones are suffixed with the event number."""
+        specs = []
+        for index, view in enumerate(event_views(self.result)):
+            mech = view.get("event_mech") or {}
+            if not mech.get("trial_choice"):
+                continue
+            label = ("Trial outcome (event 18: Caught)" if index == 0 else
+                     f"Trial outcome (career event {index + 1}: Caught)")
+            specs.append({"name": event_choice_name("trial_outcome", index),
+                          "label": label,
+                          "kind": "select", "count": 1,
+                          "options": ["win", "lose"]})
+        return specs
 
     def _unemployment_specs(self, character) -> list[dict]:
         """Bauhaus Unemployment Table: the allowed careers (entry
@@ -89,16 +97,23 @@ class CareerChoiceSpecs:
                  "kind": "select", "count": 1,
                  "options": row_skills(block, "elective skills")}]
 
-    @staticmethod
-    def _choice26_spec(mech: dict) -> list[dict]:
-        if not mech.get("choice26"):
-            return []
-        return [{"name": "choice26",
-                 "label": "Reserve duty: choose one effect",
-                 "kind": "select", "count": 1,
-                 "options": ["Reduce Serious Wounds by one",
-                             "Gain an enemy in a random corporation",
-                             "Reduce Mental Wounds by one"]}]
+    def _choice26_specs(self) -> list[dict]:
+        """One Reserve-duty spec per career event whose mech asks for it
+        (see _trial_outcome_specs for the per-year rule's naming)."""
+        specs = []
+        for index, view in enumerate(event_views(self.result)):
+            mech = view.get("event_mech") or {}
+            if not mech.get("choice26"):
+                continue
+            label = ("Reserve duty: choose one effect" if index == 0 else
+                     f"Reserve duty (career event {index + 1}): choose one effect")
+            specs.append({"name": event_choice_name("choice26", index),
+                          "label": label,
+                          "kind": "select", "count": 1,
+                          "options": ["Reduce Serious Wounds by one",
+                                      "Gain an enemy in a random corporation",
+                                      "Reduce Mental Wounds by one"]})
+        return specs
 
     def _elective_specs(self, character, row: dict) -> list[dict]:
         if self.result.get("unemployment_variants"):

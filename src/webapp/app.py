@@ -36,22 +36,31 @@ def home():
     return render_template("home.html")
 
 
+def _event_per_year_requested() -> bool:
+    """The starting screen's checkbox: the optional rule of one full career
+    event per year spent in a career (instead of one event per career)."""
+    return request.args.get("event_per_year") == "1"
+
+
 @app.route("/standard_generation")
 def standard_generation():
-    sessions.start(life_points=5)
+    sessions.start(life_points=5,
+                   event_per_year=_event_per_year_requested())
     return redirect(url_for("decision_page", key="d1"))
 
 
 @app.route("/points_system")
 def points_system():
-    sessions.start(life_points=12, point_buy=True)
+    sessions.start(life_points=12, point_buy=True,
+                   event_per_year=_event_per_year_requested())
     return redirect(url_for("decision_page", key="d1"))
 
 
 @app.route("/free_character")
 def free_character():
     """The free method: every result is picked, none rolled, no Life points."""
-    sessions.start(life_points=0, free=True)
+    sessions.start(life_points=0, free=True,
+                   event_per_year=_event_per_year_requested())
     return redirect(url_for("decision_page", key="d1"))
 
 

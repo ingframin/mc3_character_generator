@@ -8,6 +8,7 @@ from data_model import Character
 from errors import DecisionError
 from . import heretic
 from .career_rolling import (CareerRoller, career_event_options,
+                             clear_picked_events, event_views,
                              pick_career_event)
 from .choices import talents_for
 from .event_mech import apply_event_mech, apply_persecution
@@ -83,6 +84,11 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                            "free_difficulty": max(
                                c.get("difficulty_choice")
                                or [c["difficulty"]])}
+            if character.event_per_year:
+                # one event pick per year spent in the career (the age
+                # override, when the career has one, else the rolled years)
+                self.result["event_count"] = (c.get("age_override")
+                                              or self.result["age_years"])
             if c.get("heretic_entry"):
                 self.result["patron"] = patron
             return
@@ -221,17 +227,33 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
                 "successes": successes, "passed": successes >= difficulty}
 
     def _roll_career_event(self, character):
-        """The career event of a passed entry test (pre-resolved for replay).
-        Rolled through the shared builder so the no-repeat rule applies; the
-        dice are this module's own (its tests patch them)."""
+        """The career event(s) of a passed entry test (pre-resolved for
+        replay). Under the per-year rule one full event per year spent in
+        the career (the age override, when the career has one, else the
+        rolled years). Rolled through the shared builder so the no-repeat
+        rule applies; the dice are this module's own (its tests patch them)."""
         self.result["age_years"] = d6() + 1
+        count = 1
+        if character.event_per_year:
+            count = (self.result["data"].get("age_override")
+                     or self.result["age_years"])
         self.result.update(
-            CareerRoller.roll_event(character, self.result,
-                                    lambda: d20() + d20()))
+            CareerRoller.roll_events(character, self.result, count,
+                                     lambda: d20() + d20()))
 
     # -- the free method: no entry test, the career event is picked --------
 
-    pending_prompt = "Choose a career event"
+    @property
+    def pending_prompt(self) -> str:
+        """The pending pick's heading; under the per-year rule it shows the
+        pick progress (one event per year spent in the career)."""
+        result = self.result or {}
+        count = result.get("event_count") or 1
+        if count > 1:
+            picked = len(event_views(result))
+            return (f"Choose a career event "
+                    f"({min(picked + 1, count)} of {count})")
+        return "Choose a career event"
 
     def pending_pick(self, character) -> bool:
         return bool(character.free and self.result
@@ -251,7 +273,10 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
 
     def reroll(self, character, reroll_id: str):
         if character.free and reroll_id == "event" and self.result:
-            # re-open the event pick instead of rolling a new event
+            # re-open the event pick instead of rolling a new event; the
+            # picked events are cleared so the full set is chosen again
+            # (one per year under the per-year rule)
+            clear_picked_events(self.result)
             self.result["stage"] = "event"
             return
         raise DecisionError("Nothing to re-roll")
@@ -623,14 +648,16 @@ class D7IconicCareer(Pickable, PresentsChoices, TakesEntryTest, Decision):
             # the free method bypasses the entry test
             character.log(f"Iconic career: {career['career']} "
                           "(free method: no entry test)")
-        character.log(f"Career event ({result['event_roll']}): {result['event']}. "
-                      f"{result['event_effects']}")
-        character.record_career_event(result["event"])
+        for view in event_views(result):
+            character.log(f"Career event ({view['event_roll']}): "
+                          f"{view['event']}. {view['event_effects']}")
+            character.record_career_event(view["event"])
 
     @staticmethod
     def _apply_event(character, career: dict, result: dict):
-        apply_persecution(character, result, "persecution_roll")
-        apply_event_mech(character, result.get("event_mech") or {})
+        for view in event_views(result):
+            apply_persecution(character, view, "persecution_roll")
+            apply_event_mech(character, view.get("event_mech") or {})
         if career.get("persecuted"):
             character.mishima.add_persecution(
                 f"The iconic career '{career['career']}' is persecuted")

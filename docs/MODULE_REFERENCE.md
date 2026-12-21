@@ -39,15 +39,19 @@ src/
 Owns the `Character` and the `history` list of committed records. This is the
 command surface the frontend calls.
 
-- **Public:** `Lifepath(life_points, point_buy, free)`, `.character`, `.history`,
-  `.current`, `.done`, `.initial_lp`, `.free`, `lp_available()`, `roll_current()`,
+- **Public:** `Lifepath(life_points, point_buy, free, event_per_year)`,
+  `.character`, `.history`,
+  `.current`, `.done`, `.initial_lp`, `.free`, `.event_per_year`,
+  `lp_available()`, `roll_current()`,
   `claim_option(option_id)`, `reroll_result(reroll_id)`,
   `run_extra_action(extra_id)`, `run_entry_test(choices)`,
   `apply_current(choices, values)`, `commit(data)`, `commit_iconic_fail()`,
   `undo()`, `rebuild()`, `to_dict()`, `to_json()`, `Lifepath.from_dict(data)`.
   `free` selects the free method (see ARCHITECTURE.md): rolling is refused,
   a claim is allowed while a decision's pending pick is open, and committing
-  while one is open is refused.
+  while one is open is refused. `event_per_year` selects the optional
+  one-career-event-per-year rule (see ARCHITECTURE.md); both flags are
+  serialized and replayed.
 - **Private:** `_decision()`, `_charge(cost, action)`, `_lp_rollback(decision)`
   (context manager), `_run_option(decision, option)`, `_advance()`.
 
@@ -66,7 +70,8 @@ command surface the frontend calls.
   career event as had — a career event never happens twice in one lifepath,
   so later event rolls reroll it; kept as event texts in
   `used_career_events` so the same number on another faction's table stays
-  allowed), properties `clan`, `caste`,
+  allowed), the `event_per_year` flag (the optional one-event-per-year
+  career-event rule, chosen on the home page), properties `clan`, `caste`,
   `event_faction`, `to_dict()`. Faction state objects hang off the instance:
   `.mishima .capitol .bauhaus .cybertronic .whitestar .brotherhood .heretic
   .cartel .imperial`.
@@ -186,7 +191,7 @@ Package contract in `decisions/__init__.py`. Public per module:
 | `prerequisites.py` | `FACTIONS`, `Rule`, `RULES`, `prereq_met(character, text)` | the `_rule` factories and regexes |
 | `career_hub.py` | `CareerHub` (key `hub`) | — |
 | `career_tables.py` | `COLUMNS`, `is_meta_row()`, `career_rows()`, `career_row()`, `row_skills()`, `free_career_names()`, `row_for_roll()`, `roll_in_table()`, `match_career_key()`, `roll_column()`, `roll_column_restricted()` | — |
-| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result, roll=None)` (rolls the 2d20, rerolling events the character already had — a career event never repeats in a lifepath; `roll` lets the iconic career pass its own dice), `CareerRoller.event_for(character, result, roll)` (the shared event builder: lookup, mech, persecution, Heretic phase event), `career_event_options(character)`, `pick_career_event(result, character, option_id)` (free-method pick) | — |
+| `career_rolling.py` | `CareerRoller.with_events(resolved, character)`, `CareerRoller.roll_event(character, result, roll=None, used=None, with_heretic=True)` (rolls the 2d20, rerolling events the character already had — a career event never repeats in a lifepath; `roll` lets the iconic career pass its own dice), `CareerRoller.roll_events(character, result, count, roll=None)` (the per-year rule: `count` full events, first keeps the flat keys, the rest go to `additional_events`, one shared no-repeat set), `CareerRoller.event_for(character, result, roll, with_heretic=True)` (the shared event builder: lookup, mech, persecution, Heretic phase event), `event_views(result)` (all of a result's events as flat-key dicts), `event_choice_name(base, index)` (per-event choices names), `clear_picked_events(result)`, `career_event_options(character)`, `pick_career_event(result, character, option_id)` (free-method pick, one per year under the per-year rule) | — |
 | `career_variants.py` | `CareerVariants.resolve(character, resolved)` + `_HANDLERS` | `_core_career()`, `_whitestar_blocks()`, per-faction handlers |
 | `career_options.py` | `CareerOptions(phase).for_character(character)` | `_bauhaus_options()`, `_standard_options()` |
 | `career_choices.py` | `CareerChoiceSpecs(result, phase).for_character(character)` | — |

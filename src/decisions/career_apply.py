@@ -4,6 +4,7 @@ import talents
 from errors import DecisionError
 from .career_cartel import CartelCareers
 from .career_luna import LunaCareers
+from .career_rolling import event_choice_name, event_views
 from .career_tables import career_row, row_skills
 from .event_mech import apply_event_mech, apply_persecution
 from .choices import choice_value, multi_values
@@ -130,46 +131,53 @@ class CareerApplier:
 
     def _apply_event_outcomes(self, character, result: dict, row: dict,
                               choices: dict):
-        mech = result.get("event_mech") or {}
-        apply_persecution(character, result, "persecution_roll")
-        apply_event_mech(character, mech)
-        if result.get("variant_fame"):
-            character.capitol.add_fame(result["variant_fame"])
-        if character.faction == "Capitol" and row["career"].startswith("Military"):
-            character.capitol.add_military_years(result["age_years"])
-        if mech.get("trial_choice"):
-            outcome = choices.get("trial_outcome")
-            if outcome == "win":
-                character.adjust_earnings(-1)
-                character.log("Won the trial: -1 Earnings Rating; owe four "
-                              "assets in legal fees")
-            elif outcome == "lose":
-                character.capitol.gain_criminal_record()
-            else:
-                raise DecisionError("Choose the trial outcome (win or lose)")
-        if result.get("continue"):
-            character.bauhaus.promotions += 1
-            character.log(f"Continued {row['career']}: gained one Promotion "
-                          f"(now {character.bauhaus.promotions})")
-        if result.get("unemployment"):
-            self._regain_lp_if_unemployed(character)
-            if row.get("promotion"):
-                character.bauhaus.promotions += row["promotion"]
-                character.log(f"Gained {row['promotion']} Promotion(s) "
-                              f"from {row['career']}")
-        if mech.get("choice26"):
-            c26 = choices.get("choice26")
-            if c26 == "Reduce Serious Wounds by one":
-                character.capitol.shift_wounds("serious", -1)
-            elif c26 == "Gain an enemy in a random corporation":
-                character.log("Gained an enemy in a random corporation")
-            elif c26 == "Reduce Mental Wounds by one":
-                character.mishima.bonus_mental_wounds -= 1
-            else:
-                raise DecisionError("Choose one effect for the Reserve duty event")
-        character.log(f"Career event ({result['event_roll']}): {result['event']}. "
-                      f"{result['event_effects']}")
-        character.record_career_event(result["event"])
+        """Apply every rolled career event (one per career, or one per year
+        spent under the per-year rule). The career-level effects stay with
+        the first event, keeping the single-event order unchanged."""
+        for index, view in enumerate(event_views(result)):
+            mech = view.get("event_mech") or {}
+            apply_persecution(character, view, "persecution_roll")
+            apply_event_mech(character, mech)
+            if index == 0:
+                if result.get("variant_fame"):
+                    character.capitol.add_fame(result["variant_fame"])
+                if character.faction == "Capitol" \
+                        and row["career"].startswith("Military"):
+                    character.capitol.add_military_years(result["age_years"])
+            if mech.get("trial_choice"):
+                outcome = choices.get(event_choice_name("trial_outcome", index))
+                if outcome == "win":
+                    character.adjust_earnings(-1)
+                    character.log("Won the trial: -1 Earnings Rating; owe four "
+                                  "assets in legal fees")
+                elif outcome == "lose":
+                    character.capitol.gain_criminal_record()
+                else:
+                    raise DecisionError("Choose the trial outcome (win or lose)")
+            if index == 0:
+                if result.get("continue"):
+                    character.bauhaus.promotions += 1
+                    character.log(f"Continued {row['career']}: gained one Promotion "
+                                  f"(now {character.bauhaus.promotions})")
+                if result.get("unemployment"):
+                    self._regain_lp_if_unemployed(character)
+                    if row.get("promotion"):
+                        character.bauhaus.promotions += row["promotion"]
+                        character.log(f"Gained {row['promotion']} Promotion(s) "
+                                      f"from {row['career']}")
+            if mech.get("choice26"):
+                c26 = choices.get(event_choice_name("choice26", index))
+                if c26 == "Reduce Serious Wounds by one":
+                    character.capitol.shift_wounds("serious", -1)
+                elif c26 == "Gain an enemy in a random corporation":
+                    character.log("Gained an enemy in a random corporation")
+                elif c26 == "Reduce Mental Wounds by one":
+                    character.mishima.bonus_mental_wounds -= 1
+                else:
+                    raise DecisionError("Choose one effect for the Reserve duty event")
+            character.log(f"Career event ({view['event_roll']}): {view['event']}. "
+                          f"{view['event_effects']}")
+            character.record_career_event(view["event"])
 
     @staticmethod
     def _regain_lp_if_unemployed(character):
