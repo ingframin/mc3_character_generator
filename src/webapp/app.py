@@ -117,7 +117,8 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
     # the free method's pending pick (a life event chosen after the step's
     # own result): the options stay open and the choices form waits
     picking = decision.pending_pick(character)
-    choices = query(lambda: decision.choices(character),
+    choices = query(lambda: decision.choices_with_answers(character,
+                                                           saved or None),
                     [], (bool(decision.result) or decision.key == "d8")
                     and not picking)
     under_test = (decision.key == "iconic" and decision.result
@@ -185,25 +186,34 @@ def decision_page(key):
 
     if request.method == "POST":
         action = request.form.get("action")
-        try:
-            advanced = dispatch(lifepath, action, request.form)
-        except (DecisionError, ValueError) as exc:
-            error = str(exc)
-            if action == "apply":
-                try:
-                    saved = _posted_answers(decision, lifepath.character,
-                                            request.form)
-                except (DecisionError, ValueError):
-                    # the step's own specs failed (a table gap): show the rule
-                    # message, not a second exception out of the handler
-                    saved = {}
+        if action == "refresh":
+            # the sequential talent dropdowns re-render the step with the
+            # answers made so far; nothing is applied, charged or advanced
+            try:
+                saved = _posted_answers(decision, lifepath.character,
+                                        request.form)
+            except (DecisionError, ValueError):
+                saved = {}
         else:
-            if advanced:
-                if lifepath.done:
-                    return redirect(url_for("character_sheet"))
-                return redirect(url_for("decision_page", key=lifepath.current.key))
-            # a roll, pick, re-roll, extra action or passed test: show the
-            # new result and let the player continue on the same page
+            try:
+                advanced = dispatch(lifepath, action, request.form)
+            except (DecisionError, ValueError) as exc:
+                error = str(exc)
+                if action == "apply":
+                    try:
+                        saved = _posted_answers(decision, lifepath.character,
+                                                request.form)
+                    except (DecisionError, ValueError):
+                        # the step's own specs failed (a table gap): show the rule
+                        # message, not a second exception out of the handler
+                        saved = {}
+            else:
+                if advanced:
+                    if lifepath.done:
+                        return redirect(url_for("character_sheet"))
+                    return redirect(url_for("decision_page", key=lifepath.current.key))
+                # a roll, pick, re-roll, extra action or passed test: show the
+                # new result and let the player continue on the same page
 
     if key == "d1":
         return render_template(

@@ -101,32 +101,45 @@ def all_minimum_dice():
 
 def auto_choices(decision, character, overrides=None):
     """Answer every choice spec: first option, minimum spends, distinct pairs
-    kept distinct (Decision 8's attribute and skill pairs)."""
-    specs = decision.choices(character)
-    pairs = {}
-    for spec in specs:
-        other = spec.get("distinct_from")
-        if other:
-            pairs.setdefault(spec["name"], set()).add(other)
-            pairs.setdefault(other, set()).add(spec["name"])
+    kept distinct (Decision 8's attribute and skill pairs).
+
+    One spec per round, re-reading the specs with the answers made so far:
+    the iconic career's sequential talent dropdowns offer what the earlier
+    picks and the chosen electives unlock, so each answer must see the
+    previous ones."""
     choices = {}
-    for spec in specs:
+    settled = set()
+    for _ in range(64):
+        specs = decision.choices_with_answers(character, choices)
+        spec = next((s for s in specs if s["name"] not in settled), None)
+        if spec is None:
+            break
+        settled.add(spec["name"])
+        pairs = {}
+        for s in specs:
+            other = s.get("distinct_from")
+            if other:
+                pairs.setdefault(s["name"], set()).add(other)
+                pairs.setdefault(other, set()).add(s["name"])
         name, kind = spec["name"], spec["kind"]
         if kind == "select":
             options = list(spec.get("options") or [])
             if not options:
                 continue
             taken = {choices[p] for p in pairs.get(name, ()) if p in choices}
-            choices[name] = next((o for o in options if o not in taken),
-                                 options[0])
+            value = next((o for o in options if o not in taken), options[0])
         elif kind == "multi":
             count = spec.get("count")
             options = list(spec.get("options") or [])
-            choices[name] = [] if count is None else options[:count]
+            value = [] if count is None else options[:count]
         elif kind == "number":
-            choices[name] = spec.get("min", 0)
+            value = spec.get("min", 0)
         elif kind == "text":
-            choices[name] = ""
+            value = ""
+        else:
+            continue
+        if value not in (None, "", []):
+            choices[name] = value
     if overrides:
         choices.update(overrides)
     return choices

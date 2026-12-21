@@ -148,6 +148,16 @@ class Decision(ABC):
         """{name, label, kind: select|multi|number|text, count, options}"""
         return []
 
+    def choices_with_answers(self, character, answers: dict | None) -> list[dict]:
+        """The choice specs given answers already made in the same form.
+
+        Most steps' options do not depend on the other answers; the iconic
+        career's sequential talent dropdowns do (each dropdown offers what
+        the earlier picks and the chosen elective skills unlock), so the
+        page re-renders its form through this query as the player answers.
+        The default ignores the answers."""
+        return self.choices(character)
+
     def run_test(self, character, choices: dict) -> dict:
         raise DecisionError("This step has no entry test.")
 

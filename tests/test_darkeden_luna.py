@@ -40,17 +40,31 @@ def force_dice(d20_value, d6_value=1):
 
 
 def auto_choices(decision, character) -> dict:
+    """Answer every choice spec with its first option, one spec per round
+    and re-reading the specs with the answers made so far: the iconic
+    career's sequential talent dropdowns offer what the earlier picks and
+    the chosen electives unlock, so each answer must see the previous ones."""
     choices = {}
-    for spec in decision.choices(character):
+    settled = set()
+    for _ in range(64):
+        specs = decision.choices_with_answers(character, choices)
+        spec = next((s for s in specs if s["name"] not in settled), None)
+        if spec is None:
+            break
+        settled.add(spec["name"])
         kind = spec["kind"]
         if kind == "select":
-            choices[spec["name"]] = spec["options"][0] if spec["options"] else ""
+            value = spec["options"][0] if spec["options"] else ""
         elif kind == "multi":
-            choices[spec["name"]] = list(spec["options"])[: spec.get("count") or 1]
+            value = list(spec["options"])[: spec.get("count") or 1]
         elif kind == "number":
-            choices[spec["name"]] = spec.get("min", 0)
+            value = spec.get("min", 0)
         elif kind == "text":
-            choices[spec["name"]] = "test"
+            value = "test"
+        else:
+            continue
+        if value not in (None, "", []):
+            choices[spec["name"]] = value
     return choices
 
 

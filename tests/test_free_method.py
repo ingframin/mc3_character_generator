@@ -22,20 +22,33 @@ from webapp.session import sessions
 
 
 def fill_choices(decision, character):
-    """Generic valid answers for a decision's choice specs."""
-    specs = decision.choices(character)
+    """Generic valid answers for a decision's choice specs, one spec per
+    round and re-reading the specs with the answers made so far: the iconic
+    career's sequential talent dropdowns offer what the earlier picks and
+    the chosen electives unlock, so each answer must see the previous ones."""
     choices = {}
-    for spec in specs:
+    settled = set()
+    for _ in range(64):
+        specs = decision.choices_with_answers(character, choices)
+        spec = next((s for s in specs if s["name"] not in settled), None)
+        if spec is None:
+            break
+        settled.add(spec["name"])
         name = spec["name"]
         if spec["kind"] == "multi":
             count = spec.get("count") or 1
-            choices[name] = list(spec["options"][:count])
+            value = list(spec["options"][:count])
         elif spec["kind"] == "number":
-            choices[name] = 0
+            value = 0
         elif spec["kind"] == "text":
-            choices[name] = ""
+            value = ""
         elif spec["options"]:
-            choices[name] = spec["options"][0]
+            value = spec["options"][0]
+        else:
+            continue
+        if value not in (None, "", []):
+            choices[name] = value
+    specs = decision.choices_with_answers(character, choices)
     by_name = {s["name"]: s for s in specs}
     for spec in specs:
         other = spec.get("distinct_from")

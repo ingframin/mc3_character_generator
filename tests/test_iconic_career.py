@@ -39,18 +39,33 @@ from lifepath import Lifepath
 # ---------------------------------------------------------------------------
 
 def auto_choices(decision, character) -> dict:
-    """Answer every choice spec of the decision with its first option."""
+    """Answer every choice spec of the decision with its first option.
+
+    One spec per round, re-reading the specs with the answers made so far:
+    the iconic career's sequential talent dropdowns offer what the earlier
+    picks and the chosen electives unlock, so each answer must see the
+    previous ones."""
     choices = {}
-    for spec in decision.choices(character):
+    settled = set()
+    for _ in range(64):
+        specs = decision.choices_with_answers(character, choices)
+        spec = next((s for s in specs if s["name"] not in settled), None)
+        if spec is None:
+            break
+        settled.add(spec["name"])
         kind = spec["kind"]
         if kind == "select":
-            choices[spec["name"]] = spec["options"][0] if spec["options"] else ""
+            value = spec["options"][0] if spec["options"] else ""
         elif kind == "multi":
-            choices[spec["name"]] = list(spec["options"])[: spec.get("count") or 1]
+            value = list(spec["options"])[: spec.get("count") or 1]
         elif kind == "number":
-            choices[spec["name"]] = spec.get("min", 0)
+            value = spec.get("min", 0)
         elif kind == "text":
-            choices[spec["name"]] = "test"
+            value = "test"
+        else:
+            continue
+        if value not in (None, "", []):
+            choices[spec["name"]] = value
     return choices
 
 
@@ -688,7 +703,7 @@ class TestHereticIconicCareer(unittest.TestCase):
         self.assertEqual(dec.result["patron"], "Semai")
 
         specs = {s["name"]: s for s in dec.choices_after_test(ch)}
-        self.assertNotIn("talents", specs)
+        self.assertNotIn("talents_1", specs)
         gifts = specs["iconic_gifts"]
         self.assertEqual(gifts["count"], 2)  # the chosen difficulty
         self.assertIn("Well of Despair", gifts["options"])   # Semai pattern

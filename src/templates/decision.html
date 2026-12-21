@@ -103,14 +103,16 @@
                 <div class="choice"{% if spec.show_if %} data-show-if='{{ spec.show_if | tojson }}'{% endif %}>
                     <label><b>{{ spec.label }}</b></label><br>
                     {% if spec.kind == 'select' %}
-                    <select name="{{ spec.name }}" data-required="1">
+                    <select name="{{ spec.name }}"{% if spec.options %} data-required="1"{% endif %}{% if spec.refresh_on_change %} data-refresh="1"{% endif %}{% if not spec.options %} disabled{% endif %}>
                         <option value=""></option>
                         {% for o in spec.options %}<option value="{{ o }}" {% if saved.get(spec.name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
                     </select>
+                    {% if not spec.options and spec.empty_hint %}<br><small>{{ spec.empty_hint }}</small>{% endif %}
                     {% elif spec.kind == 'multi' %}
                     {% for o in spec.options %}
                     <label class="inline"><input type="checkbox" name="{{ spec.name }}" value="{{ o }}"
                            {% if spec.count %}data-count="{{ spec.count }}"{% endif %}
+                           {% if spec.refresh_on_change %}data-refresh="1"{% endif %}
                            {% if o in (saved.get(spec.name) or []) %}checked{% endif %}> {{ o }}</label>
                     {% endfor %}
                     <br><small>{% if spec.count %}Choose {{ spec.count }} exactly &mdash; {% endif %}<span class="multicount" data-for="{{ spec.name }}"></span></small>
@@ -137,6 +139,14 @@
             if (!form) return;
             var rules = JSON.parse(form.dataset.rules || "{}");
             var submitBtn = form.querySelector("button[type=submit]");
+
+            // a re-render triggered by a sequential dropdown keeps the scroll
+            // position (the step re-renders around the player's answers)
+            var savedScroll = sessionStorage.getItem("mc3-scroll");
+            if (savedScroll !== null) {
+                sessionStorage.removeItem("mc3-scroll");
+                window.scrollTo(0, parseInt(savedScroll, 10) || 0);
+            }
 
             function checkedBoxes(name) {
                 return Array.from(form.querySelectorAll('input[type=checkbox][name="' + name + '"]'))
@@ -182,6 +192,19 @@
                 sel.addEventListener("change", function () {
                     updateVisibility();
                     gate();
+                });
+            });
+
+            // ---- sequential dropdowns (the iconic career's talents): ----
+            // each pick changes what the later dropdowns offer, so the step
+            // re-renders with the answers made so far (action "refresh")
+            form.querySelectorAll("[data-refresh]").forEach(function (el) {
+                el.addEventListener("change", function () {
+                    sessionStorage.setItem("mc3-scroll", String(window.scrollY));
+                    var actionInput = form.querySelector('input[name="action"]');
+                    if (actionInput) actionInput.value = "refresh";
+                    form.noValidate = true;
+                    form.requestSubmit();
                 });
             });
 
