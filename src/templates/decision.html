@@ -104,6 +104,10 @@
                 <input type="hidden" name="action" value="{{ form_action }}">
                 {% for spec in choices %}
                 <div class="choice"{% if spec.show_if %} data-show-if='{{ spec.show_if | tojson }}'{% endif %}>
+                    {% if spec.kind == 'note' %}
+                    {# informational only: no form field, nothing is posted #}
+                    <p class="notice">{{ spec.label }}</p>
+                    {% else %}
                     <label><b>{{ spec.label }}</b></label><br>
                     {% if spec.kind == 'select' %}
                     <select name="{{ spec.name }}"{% if spec.options %} data-required="1"{% endif %}{% if spec.refresh_on_change %} data-refresh="1"{% endif %}{% if not spec.options %} disabled{% endif %}>
@@ -125,6 +129,7 @@
                            value="{{ saved.get(spec.name, spec.min | default(0)) }}">
                     {% elif spec.kind == 'text' %}
                     <input type="text" name="{{ spec.name }}" size="60" value="{{ saved.get(spec.name, '') }}">
+                    {% endif %}
                     {% endif %}
                 </div>
                 {% endfor %}

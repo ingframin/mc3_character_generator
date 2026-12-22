@@ -97,6 +97,46 @@ class TestD8RecordReplays(unittest.TestCase):
         self.assertEqual(results[0]["skills"]["Ranged Weapons"]["expertise"], 1)
 
 
+class TestPointBuyD8Note(unittest.TestCase):
+    """Point buy has no Life-point conversions at Decision 8: the step
+    offers an informational "note" spec instead, which is never an answer."""
+
+    def test_point_buy_offers_a_note_spec_not_conversion_fields(self):
+        ch = Character(12, point_buy=True)
+        specs = {s["name"]: s for s in D8FinalCustomisation().choices(ch)}
+        self.assertEqual(specs["lp_note"]["kind"], "note")
+        self.assertIn("leftover Life points are lost",
+                      specs["lp_note"]["label"])
+        for name in ("lp_cp", "lp_assets", "lp_skills"):
+            self.assertNotIn(name, specs)
+
+    def test_standard_method_offers_conversions_and_no_note(self):
+        ch = Character(5)
+        specs = {s["name"]: s for s in D8FinalCustomisation().choices(ch)}
+        self.assertNotIn("lp_note", specs)
+        for name in ("lp_cp", "lp_assets", "lp_skills"):
+            self.assertIn(name, specs)
+
+    def test_apply_ignores_a_stray_note_answer_and_converts_nothing(self):
+        ch = Character(12, point_buy=True)
+        data = {"result": {}, "lp_spent": 0, "choices": {
+            "attr_mode": "one attribute +2",
+            "attr_one": "Strength",
+            "skill_1": "Gunnery", "skill_1_target": "Expertise",
+            "skill_2": "Resistance", "skill_2_target": "Focus",
+            "character_name": "Test", "traits": "",
+            # a hand-crafted post: the note is not an answer and must be
+            # ignored, and no Life point may be converted in point buy
+            "lp_note": "typed nonsense",
+            "lp_cp": "2", "lp_assets": "5", "lp_skills": ["Stealth"],
+        }}
+        D8FinalCustomisation().apply(ch, data)
+        self.assertEqual(ch.life_points, 12)  # nothing converted or spent
+        self.assertEqual(ch.chronicle_points, 2)  # only the flat grant
+        self.assertNotIn("Stealth", ch.skills)
+        self.assertEqual(ch.asset_notes, [])
+
+
 class TestHereticGiftMenus(unittest.TestCase):
     """The Dark Gift picks are menus whose options come from the tables, so
     a recorded choice validates on replay whatever the live session read."""

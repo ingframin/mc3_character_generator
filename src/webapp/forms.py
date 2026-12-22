@@ -11,6 +11,9 @@ def choices_for(decision, character, form) -> dict:
     """The current step's choice specs, read from the posted form."""
     choices = {}
     for spec in decision.choices(character):
+        if spec["kind"] == "note":
+            # informational only: no form field, so no answer to read
+            continue
         name = spec["name"]
         if spec["kind"] == "multi":
             values = form.getlist(name)

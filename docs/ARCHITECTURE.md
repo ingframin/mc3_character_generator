@@ -513,7 +513,7 @@ frontend renders them generically:
 | `options()` | `{id, label, lp, action: "pick"\|"roll", note, logo}` | LP-purchasable results |
 | `rerolls()` | `{id, label, lp}` | re-rolls of an existing result |
 | `extra_actions()` | `{id, label, lp}` | decision-specific pre-apply actions |
-| `choices()` | `{name, label, kind: select\|multi\|number\|text, count, options, min, max}` + optional `distinct_from`, `budget`, `show_if`, `refresh_on_change`, `empty_hint` | form fields for `apply` |
+| `choices()` | `{name, label, kind: select\|multi\|number\|text\|note, count, options, min, max}` + optional `distinct_from`, `budget`, `show_if`, `refresh_on_change`, `empty_hint` | form fields for `apply`; a `note` spec is informational only — rendered as a message with no input, never read as an answer (Decision 8's point-buy "leftover points are lost" note) |
 
 ### Choice spec validation (`decisions/choices.py`)
 

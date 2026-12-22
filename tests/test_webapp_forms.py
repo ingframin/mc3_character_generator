@@ -80,6 +80,15 @@ class TestChoicesFor(unittest.TestCase):
     def test_an_empty_string_answer_is_kept(self):
         self.assertEqual(self.read({"note": ""})["note"], "")
 
+    def test_a_note_spec_is_never_read_even_when_posted(self):
+        # a "note" spec is informational only: no form field is rendered for
+        # it, and a hand-crafted post must not smuggle an answer in either
+        self.decision = StubDecision(SPECS + [
+            {"name": "info", "label": "Info", "kind": "note"}])
+        choices = self.read({"mode": "roll", "info": "typed nonsense"})
+        self.assertEqual(choices["mode"], "roll")
+        self.assertNotIn("info", choices)
+
 
 class TestAttributeValues(unittest.TestCase):
     def setUp(self):
@@ -203,6 +212,37 @@ class TestEveryHandlerIsReachable(unittest.TestCase):
             self.assertIn('value="apply"', body)
         finally:
             sessions.reset()
+
+
+class TestNoteSpecRendering(unittest.TestCase):
+    """A "note" spec renders as a message, not as a form field: the point-buy
+    Decision 8 page must not show a text input the player cannot answer."""
+
+    def open_d8(self, method_url):
+        from webapp.app import app
+        from webapp.session import sessions
+        from decisions.registry import build
+        client = app.test_client()
+        try:
+            client.get(method_url)
+            lifepath = sessions.current
+            lifepath.current = build("d8", lifepath.character,
+                                     lifepath.initial_lp)
+            response = client.get("/decision/d8")
+            self.assertEqual(response.status_code, 200)
+            return response.get_data(as_text=True)
+        finally:
+            sessions.reset()
+
+    def test_point_buy_renders_the_note_without_an_input(self):
+        body = self.open_d8("/points_system")
+        self.assertIn("leftover Life points are lost", body)
+        self.assertNotIn('name="lp_note"', body)
+
+    def test_standard_renders_conversion_fields_and_no_note(self):
+        body = self.open_d8("/standard_generation")
+        self.assertIn('name="lp_cp"', body)
+        self.assertNotIn("leftover Life points are lost", body)
 
 
 if __name__ == "__main__":

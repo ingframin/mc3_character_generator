@@ -145,7 +145,11 @@ class Decision(ABC):
         raise DecisionError(f"{self.key or type(self).__name__} has no extra actions")
 
     def choices(self, character) -> list[dict]:
-        """{name, label, kind: select|multi|number|text, count, options}"""
+        """{name, label, kind: select|multi|number|text|note, count, options}
+
+        A "note" spec is informational only: the template renders its label
+        as a plain message with no form field, and forms.py never reads an
+        answer for it."""
         return []
 
     def choices_with_answers(self, character, answers: dict | None) -> list[dict]:

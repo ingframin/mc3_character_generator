@@ -124,7 +124,7 @@ class D8FinalCustomisation(ExtraActions, PresentsChoices, Decision):
             return [{"name": "lp_note", "label":
                      "Point Buy: leftover Life points are lost and may not "
                      "be traded for assets, skills, or Chronicle points",
-                     "kind": "text", "count": 1, "options": []}]
+                     "kind": "note", "count": 1, "options": []}]
         if character.free:
             # the free method has no Life point rules
             return []

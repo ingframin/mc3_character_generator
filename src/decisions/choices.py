@@ -2,7 +2,9 @@
 
 A choice spec is a plain dict the user interface renders as a form field:
 
-    {name, label, kind: select|multi|number|text, count, options, min, max}
+    {name, label, kind: select|multi|number|text|note, count, options, min, max}
+
+("note" is informational only — no form field, no answer read.)
 
 The validation here is deliberately separate from the decisions: it only knows
 about specs and answers, so every step validates its choices the same way.
