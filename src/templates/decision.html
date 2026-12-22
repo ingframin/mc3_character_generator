@@ -51,7 +51,10 @@
                 <div class="actions">
                     <form method="POST">
                         <input type="hidden" name="action" value="roll">
-                        <button type="submit">Roll</button>
+                        <button type="submit" {% if roll_cost > lp_available %}disabled{% endif %}>
+                            Roll{% if roll_cost %} ({{ roll_cost }} LP){% endif %}
+                            {% if roll_cost > lp_available %} &mdash; not enough Life points{% endif %}
+                        </button>
                     </form>
                 </div>
                 {% endif %}

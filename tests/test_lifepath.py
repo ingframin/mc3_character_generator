@@ -150,6 +150,51 @@ class TestLifePointCharge(LifepathTestCase):
         self.assertEqual(self.stub.pending_lp, 0)
 
 
+class TestPointBuyRollCost(unittest.TestCase):
+    """The point-buy method charges one Life point for the basic roll."""
+
+    def setUp(self):
+        self.lifepath = Lifepath(life_points=12, point_buy=True)
+        self.stub = StubDecision()
+        self.lifepath.current = self.stub
+
+    def test_roll_cost_is_one_in_point_buy(self):
+        self.assertEqual(self.lifepath.roll_cost(), 1)
+
+    def test_roll_cost_is_zero_in_standard(self):
+        standard = Lifepath(life_points=5)
+        self.assertEqual(standard.roll_cost(), 0)
+
+    def test_rolling_charges_one_life_point(self):
+        self.lifepath.roll_current()
+        self.assertEqual(self.stub.pending_lp, 1)
+        self.assertEqual(self.lifepath.lp_available(), 11)
+        self.assertIsNotNone(self.stub.result)
+
+    def test_rolling_without_life_points_is_refused(self):
+        self.lifepath.character.life_points = 0
+        with self.assertRaises(DecisionError) as caught:
+            self.lifepath.roll_current()
+        self.assertIn("Not enough Life points", str(caught.exception))
+        self.assertEqual(self.stub.pending_lp, 0)
+        self.assertIsNone(self.stub.result)
+
+    def test_standard_method_rolls_for_free(self):
+        standard = Lifepath(life_points=5)
+        stub = StubDecision()
+        standard.current = stub
+        standard.roll_current()
+        self.assertEqual(stub.pending_lp, 0)
+        self.assertEqual(standard.lp_available(), 5)
+
+    def test_a_failed_roll_does_not_keep_the_charge(self):
+        self.stub.fail = True
+        with self.assertRaises(DecisionError):
+            self.lifepath.roll_current()
+        self.assertEqual(self.stub.pending_lp, 0)
+        self.assertEqual(self.lifepath.lp_available(), 12)
+
+
 class TestCommandGuards(LifepathTestCase):
     def test_a_step_cannot_be_rolled_twice(self):
         self.lifepath.roll_current()

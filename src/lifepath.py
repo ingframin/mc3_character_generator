@@ -45,14 +45,23 @@ class Lifepath:
     # -- commands ------------------------------------------------------
 
     def roll_current(self):
-        """Roll the current step; rolling twice is refused."""
+        """Roll the current step; rolling twice is refused.
+
+        The point-buy method charges one Life point for the roll (every
+        choice costs at least one point there); the standard method rolls
+        for free."""
         decision = self._decision()
         if self.free:
             raise DecisionError("The free method picks every result; "
                                 "rolling is disabled.")
         if decision.result is not None:
             raise DecisionError("Already rolled; pick or apply instead.")
-        decision.roll(self.character)
+        cost = 1 if self.point_buy else 0
+        self._charge(cost, lambda: decision.roll(self.character))
+
+    def roll_cost(self) -> int:
+        """The Life point cost of the basic roll (1 in point buy, else 0)."""
+        return 1 if self.point_buy else 0
 
     def claim_option(self, option_id: str):
         """Pick or roll an option, charging its Life points."""

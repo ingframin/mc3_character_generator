@@ -153,6 +153,7 @@ def _decision_context(lifepath, decision, error: str, saved: dict) -> dict:
         "free": character.free,
         "can_roll": (decision.can_roll() and not character.free
                      and decision.result is None),
+        "roll_cost": lifepath.roll_cost(),
         "rerolls": query(lambda: decision.rerolls(character), [],
                          bool(decision.result) and not picking),
         "extras": query(lambda: decision.extra_actions(character), []),
