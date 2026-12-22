@@ -42,15 +42,20 @@ command surface the frontend calls.
 - **Public:** `Lifepath(life_points, point_buy, free, event_per_year)`,
   `.character`, `.history`,
   `.current`, `.done`, `.initial_lp`, `.free`, `.event_per_year`,
-  `lp_available()`, `roll_current()`,
+  `.point_buy`,
+  `lp_available()`, `roll_current()`, `roll_cost()`,
   `claim_option(option_id)`, `reroll_result(reroll_id)`,
   `run_extra_action(extra_id)`, `run_entry_test(choices)`,
   `apply_current(choices, values)`, `commit(data)`, `commit_iconic_fail()`,
+  `pop_notice()`,
   `undo()`, `rebuild()`, `to_dict()`, `to_json()`, `Lifepath.from_dict(data)`.
   `free` selects the free method (see ARCHITECTURE.md): rolling is refused,
   a claim is allowed while a decision's pending pick is open, and committing
-  while one is open is refused. `event_per_year` selects the optional
-  one-career-event-per-year rule (see ARCHITECTURE.md); both flags are
+  while one is open is refused. `point_buy` selects the 12-Life-point point
+  buy: `roll_current()` charges one Life point per roll (reported by
+  `roll_cost()`), and leftover points are lost at Decision 8.
+  `event_per_year` selects the optional
+  one-career-event-per-year rule (see ARCHITECTURE.md); all flags are
   serialized and replayed.
 - **Private:** `_decision()`, `_charge(cost, action)`, `_lp_rollback(decision)`
   (context manager), `_run_option(decision, option)`, `_advance()`.
@@ -58,7 +63,7 @@ command surface the frontend calls.
 ### `src/data_model.py` — character state
 
 - **Public:** `Skill` (dataclass: `name, expertise, focus, signature`);
-  `Character(life_points, point_buy, free)` with constants `MAX_RANK = 3`,
+  `Character(life_points, point_buy, free, event_per_year)` with constants `MAX_RANK = 3`,
   `SIGNATURE_MAX_RANK = 5`,
   `MAX_SIGNATURE_SKILLS = 3` and methods `attr()`, `raise_attribute()`,
   `skill()`, `train_skill(name, ranks, assign)`, `bump_skill_from_zero()`,
