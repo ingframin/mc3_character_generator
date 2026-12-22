@@ -34,6 +34,7 @@ module Views =
         picking: bool
         free: bool
         canRoll: bool
+        rollCost: int
         rerolls: RerollItem list
         extras: ExtraActionItem list
         choices: ChoiceSpec list
@@ -198,44 +199,54 @@ module Views =
 
     /// One choice spec as a form field (select / multi / number / text).
     let private renderChoice (saved: FormData) (spec: ChoiceSpec) : XmlNode =
-        let field =
-            match spec.kind with
-            | ChoiceKind.Select ->
-                select ([ _name spec.name; attr "data-required" "1" ]) [
-                    yield option [ _value "" ] []
-                    for o in spec.options do
-                        let isSaved =
-                            FormData.tryGet spec.name saved |> Option.exists (fun v -> v = o)
-                        yield option ([ _value o ] @ (if isSaved then [ attr "selected" "selected" ] else [])) [ str o ]
-                ]
-            | ChoiceKind.Multi ->
-                let savedValues = FormData.getAll spec.name saved
-                div [] [
-                    for o in spec.options do
-                        let isChecked = List.contains o savedValues
-                        yield label [ _class "inline" ] [
-                            input ([ _type "checkbox"; _name spec.name; _value o ]
-                                   @ (match spec.count with Some c -> [ attr "data-count" (string c) ] | None -> [])
-                                   @ (if isChecked then [ attr "checked" "checked" ] else []))
-                            str $" {o}"
-                        ]
-                    match spec.count with
-                    | Some c -> yield small [] [ str $"Choose {c} exactly" ]
-                    | None -> ()
-                ]
-            | ChoiceKind.Number ->
-                let minV = spec.minValue |> Option.defaultValue 0
-                let maxV = spec.maxValue |> Option.defaultValue 99
-                let current = FormData.tryGet spec.name saved |> Option.defaultValue (string minV)
-                input [ _type "number"; _name spec.name; _min (string minV); _max (string maxV); _value current ]
-            | ChoiceKind.Text ->
-                let current = FormData.tryGet spec.name saved |> Option.defaultValue ""
-                input [ _type "text"; _name spec.name; attr "size" "60"; _value current ]
-        div [ _class "choice" ] [
-            label [] [ b [] [ str spec.label ] ]
-            br []
-            field
-        ]
+        match spec.kind with
+        | ChoiceKind.Note ->
+            // Informational only: a plain message, no form field, nothing posted.
+            div [ _class "choice" ] [
+                p [ _class "notice" ] [ str spec.label ]
+            ]
+        | _ ->
+            let field =
+                match spec.kind with
+                | ChoiceKind.Select ->
+                    select ([ _name spec.name; attr "data-required" "1" ]) [
+                        yield option [ _value "" ] []
+                        for o in spec.options do
+                            let isSaved =
+                                FormData.tryGet spec.name saved |> Option.exists (fun v -> v = o)
+                            yield option ([ _value o ] @ (if isSaved then [ attr "selected" "selected" ] else [])) [ str o ]
+                    ]
+                | ChoiceKind.Multi ->
+                    let savedValues = FormData.getAll spec.name saved
+                    div [] [
+                        for o in spec.options do
+                            let isChecked = List.contains o savedValues
+                            yield label [ _class "inline" ] [
+                                input ([ _type "checkbox"; _name spec.name; _value o ]
+                                       @ (match spec.count with Some c -> [ attr "data-count" (string c) ] | None -> [])
+                                       @ (if isChecked then [ attr "checked" "checked" ] else []))
+                                str $" {o}"
+                            ]
+                        match spec.count with
+                        | Some c -> yield small [] [ str $"Choose {c} exactly" ]
+                        | None -> ()
+                    ]
+                | ChoiceKind.Number ->
+                    let minV = spec.minValue |> Option.defaultValue 0
+                    let maxV = spec.maxValue |> Option.defaultValue 99
+                    let current = FormData.tryGet spec.name saved |> Option.defaultValue (string minV)
+                    input [ _type "number"; _name spec.name; _min (string minV); _max (string maxV); _value current ]
+                | ChoiceKind.Text ->
+                    let current = FormData.tryGet spec.name saved |> Option.defaultValue ""
+                    input [ _type "text"; _name spec.name; attr "size" "60"; _value current ]
+                | ChoiceKind.Note ->
+                    // Unreachable: the outer match handles Note above.
+                    failwith "Note spec reached inner match"
+            div [ _class "choice" ] [
+                label [] [ b [] [ str spec.label ] ]
+                br []
+                field
+            ]
 
     /// The entry-test result line, when the step carries a test.
     let private renderTestInfo (test: JsonObject) : XmlNode =
@@ -282,10 +293,16 @@ module Views =
                             | None -> ()
                         if not ctx.hasResult || ctx.picking then
                             if ctx.canRoll then
+                                let rollDisabled = ctx.rollCost > ctx.lpAvailable
                                 div [ _class "actions" ] [
                                     form [ _method "POST" ] [
                                         actionInput "roll"
-                                        button [ _type "submit" ] [ str "Roll" ]
+                                        button ([ _type "submit" ]
+                                                @ (if rollDisabled then [ attr "disabled" "disabled" ] else [])) [
+                                            str "Roll"
+                                            if ctx.rollCost > 0 then str $" ({ctx.rollCost} LP)"
+                                            if rollDisabled then str " — not enough Life points"
+                                        ]
                                     ]
                                 ]
                             h2 [] [ str ctx.optionsHeading ]

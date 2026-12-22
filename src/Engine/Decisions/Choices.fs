@@ -11,6 +11,9 @@ type ChoiceKind =
     | Multi
     | Number
     | Text
+    /// Informational only: rendered as a message with no form field.
+    /// Never read as an answer, even from a hand-crafted post.
+    | Note
 
 /// <summary>
 /// A player's answer to a choice spec, read out of the posted form. Single-value

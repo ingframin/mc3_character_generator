@@ -226,7 +226,7 @@ module D8FinalCustomisation =
                   label =
                       "Point Buy: leftover Life points are lost and may not " +
                       "be traded for assets, skills, or Chronicle points"
-                  kind = ChoiceKind.Text
+                  kind = ChoiceKind.Note
                   count = Some 1
                   options = [] } ]
         elif c.free then

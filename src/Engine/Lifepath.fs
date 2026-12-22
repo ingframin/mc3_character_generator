@@ -229,15 +229,21 @@ module Lifepath =
     // Commands
     // ------------------------------------------------------------------
 
-    /// Roll the current step; rolling twice is refused. Rolling is free.
+    /// Roll the current step; rolling twice is refused.
+    /// The point-buy method charges one Life point for the roll (every
+    /// choice costs at least one point there); the standard method rolls free.
     let rollCurrent (s: LifepathState) : LifepathState =
         let decision = currentDecision s
         if s.free then
             decisionError "The free method picks every result; rolling is disabled."
         if s.currentState.result.IsSome then
             decisionError "Already rolled; pick or apply instead."
-        let result = Decision.doRoll decision (ctxOf s)
-        { s with currentState = { s.currentState with result = Some result } }
+        let cost = if s.pointBuy then 1 else 0
+        charge s decision cost (fun ctx -> Decision.doRoll decision ctx)
+
+    /// The Life point cost of the basic roll (1 in point buy, else 0).
+    let rollCost (s: LifepathState) : int =
+        if s.pointBuy then 1 else 0
 
     /// Pick or roll an option, charging its Life points.
     let claimOption (s: LifepathState) (optionId: string) : LifepathState =

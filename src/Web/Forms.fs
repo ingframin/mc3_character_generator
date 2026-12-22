@@ -67,6 +67,10 @@ module Forms =
         specsOf decision ctx
         |> List.choose (fun spec ->
             match spec.kind with
+            | ChoiceKind.Note ->
+                // Informational only: no form field, so no answer to read,
+                // even from a hand-crafted post.
+                None
             | ChoiceKind.Multi ->
                 let arr = JsonArray()
                 FormData.getAll spec.name form

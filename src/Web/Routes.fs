@@ -154,6 +154,7 @@ module Routes =
           picking = picking
           free = c.free
           canRoll = canRoll
+          rollCost = Lifepath.rollCost state
           rerolls = rerolls
           extras = extras
           choices = choices
