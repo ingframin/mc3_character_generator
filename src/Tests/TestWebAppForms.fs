@@ -168,7 +168,7 @@ module TestWebAppForms =
             apply = fun c _ -> c }
 
     let private dispatchState () : LifepathState =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         { s with currentDecision = Some dispatchStub; currentState = DecisionState.initial }
 
     [<Fact>]

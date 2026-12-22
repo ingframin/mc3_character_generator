@@ -16,7 +16,7 @@ open MC3.Engine.Decisions
 /// </summary>
 module TestFreeMethod =
 
-    let private freeChar () : Character = Character.init 0 false true
+    let private freeChar () : Character = Character.init 0 false true false
 
     [<Fact>]
     let ``a free character is flagged free`` () =

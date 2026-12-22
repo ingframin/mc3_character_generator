@@ -57,7 +57,7 @@ module TestLifepath =
 
     /// A lifepath whose current step is the stub decision.
     let private stubState (decision: Decision) : LifepathState =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         { s with currentDecision = Some decision; currentState = DecisionState.initial }
 
     let private newStub () =
@@ -203,7 +203,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``committing a step advances`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let s1 = Lifepath.applyCurrent s Map.empty (Some (attributeValues s))
         Assert.Equal(1, s1.history.Length)
         Assert.Equal("d2", s1.currentDecision.Value.key)
@@ -211,7 +211,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``undo restores the character by replay`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let before = Character.toDict s.character
         let s1 = Lifepath.applyCurrent s Map.empty (Some (attributeValues s))
         TestHelpers.assertJsonNotEqual before (Character.toDict s1.character)
@@ -222,14 +222,14 @@ module TestLifepath =
 
     [<Fact>]
     let ``undo with no history does nothing`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let s1 = Lifepath.undo s
         Assert.Empty(s1.history)
         Assert.Equal("d1", s1.currentDecision.Value.key)
 
     [<Fact>]
     let ``rebuild reproduces the same character and is stable`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let s1 = Lifepath.applyCurrent s Map.empty (Some (attributeValues s))
         let expected = Character.toDict s1.character
         let s2 = Lifepath.rebuild s1
@@ -244,7 +244,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``the export has the documented shape`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let s1 = Lifepath.applyCurrent s Map.empty (Some (attributeValues s))
         let data = Lifepath.toDict s1
         Assert.Equal(5, Tables.getInt "initial_lp" data)
@@ -256,7 +256,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``a round trip restores the character and the step`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let s1 = Lifepath.applyCurrent s Map.empty (Some (attributeValues s))
         let json = (Lifepath.toDict s1).ToJsonString()
         let restored = Lifepath.fromDict (JsonNode.Parse(json) :?> JsonObject)
@@ -268,7 +268,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``a round trip keeps the point buy flag`` () =
-        let s = Lifepath.create 12 true false
+        let s = Lifepath.create 12 true false false
         let json = (Lifepath.toDict s).ToJsonString()
         let restored = Lifepath.fromDict (JsonNode.Parse(json) :?> JsonObject)
         Assert.True(restored.pointBuy)
@@ -280,14 +280,14 @@ module TestLifepath =
 
     [<Fact>]
     let ``the attribute total is checked`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let tooLow = s.character.attributes |> Map.map (fun _ _ -> 4)
         let ex = TestHelpers.throwsDecision (fun () -> Lifepath.applyCurrent s Map.empty (Some tooLow))
         Assert.Contains("between 40", ex.Message)
 
     [<Fact>]
     let ``an attribute out of range is refused`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let values = attributeValues s
         let name = values |> Map.toList |> List.head |> fst
         let values = Map.add name 9 values
@@ -296,7 +296,7 @@ module TestLifepath =
 
     [<Fact>]
     let ``life points above forty costs one each`` () =
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let values = s.character.attributes |> Map.map (fun _ _ -> 5)
         let name = values |> Map.toList |> List.head |> fst
         let values = Map.add name 6 values

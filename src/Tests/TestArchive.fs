@@ -11,7 +11,7 @@ module TestArchive =
     [<Fact>]
     let ``archive save get list update delete round-trip`` () =
         Archive.init ()
-        let s = Lifepath.create 5 false false
+        let s = Lifepath.create 5 false false false
         let id = Archive.save s (Some "SmokeTestChar") "tag1" "a note"
         Assert.True(id > 0)
         let row = Archive.get id

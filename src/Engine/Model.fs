@@ -32,6 +32,10 @@ type Character = {
     /// The free method: every table result is picked (none rolled, no Life
     /// point costs); only the starting attributes keep their own rules.
     free: bool
+    /// The optional rule for the books' career-event conflict: one full
+    /// career event per YEAR spent in a career (the rolled 1+1d6 years),
+    /// instead of one event per career. Chosen on the starting screen.
+    eventPerYear: bool
     chroniclePoints: int
     attributes: Map<string, int>
     skills: Map<string, Skill>
@@ -95,7 +99,7 @@ module Character =
     // ------------------------------------------------------------------
 
     /// A fresh character. Attributes come from the attributes table.
-    let init (lifePoints: int) (pointBuy: bool) (free: bool) : Character =
+    let init (lifePoints: int) (pointBuy: bool) (free: bool) (eventPerYear: bool) : Character =
         let attrs =
             Tables.attributes ()
             |> Seq.choose (fun item ->
@@ -109,6 +113,7 @@ module Character =
             lifePoints = lifePoints
             pointBuy = pointBuy
             free = free
+            eventPerYear = eventPerYear
             chroniclePoints = 0
             attributes = attrs
             skills = Map.empty
@@ -145,7 +150,7 @@ module Character =
         }
 
     /// The default fresh character (5 Life points, rolled method).
-    let defaultCharacter : Character = init 5 false false
+    let defaultCharacter : Character = init 5 false false false
 
     // ------------------------------------------------------------------
     // Attributes
@@ -464,6 +469,7 @@ module Character =
             "name", JsonBuild.strNode c.name
             "life_points", JsonBuild.intNode c.lifePoints
             "free", JsonBuild.boolNode c.free
+            "event_per_year", JsonBuild.boolNode c.eventPerYear
             "chronicle_points", JsonBuild.intNode c.chroniclePoints
             "attributes", JsonBuild.intMapNode c.attributes
             "skills", skillsNode c.skills

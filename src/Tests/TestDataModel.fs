@@ -229,20 +229,20 @@ module TestDataModel =
 
     [<Fact>]
     let ``spending reduces the pool`` () =
-        let c = Character.init 3 false false
+        let c = Character.init 3 false false false
         let c' = Character.spendLp 2 "something" c
         Assert.Equal(1, c'.lifePoints)
 
     [<Fact>]
     let ``spending more than available is refused`` () =
-        let c = Character.init 3 false false
+        let c = Character.init 3 false false false
         let ex = TestHelpers.throwsDecision (fun () -> Character.spendLp 4 "an education" c)
         Assert.Equal("Not enough Life points (3 left) for an education", ex.Message)
         Assert.Equal(3, c.lifePoints)
 
     [<Fact>]
     let ``spending exactly what is left is allowed`` () =
-        let c = Character.init 3 false false
+        let c = Character.init 3 false false false
         let c' = Character.spendLp 3 "something" c
         Assert.Equal(0, c'.lifePoints)
 

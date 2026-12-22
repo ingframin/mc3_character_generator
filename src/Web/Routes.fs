@@ -32,8 +32,8 @@ module Session =
         store.[defaultKey] <- state
 
     /// Begin a new character and return its lifepath.
-    let start (lifePoints: int) (pointBuy: bool) (free: bool) : LifepathState =
-        let s = Lifepath.create lifePoints pointBuy free
+    let start (lifePoints: int) (pointBuy: bool) (free: bool) (eventPerYear: bool) : LifepathState =
+        let s = Lifepath.create lifePoints pointBuy free eventPerYear
         set s
         s
 
@@ -225,7 +225,13 @@ module Routes =
     let private startHandler (lifePoints: int) (pointBuy: bool) (free: bool) : HttpHandler =
         fun next ctx ->
             task {
-                Session.start lifePoints pointBuy free |> ignore
+                // The starting screen's checkbox: the optional rule of one
+                // full career event per year spent in a career.
+                let eventPerYear =
+                    match ctx.Request.Query.["event_per_year"] with
+                    | values when values.Count > 0 -> values.[0] = "1"
+                    | _ -> false
+                Session.start lifePoints pointBuy free eventPerYear |> ignore
                 return! (redirectTo false "/decision/d1") next ctx
             }
 

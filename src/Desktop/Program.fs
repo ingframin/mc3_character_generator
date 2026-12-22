@@ -60,6 +60,7 @@ module Program =
                 | o :: _ -> selected.[spec.name] <- o
                 | [] -> ()
             | ChoiceKind.Text -> ()
+            | ChoiceKind.Note -> ()
         // re-pick any spec that must differ from another so the two differ
         for spec in specs do
             match spec.distinctFrom with
@@ -127,7 +128,7 @@ module Program =
     /// Complete character creation through the engine, no window. Returns the
     /// summary line (also printed by --selftest).
     let selftest () : string =
-        let s0 = Lifepath.create 5 false false
+        let s0 = Lifepath.create 5 false false false
         let mutable s = s0
         let mutable guard = 0
         while not s.isDone && guard < 200 do

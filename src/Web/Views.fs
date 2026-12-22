@@ -173,12 +173,30 @@ module Views =
                     ]
                     h1 [] [ str "Mutant Chronicles Character Generator" ]
                     div [ _id "button-menu" ] [
-                        button [ attr "onclick" "location.href='/standard_generation'"; _type "button" ] [ str " Standard method" ]
-                        button [ attr "onclick" "location.href='/points_system'"; _type "button" ] [ str " 12 Life Points" ]
-                        button [ attr "onclick" "location.href='/free_character'"; _type "button" ] [ str " Free method " ]
+                        p [] [
+                            label [] [
+                                input [ _type "checkbox"; _id "event-per-year" ]
+                                str " Career events: one full event per year spent in a career (the books also say one event per career; tick to use the per-year rule instead)"
+                            ]
+                        ]
+                        button [ attr "onclick" "startMethod('/standard_generation')"; _type "button" ] [ str " Standard method" ]
+                        button [ attr "onclick" "startMethod('/points_system')"; _type "button" ] [ str " 12 Life Points" ]
+                        button [ attr "onclick" "startMethod('/free_character')"; _type "button" ] [ str " Free method " ]
                         button [ attr "onclick" "location.href='/archive/'"; _type "button" ] [ str " Character archive " ]
                         if desktopMode then
                             button [ attr "onclick" "location.href='/close'"; _type "button" ] [ str " Close application " ]
+                    ]
+                    script [] [
+                        rawText "
+                            // the career-event rule checkbox rides along on the method URLs
+                            function startMethod(url) {
+                                var box = document.getElementById('event-per-year');
+                                if (box && box.checked) {
+                                    url += (url.indexOf('?') === -1 ? '?' : '&') + 'event_per_year=1';
+                                }
+                                location.href = url;
+                            }
+                        "
                     ]
                     div [ _class "copyrightnote" ] [
                         p [] [

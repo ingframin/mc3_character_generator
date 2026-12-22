@@ -34,7 +34,7 @@ module TestHelpers =
 
     /// A fresh lifepath with a seeded RNG for deterministic rolls.
     let seededLifepath (seed: int) (lifePoints: int) (pointBuy: bool) (free: bool) : LifepathState =
-        { Lifepath.create lifePoints pointBuy free with rng = Random(seed) }
+        { Lifepath.create lifePoints pointBuy free false with rng = Random(seed) }
 
     /// The default attribute values (all 5s, total 40) as a values map for D1.
     let defaultAttributeValues (s: LifepathState) : Map<string, int> =

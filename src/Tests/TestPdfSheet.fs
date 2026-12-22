@@ -11,7 +11,7 @@ open MC3.Engine
 module TestPdfSheet =
 
     let private makeCharacter () : Character =
-        let lp = Lifepath.create 5 false false
+        let lp = Lifepath.create 5 false false false
         lp.character
 
     [<Fact>]

@@ -29,6 +29,8 @@ type LifepathState = {
     initialLp: int
     pointBuy: bool
     free: bool
+    /// The optional one-career-event-per-year rule (chosen on the home page).
+    eventPerYear: bool
     character: Character
     history: HistoryRecord list
     currentDecision: Decision option
@@ -134,13 +136,14 @@ module Lifepath =
     // ------------------------------------------------------------------
 
     /// A fresh lifepath: a new Character and the first step built for it.
-    let create (lifePoints: int) (pointBuy: bool) (free: bool) : LifepathState =
-        let character = Character.init lifePoints pointBuy free
+    let create (lifePoints: int) (pointBuy: bool) (free: bool) (eventPerYear: bool) : LifepathState =
+        let character = Character.init lifePoints pointBuy free eventPerYear
         forceHookModules character
         let first = Registry.build Registry.firstStep character lifePoints
         { initialLp = lifePoints
           pointBuy = pointBuy
           free = free
+          eventPerYear = eventPerYear
           character = character
           history = []
           currentDecision = Some first
@@ -208,7 +211,7 @@ module Lifepath =
     /// Replay the history onto a fresh Character (deterministic): each record's
     /// decision is built for the character as it stands and applied.
     let rebuild (s: LifepathState) : LifepathState =
-        let fresh = Character.init s.initialLp s.pointBuy s.free
+        let fresh = Character.init s.initialLp s.pointBuy s.free s.eventPerYear
         let character' =
             (fresh, s.history)
             ||> List.fold (fun c record ->
@@ -400,6 +403,7 @@ module Lifepath =
         obj.["initial_lp"] <- JsonBuild.intNode s.initialLp
         obj.["point_buy"] <- JsonBuild.boolNode s.pointBuy
         obj.["free"] <- JsonBuild.boolNode s.free
+        obj.["event_per_year"] <- JsonBuild.boolNode s.eventPerYear
         obj.["done"] <- JsonBuild.boolNode s.isDone
         let histArr = JsonArray()
         s.history
@@ -418,7 +422,8 @@ module Lifepath =
         let initialLp = Tables.getInt "initial_lp" data
         let pointBuy = getBool "point_buy" data
         let free = getBool "free" data
-        let s = create initialLp pointBuy free
+        let eventPerYear = getBool "event_per_year" data
+        let s = create initialLp pointBuy free eventPerYear
         let history =
             match data.["history"] with
             | :? JsonArray as arr ->

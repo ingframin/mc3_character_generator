@@ -24,7 +24,7 @@ module TestHookRegistration =
 
     [<Fact>]
     let ``Heretic careerEvents hook dispatches to Heretic.fs for a Heretic character`` () =
-        let lp = Lifepath.create 5 false false
+        let lp = Lifepath.create 5 false false false
         let heretic = makeHeretic lp.character
         let rng = Random(42)
         let result = CareerHooks.hereticCareerEvents rng heretic
@@ -36,14 +36,14 @@ module TestHookRegistration =
 
     [<Fact>]
     let ``Heretic careerEvents returns empty for non-Heretic even when registered`` () =
-        let lp = Lifepath.create 5 false false
+        let lp = Lifepath.create 5 false false false
         let rng = Random(42)
         let result = CareerHooks.hereticCareerEvents rng lp.character
         Assert.Equal(0, result.Count)
 
     [<Fact>]
     let ``Heretic careerResult hook dispatches to Heretic.fs for Sacristan`` () =
-        let lp = Lifepath.create 5 false false
+        let lp = Lifepath.create 5 false false false
         // When NOT registered: decisionError "Unknown career: Sacristan"
         // When registered: Heretic.careerResult looks up the career table row
         let result = CareerHooks.hereticCareerResult "Sacristan"
@@ -53,7 +53,7 @@ module TestHookRegistration =
 
     [<Fact>]
     let ``Startup classes for Heretic and Brotherhood exist with expected names`` () =
-        let lp = Lifepath.create 5 false false
+        let lp = Lifepath.create 5 false false false
         let asm = typeof<Character>.Assembly
         for typeName in [ "<StartupCode$Engine>.$Heretic"
                           "<StartupCode$Engine>.$Brotherhood" ] do
