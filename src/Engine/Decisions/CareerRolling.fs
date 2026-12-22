@@ -66,8 +66,27 @@ module CareerRolling =
 
     /// Roll the 2d20 faction career event for a career phase. Returns the
     /// event fields as a fresh JsonObject for the caller to merge.
+    ///
+    /// A career event never happens twice in one lifepath: a roll whose
+    /// event the character already had is rerolled until a fresh event
+    /// comes up. Events are compared by their text, so the same number on
+    /// a different faction's table stays allowed. The loop is bounded at
+    /// 100 tries — loaded dice that keep repeating old events get their
+    /// last roll accepted.
     let rollEvent (rng: Random) (c: Character) (resolved: JsonObject) : JsonObject =
-        eventFor rng c resolved (Dice.d20 rng + Dice.d20 rng)
+        let used = Set.ofList c.usedCareerEvents
+        let mutable evRoll = Dice.d20 rng + Dice.d20 rng
+        let mutable attempt = 0
+        let mutable found = false
+        while not found && attempt < 100 do
+            let ev = Tables.careerEventFor evRoll (Character.eventFaction c)
+            let eventText = Tables.getString "event" ev
+            if not (Set.contains eventText used) then
+                found <- true
+            else
+                attempt <- attempt + 1
+                evRoll <- Dice.d20 rng + Dice.d20 rng
+        eventFor rng c resolved evRoll
 
     /// Build the decision result for a rolled/picked career row: age, faction
     /// variant, event. All random parts are rolled here and stored in the

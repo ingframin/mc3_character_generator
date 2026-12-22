@@ -280,7 +280,8 @@ module CareerApply =
         let eventRoll = CareerTables.tryGetInt "event_roll" result |> Option.defaultValue 0
         let eventText = CareerTables.tryGetString "event" result |> Option.defaultValue ""
         let effectsText = CareerTables.tryGetString "event_effects" result |> Option.defaultValue ""
-        Character.log $"Career event ({eventRoll}): {eventText}. {effectsText}" c8
+        let c9 = Character.log $"Career event ({eventRoll}): {eventText}. {effectsText}" c8
+        Character.recordCareerEvent eventText c9
 
     // ------------------------------------------------------------------
     // The whole application, stage by stage

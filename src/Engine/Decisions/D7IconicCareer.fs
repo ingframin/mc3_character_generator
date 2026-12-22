@@ -531,10 +531,10 @@ module D7IconicCareer =
         test
 
     /// The career event of a passed entry test (pre-resolved for replay).
+    /// Rolled through the shared builder so the no-repeat rule applies.
     let private rollCareerEvent (ctx: DecisionContext) (result: JsonObject) : unit =
         result.["age_years"] <- JsonBuild.intNode (Dice.d6 ctx.rng + 1)
-        let evRoll = Dice.d20 ctx.rng + Dice.d20 ctx.rng
-        mergeInto result (CareerRolling.eventFor ctx.rng ctx.character result evRoll)
+        mergeInto result (CareerRolling.rollEvent ctx.rng ctx.character result)
 
     /// Take the entry test. Returns the TestResult whose detail is the full
     /// updated result (with "lp_spent" embedded for the controller).
@@ -749,7 +749,8 @@ module D7IconicCareer =
         let eventRoll = Tables.getInt "event_roll" result
         let eventText = Tables.getString "event" result
         let eventEffects = Tables.getString "event_effects" result
-        Character.log $"Career event ({eventRoll}): {eventText}. {eventEffects}" c
+        let c = Character.log $"Career event ({eventRoll}): {eventText}. {eventEffects}" c
+        Character.recordCareerEvent eventText c
 
     let private applyEvent (c: Character) (career: JsonObject) (result: JsonObject) : Character =
         let c = EventMech.applyPersecution c result "persecution_roll"

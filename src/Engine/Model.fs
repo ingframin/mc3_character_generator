@@ -52,6 +52,9 @@ type Character = {
     age: int
     freeCareers: string list
     careers: string list
+    /// Career events already had, by event text. A career event never
+    /// happens twice in one lifepath; later event rolls reroll duplicates.
+    usedCareerEvents: string list
     unemployedPhases: int
     iconicCareer: string option
     relationship: string option
@@ -126,6 +129,7 @@ module Character =
             age = 16
             freeCareers = []
             careers = []
+            usedCareerEvents = []
             unemployedPhases = 0
             iconicCareer = None
             relationship = None
@@ -226,6 +230,13 @@ module Character =
 
     let log (entry: string) (c: Character) : Character =
         { c with background = c.background @ [ entry ] }
+
+    /// Record a career event as had. A career event never happens twice
+    /// in one lifepath, so later event rolls reroll an event already in
+    /// this list. Replay rebuilds the list by re-running the applies.
+    let recordCareerEvent (event: string) (c: Character) : Character =
+        if List.contains event c.usedCareerEvents then c
+        else { c with usedCareerEvents = c.usedCareerEvents @ [ event ] }
 
     let earningsFloor (value: int) (c: Character) : Character =
         { c with earningsRating = max c.earningsRating value }
@@ -473,6 +484,7 @@ module Character =
             "age", JsonBuild.intNode c.age
             "free_careers", JsonBuild.strListNode c.freeCareers
             "careers", JsonBuild.strListNode c.careers
+            "used_career_events", JsonBuild.strListNode c.usedCareerEvents
             "iconic_career", JsonBuild.optStrNode c.iconicCareer
             "relationship", JsonBuild.optStrNode c.relationship
             "caste", JsonBuild.optStrNode (caste c)
