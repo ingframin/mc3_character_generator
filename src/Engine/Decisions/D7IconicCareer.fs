@@ -534,7 +534,7 @@ module D7IconicCareer =
     /// Rolled through the shared builder so the no-repeat rule applies.
     let private rollCareerEvent (ctx: DecisionContext) (result: JsonObject) : unit =
         result.["age_years"] <- JsonBuild.intNode (Dice.d6 ctx.rng + 1)
-        mergeInto result (CareerRolling.rollEvent ctx.rng ctx.character result)
+        mergeInto result (CareerRolling.rollEvent ctx.rng ctx.character result None true)
 
     /// Take the entry test. Returns the TestResult whose detail is the full
     /// updated result (with "lp_spent" embedded for the controller).

@@ -152,7 +152,7 @@ module D6Career =
                 updated
             else
                 let updated = existing.DeepClone() :?> JsonObject
-                let eventPart = CareerRolling.rollEvent ctx.rng ctx.character updated
+                let eventPart = CareerRolling.rollEvent ctx.rng ctx.character updated None true
                 for kvp in eventPart do
                     updated.[kvp.Key] <- if isNull kvp.Value then null else kvp.Value.DeepClone()
                 updated

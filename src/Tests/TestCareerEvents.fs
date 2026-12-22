@@ -51,13 +51,13 @@ module TestCareerEvents =
 
     [<Fact>]
     let ``the given roll is used without rolling again`` () =
-        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 7
+        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 7 true
         Assert.Equal(7, Tables.getInt "event_roll" ev)
 
     [<Fact>]
     let ``the event fields come from the faction table`` () =
         let c = character "Capitol"
-        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 4
+        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 4 true
         let expected = Tables.careerEventFor 4 (Some "Capitol")
         Assert.Equal(4, Tables.getInt "event_roll" ev)
         Assert.Equal(Tables.getString "event" expected, Tables.getString "event" ev)
@@ -66,18 +66,18 @@ module TestCareerEvents =
     [<Fact>]
     let ``the affiliation chooses the event table`` () =
         let c = { character "Capitol" with affiliation = Some "Bauhaus" }
-        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 2 true
         let bauhausRow = Tables.careerEventFor 2 (Some "Bauhaus")
         Assert.Equal(Tables.getString "event" bauhausRow, Tables.getString "event" ev)
 
     [<Fact>]
     let ``a mishima character also rolls the persecution check`` () =
-        let ev = CareerRolling.eventFor (rng ()) (character "Mishima") (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) (character "Mishima") (JsonObject()) 2 true
         Assert.True(ev.ContainsKey("persecution_roll"))
 
     [<Fact>]
     let ``other factions do not roll a persecution check`` () =
-        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2 true
         Assert.False(ev.ContainsKey("persecution_roll"))
 
     // ------------------------------------------------------------------
@@ -87,13 +87,13 @@ module TestCareerEvents =
     [<Fact>]
     let ``an event without a mech records none`` () =
         // Capitol roll 9 ("Fired") is a plain text-only event
-        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 9
+        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 9 true
         Assert.False(ev.ContainsKey("event_mech"))
 
     [<Fact>]
     let ``an event with a mech records it`` () =
         // Capitol roll 2 carries a trait mech
-        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2 true
         Assert.True(ev.ContainsKey("event_mech"))
 
     // ------------------------------------------------------------------
@@ -104,13 +104,13 @@ module TestCareerEvents =
     let ``a heretic records his phase event inside the career event`` () =
         let c = { character "Capitol" with affiliation = Some "Heretic" }
         runModuleInit "Heretic" // run the do bindings that register the hook
-        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) c (JsonObject()) 2 true
         Assert.True(ev.ContainsKey("heretic_dice"))
 
     [<Fact>]
     let ``a non-heretic records no heretic keys`` () =
         runModuleInit "Heretic" // ensure module init
-        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2
+        let ev = CareerRolling.eventFor (rng ()) (character "Capitol") (JsonObject()) 2 true
         Assert.False(ev.ContainsKey("heretic_dice"))
 
     // ------------------------------------------------------------------
@@ -119,7 +119,7 @@ module TestCareerEvents =
 
     [<Fact>]
     let ``the event roll is the sum of two d20`` () =
-        let ev = CareerRolling.rollEvent (rng ()) (character "Capitol") (JsonObject())
+        let ev = CareerRolling.rollEvent (rng ()) (character "Capitol") (JsonObject()) None true
         let roll = Tables.getInt "event_roll" ev
         Assert.True(roll >= 2 && roll <= 40, $"event_roll {roll} outside 2..40")
         // and it matches the table row for that roll

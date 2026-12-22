@@ -113,6 +113,16 @@ module CareerHooks =
         | Some f -> f rng c
         | None -> JsonObject()
 
+    let mutable private hereticClearEventF : (JsonObject -> unit) option = None
+    let registerHereticClearEvent (f: JsonObject -> unit) : unit =
+        hereticClearEventF <- Some f
+    /// heretic.clear_event: strip the Heretic phase-event keys from a result.
+    /// Default: no-op (a non-Heretic).
+    let hereticClearEvent (result: JsonObject) : unit =
+        match hereticClearEventF with
+        | Some f -> f result
+        | None -> ()
+
     let mutable private hereticExtraActionsF : (Character -> string -> JsonObject option -> ExtraActionItem list) option = None
     let registerHereticExtraActions (f: Character -> string -> JsonObject option -> ExtraActionItem list) : unit =
         hereticExtraActionsF <- Some f

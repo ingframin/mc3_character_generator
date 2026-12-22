@@ -702,6 +702,7 @@ module Heretic =
     do CareerHooks.registerHereticCareerOptions careerOptions
     do CareerHooks.registerHereticChoiceSpecs choiceSpecs
     do CareerHooks.registerHereticCareerEvents careerEvents
+    do CareerHooks.registerHereticClearEvent clearEvent
     do CareerHooks.registerHereticExtraActions extraActions
     do CareerHooks.registerHereticRunExtra runExtra
     do CareerHooks.registerHereticCareerResult careerResult

@@ -173,26 +173,45 @@ module Decision =
             | Some f -> f ctx optionId
             | None -> decisionError $"{decision.key} has no options"
 
-    /// The result lines for display: scalar key/value pairs from the result.
+    /// The result lines for display: scalar key/value pairs from the result,
+    /// plus one line per additional career event (the per-year rule's later
+    /// events, which the scalar filter hides as a list of dicts).
     let resultLines (state: DecisionState) : (string * string) list =
         match state.result with
         | None -> []
         | Some obj ->
-            obj
-            |> Seq.choose (fun kvp ->
-                match kvp.Value with
-                | :? JsonValue as v ->
-                    match v.TryGetValue<string>() with
-                    | true, s -> Some (kvp.Key, s)
-                    | false, _ ->
-                        match v.TryGetValue<int>() with
-                        | true, i -> Some (kvp.Key, string i)
+            let scalarLines =
+                obj
+                |> Seq.choose (fun kvp ->
+                    match kvp.Value with
+                    | :? JsonValue as v ->
+                        match v.TryGetValue<string>() with
+                        | true, s -> Some (kvp.Key, s)
                         | false, _ ->
-                            match v.TryGetValue<bool>() with
-                            | true, b -> Some (kvp.Key, if b then "true" else "false")
-                            | false, _ -> None
-                | _ -> None)
-            |> Seq.toList
+                            match v.TryGetValue<int>() with
+                            | true, i -> Some (kvp.Key, string i)
+                            | false, _ ->
+                                match v.TryGetValue<bool>() with
+                                | true, b -> Some (kvp.Key, if b then "true" else "false")
+                                | false, _ -> None
+                    | _ -> None)
+                |> Seq.toList
+            let additionalLines =
+                match obj.["additional_events"] with
+                | :? JsonArray as arr ->
+                    arr
+                    |> Seq.mapi (fun index item ->
+                        match item with
+                        | :? JsonObject as ev ->
+                            let roll = Tables.getString "event_roll" ev
+                            let eventText = Tables.getString "event" ev
+                            let effects = Tables.getString "event_effects" ev
+                            Some ($"event {index + 2} (roll {roll})", $"{eventText} {effects}")
+                        | _ -> None)
+                    |> Seq.choose id
+                    |> Seq.toList
+                | _ -> []
+            scalarLines @ additionalLines
 
     /// The result to apply, or a DecisionError if one is still needed.
     let requireResult (decision: Decision) (state: DecisionState) : JsonObject option =
